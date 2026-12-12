@@ -23,7 +23,7 @@ begin
   end if;
   insert into public.establishments (slug, name, sector, city, created_by, poster_phrase)
   values (lower(trim(p_slug)), trim(p_name), coalesce(p_sector, 'cafe'), nullif(trim(p_city), ''), uid,
-          left(format('Un tampon par %s. Après %s, %s offert.', trim(p_eligible_purchase), p_threshold, trim(p_reward_label)), 160))
+          left(format('Un tampon par %s. Après %s, %s.', trim(p_eligible_purchase), p_threshold, trim(p_reward_label)), 160))
   returning id into est_id;
   insert into public.memberships (establishment_id, user_id, role) values (est_id, uid, 'owner');
   insert into public.programs (establishment_id, version, eligible_purchase, threshold, reward_label, conditions)

@@ -1,0 +1,197 @@
+"use client";
+import { useCallback, useEffect, useRef, useState } from "react";
+import jsQR from "jsqr";
+import type { StaffCard } from "@/lib/types";
+import { addStamp, lookupCard, redeemReward, type ActionResult } from "../../actions";
+
+type Phase = "scan" | "busy" | "card" | "done";
+type Pending = { kind: "stamp" | "redeem"; key: string; rewardId?: string; override?: string } | null;
+
+const NETWORK_ERROR = "Connexion impossible : rien n’a été enregistré. Vérifiez le réseau puis réessayez.";
+
+export function Scanner({ estId, estName, isOwner }: { estId: string; estName: string; isOwner: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const [phase, setPhase] = useState<Phase>("scan");
+  const [camera, setCamera] = useState<"off" | "on" | "denied" | "unsupported">("off");
+  const [card, setCard] = useState<StaffCard | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+  const [manual, setManual] = useState("");
+  const [pending, setPending] = useState<Pending>(null); // action à rejouer avec la même clé en cas d'échec réseau
+  const [cooldownBlocked, setCooldownBlocked] = useState(false);
+  const [overrideReason, setOverrideReason] = useState("");
+
+  const stopCamera = useCallback(() => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setCamera((c) => (c === "on" ? "off" : c));
+  }, []);
+
+  const lookup = useCallback(async (input: { scan?: string; code?: string }) => {
+    setPhase("busy"); setError(null); setDone(null); setCooldownBlocked(false);
+    try {
+      const r = await lookupCard(estId, input);
+      if (r.ok) { setCard(r.data); setPhase("card"); stopCamera(); }
+      else { setError(r.error); setPhase("scan"); }
+    } catch {
+      setError(NETWORK_ERROR); setPhase("scan");
+    }
+  }, [estId, stopCamera]);
+
+  const startCamera = useCallback(async () => {
+    setError(null);
+    if (!navigator.mediaDevices?.getUserMedia) { setCamera("unsupported"); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1280 } }, audio: false });
+      streamRef.current = stream;
+      if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play(); }
+      setCamera("on");
+    } catch {
+      setCamera("denied");
+    }
+  }, []);
+
+  // Boucle de décodage : BarcodeDetector natif si disponible (Android), sinon jsQR (iPhone).
+  useEffect(() => {
+    if (camera !== "on" || phase !== "scan") return;
+    let stopped = false;
+    const Detector = (globalThis as unknown as { BarcodeDetector?: new (o: object) => { detect: (s: CanvasImageSource) => Promise<{ rawValue: string }[]> } }).BarcodeDetector;
+    const detector = Detector ? new Detector({ formats: ["qr_code"] }) : null;
+    const tick = async () => {
+      if (stopped) return;
+      const v = videoRef.current, c = canvasRef.current;
+      if (v && c && v.readyState >= 2) {
+        let value: string | null = null;
+        try {
+          if (detector) value = (await detector.detect(v))[0]?.rawValue ?? null;
+          else {
+            const w = 480, h = Math.round((v.videoHeight / v.videoWidth) * 480) || 480;
+            c.width = w; c.height = h;
+            const ctx = c.getContext("2d", { willReadFrequently: true })!;
+            ctx.drawImage(v, 0, 0, w, h);
+            value = jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: "dontInvert" })?.data ?? null;
+          }
+        } catch { value = null; }
+        if (value) { stopped = true; navigator.vibrate?.(60); void lookup({ scan: value }); return; }
+      }
+      setTimeout(() => requestAnimationFrame(() => void tick()), 120);
+    };
+    void tick();
+    return () => { stopped = true; };
+  }, [camera, phase, lookup]);
+
+  useEffect(() => () => stopCamera(), [stopCamera]);
+
+  const runAction = async (p: NonNullable<Pending>) => {
+    if (!card) return;
+    setPending(p); setPhase("busy"); setError(null);
+    let r: ActionResult<StaffCard>;
+    try {
+      r = p.kind === "stamp"
+        ? await addStamp(estId, card.card_id, p.key, p.override ? { reason: p.override } : undefined)
+        : await redeemReward(estId, p.rewardId!, p.key);
+    } catch {
+      // Échec réseau : on garde la même clé pour que la nouvelle tentative ne crédite jamais deux fois.
+      setError(NETWORK_ERROR); setPhase("card"); return;
+    }
+    if (!r.ok) {
+      setPending(null);
+      setError(r.error);
+      setCooldownBlocked(r.code === "cooldown");
+      setPhase("card");
+      return;
+    }
+    setPending(null); setCooldownBlocked(false); setOverrideReason("");
+    setCard(r.data);
+    if (p.kind === "stamp") {
+      setDone(r.data.reward_earned
+        ? `Tampon ajouté. 🎁 Cadeau débloqué : ${r.data.reward_label} !`
+        : `Tampon ajouté : ${r.data.stamp_balance} / ${r.data.threshold}.`);
+    } else {
+      setDone(`Cadeau remis : ${r.data.reward_label}.`);
+    }
+    setPhase("done");
+  };
+
+  const next = () => { setCard(null); setDone(null); setError(null); setPending(null); setManual(""); setPhase("scan"); void startCamera(); };
+
+  return (
+    <div style={{ maxWidth: 520, margin: "0 auto" }}>
+      <h1 style={{ fontSize: "1.3rem" }}>Comptoir · {estName}</h1>
+      <div role="status" aria-live="assertive">
+        {error && <p className="alert err" data-testid="scan-error">{error}</p>}
+        {done && <p className="alert ok" data-testid="scan-done" style={{ fontSize: "1.15rem" }}>✓ {done}</p>}
+      </div>
+
+      {(phase === "scan" || (phase === "busy" && !card)) && (
+        <section className="card">
+          <video ref={videoRef} className="video" playsInline muted style={{ display: camera === "on" ? "block" : "none" }} />
+          <canvas ref={canvasRef} hidden />
+          {camera !== "on" && (
+            <button className="btn large succes" onClick={startCamera}>📷 Scanner la carte du client</button>
+          )}
+          {camera === "denied" && <p className="alert info">Caméra refusée ou indisponible. Autorisez-la dans les réglages du navigateur, ou saisissez le code affiché par le client.</p>}
+          {camera === "unsupported" && <p className="alert info">Ce navigateur ne permet pas d’utiliser la caméra. Saisissez le code affiché par le client.</p>}
+          <form onSubmit={(e) => { e.preventDefault(); void lookup({ code: manual }); }} style={{ marginTop: 14 }}>
+            <label htmlFor="manual">Ou code à 6 chiffres affiché par le client</label>
+            <div className="row" style={{ flexWrap: "nowrap" }}>
+              <input id="manual" inputMode="numeric" pattern="[0-9 ]*" maxLength={7} value={manual} onChange={(e) => setManual(e.target.value)} autoComplete="off" />
+              <button className="btn" disabled={phase === "busy"}>Valider</button>
+            </div>
+          </form>
+        </section>
+      )}
+
+      {card && phase !== "scan" && (
+        <section className="card" data-testid="staff-card">
+          <div className="row" style={{ justifyContent: "space-between" }}>
+            <strong>Carte n° {card.card_ref}</strong>
+            <span className="tag" data-testid="staff-progress">{card.stamp_balance} / {card.threshold} tampons</span>
+          </div>
+
+          {card.rewards_available.length > 0 && (
+            <div style={{ marginTop: 12 }}>
+              <p><strong>🎁 Cadeau disponible :</strong> {card.reward_label}</p>
+              {card.rewards_available.map((rw) => (
+                <button key={rw.id} className="btn secondaire" style={{ width: "100%", marginBottom: 8 }} disabled={phase === "busy"}
+                  onClick={() => {
+                    if (!window.confirm(`Remettre maintenant : ${rw.label} ?`)) return;
+                    const p = pending?.kind === "redeem" && pending.rewardId === rw.id ? pending : { kind: "redeem" as const, key: crypto.randomUUID(), rewardId: rw.id };
+                    void runAction(p);
+                  }}>Remettre le cadeau</button>
+              ))}
+            </div>
+          )}
+
+          {phase !== "done" && (
+            card.can_stamp ? (
+              <>
+                <button className="btn large succes" style={{ marginTop: 12 }} disabled={phase === "busy"}
+                  onClick={() => {
+                    const p = pending?.kind === "stamp" && !pending.override ? pending : { kind: "stamp" as const, key: crypto.randomUUID() };
+                    void runAction(p);
+                  }}>
+                  {phase === "busy" ? "Enregistrement…" : pending?.kind === "stamp" ? "Réessayer : ajouter 1 tampon" : "Achat confirmé : ajouter 1 tampon"}
+                </button>
+                {cooldownBlocked && isOwner && (
+                  <div style={{ marginTop: 12 }}>
+                    <label htmlFor="reason">Dérogation gérant : motif (ex. deux formules achetées)</label>
+                    <input id="reason" value={overrideReason} onChange={(e) => setOverrideReason(e.target.value)} maxLength={300} />
+                    <button className="btn danger" style={{ marginTop: 8 }} disabled={overrideReason.trim().length < 3 || phase === "busy"}
+                      onClick={() => void runAction({ kind: "stamp", key: crypto.randomUUID(), override: overrideReason.trim() })}>Ajouter quand même (journalisé)</button>
+                  </div>
+                )}
+                {cooldownBlocked && !isOwner && <p className="small muted">Seul le gérant peut ajouter un second tampon aussi vite.</p>}
+              </>
+            ) : (
+              <p className="alert info">Programme inactif ou essai terminé : plus de nouveaux tampons. Les cadeaux déjà gagnés restent utilisables.</p>
+            )
+          )}
+          <button className="btn secondaire" style={{ width: "100%", marginTop: 12 }} onClick={next}>Client suivant</button>
+        </section>
+      )}
+    </div>
+  );
+}

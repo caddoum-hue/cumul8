@@ -1,69 +1,23 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import Link from "next/link";
+import { TopBar } from "@/components/TopBar";
 
+// Page d'accueil provisoire. La landing complète (démo interactive, calculateur) arrive en tranche 2.
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <>
+      <TopBar right={<Link href="/connexion">Espace commerçant</Link>} />
+      <main className="wrap">
+        <h1>Donnez à vos clients une bonne raison de revenir.</h1>
+        <p>
+          Vos clients scannent un QR code et gardent leur carte sur leur téléphone. À chaque achat, votre équipe ajoute
+          un tampon. Vous choisissez le cadeau.
+        </p>
+        <div className="row">
+          <Link className="btn" href="/inscription">Essayer 30 jours gratuitement</Link>
+          <Link className="btn secondaire" href="/connexion">Se connecter</Link>
         </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+        <p className="muted small">Sans carte bancaire · 19,90 € HT/mois après l’essai si vous continuez</p>
       </main>
-    </div>
+    </>
   );
 }

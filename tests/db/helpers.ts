@@ -28,7 +28,7 @@ export async function sql<T = Record<string, unknown>>(text: string, params: unk
 
 export const uid = () => randomUUID().slice(0, 8);
 
-export async function newUser(label: string): Promise<{ client: SupabaseClient; id: string; email: string }> {
+export async function newUser(label: string): Promise<{ client: SupabaseClient; id: string; email: string; password: string }> {
   const email = `${label}-${uid()}@test.cumul8.local`;
   const password = `Pw-${randomUUID()}`;
   const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true });
@@ -36,7 +36,7 @@ export async function newUser(label: string): Promise<{ client: SupabaseClient; 
   const client = createClient(SUPABASE_URL, ANON_KEY, opts);
   const { error: e2 } = await client.auth.signInWithPassword({ email, password });
   if (e2) throw e2;
-  return { client, id: data.user.id, email };
+  return { client, id: data.user.id, email, password };
 }
 
 export async function rpc<T = any>(client: SupabaseClient, fn: string, args: Record<string, unknown> = {}): Promise<T> {
