@@ -16,3 +16,6 @@
 | 12/12/2026 | Fin d'essai : plus de nouveaux tampons ni de nouvelles cartes, les cadeaux acquis restent utilisables. Pas de facturation tant que Stripe n'est pas branché. | Aucun débit en mode pilote. |
 | 12/12/2026 | Invitations : pas d'envoi d'email tant que le SMTP n'est pas configuré ; le gérant transmet le lien lui-même. | Pas d'envoi réel sans autorisation. |
 | 12/12/2026 | Pas de redirection automatique de la page publique vers la carte : bouton « Ouvrir ma carte ». | Ne pas masquer le code de récupération juste après la création. |
+| 12/12/2026 | Admin = drapeau `is_platform_admin` posé à la main en base **et** session MFA `aal2`, vérifiés dans chaque fonction. | Aucun rôle privilégié auto-attribuable ; MFA exigée par le cahier des charges. |
+| 12/12/2026 | Rôle commercial attribué par Admin à un compte existant ; prospects visibles par leur seul commercial ; « payant vérifié » réservé à Admin ; attribution verrouillée dès « pilote ». | Séparation des dossiers et prévention des litiges. |
+| 12/12/2026 | Commissions : pas de barème actif ni de calcul automatique. | Contrat commercial non validé. |

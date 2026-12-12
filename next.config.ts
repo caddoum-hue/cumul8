@@ -9,7 +9,7 @@ const securityHeaders = [
 ];
 
 // Pages privées et cartes : jamais en cache public, jamais indexées.
-const privatePaths = ["/manager/:path*", "/e/:slug/carte", "/e/:slug/recuperer", "/carte", "/invitation", "/compte/:path*"];
+const privatePaths = ["/manager/:path*", "/admin", "/sales", "/e/:slug/carte", "/e/:slug/recuperer", "/carte", "/invitation", "/compte/:path*"];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,

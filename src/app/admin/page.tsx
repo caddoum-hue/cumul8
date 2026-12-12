@@ -1,0 +1,55 @@
+import type { Metadata } from "next";
+import { notFound, redirect } from "next/navigation";
+import { TopBar } from "@/components/TopBar";
+import { FormAction } from "@/components/FormAction";
+import { currentUser } from "@/lib/supabase/server";
+import { euros } from "@/lib/pricing";
+import { MfaGate } from "./MfaGate";
+import { DemoRequests, EstablishmentsTable, SalesTable } from "./AdminWidgets";
+import { grantSales } from "./actions";
+import { signOut } from "@/app/(auth)/actions";
+
+export const metadata: Metadata = { title: "Cumul8 Admin", robots: { index: false, follow: false } };
+
+export default async function Page() {
+  const { sb, user } = await currentUser();
+  if (!user) redirect("/connexion?suite=/admin");
+  const { data: access } = await sb.rpc("my_platform_access");
+  if (!access?.admin_flag) notFound();
+  const top = <TopBar right={<form action={signOut}><button className="btn secondaire" style={{ minHeight: 36, padding: "4px 12px" }}>Déconnexion</button></form>} />;
+  if (!access.admin) {
+    const { data: factors } = await sb.auth.mfa.listFactors();
+    return <>{top}<main className="wrap"><h1>Cumul8 Admin</h1><MfaGate hasFactor={(factors?.totp ?? []).some((f) => f.status === "verified")} /></main></>;
+  }
+  const [ov, ests, reqs, sales] = await Promise.all([
+    sb.rpc("admin_overview"), sb.rpc("admin_list_establishments"), sb.rpc("admin_list_demo_requests"), sb.rpc("admin_list_sales"),
+  ]);
+  const o = ov.data ?? {};
+  const tiles: [string, string | number][] = [
+    ["Pilotes en essai", o.pilots_in_trial], ["Essais terminés sans souscription", o.trial_ended], ["Abonnements actifs", o.subscriptions_active],
+    ["Impayés", o.past_due], ["Résiliations", o.canceled], ["Désactivés", o.disabled], ["Non activés", o.drafts],
+    ["MRR HT (hors essais, tests et TVA)", euros(o.mrr_cents ?? 0)], ["Demandes de démo à distribuer", o.demo_requests_new],
+  ];
+  return (
+    <>
+      {top}
+      <main className="wrap-wide">
+        <h1>Cumul8 Admin</h1>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 10 }}>
+          {tiles.map(([l, v]) => <div key={l} className="card" style={{ margin: 0 }}><div className="small muted">{l}</div><div style={{ fontSize: "1.6rem", fontWeight: 800 }}>{v ?? 0}</div></div>)}
+        </div>
+        <p className="small muted">Encaissements : branchés avec Stripe (mode test d’abord). Aucun paiement n’est encore traité.</p>
+        <section className="card"><h2>Commerces</h2><EstablishmentsTable rows={ests.data ?? []} /></section>
+        <section className="card"><h2>Demandes de démo</h2><DemoRequests rows={reqs.data ?? []} sales={sales.data ?? []} /></section>
+        <section className="card">
+          <h2>Commerciaux</h2>
+          <SalesTable rows={sales.data ?? []} />
+          <FormAction action={grantSales} submit="Donner le rôle commercial" className="">
+            <label htmlFor="email">Email d’un compte existant</label>
+            <input id="email" name="email" type="email" required />
+          </FormAction>
+        </section>
+      </main>
+    </>
+  );
+}

@@ -12,11 +12,18 @@ export default async function Page() {
     .select("role, establishment_id, establishments(id, name, city, status)")
     .eq("user_id", user.id)
     .is("revoked_at", null);
+  const { data: access } = await sb.rpc("my_platform_access");
   const list = (memberships ?? []) as unknown as { role: string; establishments: { id: string; name: string; city: string | null; status: string } | null }[];
 
   return (
     <>
       <h1>Mes établissements</h1>
+      {(access?.admin_flag || access?.sales) && (
+        <p className="row">
+          {access?.admin_flag && <Link className="btn secondaire" href="/admin">Espace Admin</Link>}
+          {access?.sales && <Link className="btn secondaire" href="/sales">Espace Sales</Link>}
+        </p>
+      )}
       {list.length === 0 && <p className="muted">Aucun établissement pour l’instant. Créez le vôtre ci-dessous, ou demandez une invitation à votre gérant.</p>}
       {list.map((m) => m.establishments && (
         <div key={m.establishments.id} className="card row" style={{ justifyContent: "space-between" }}>

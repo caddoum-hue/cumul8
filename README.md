@@ -47,6 +47,7 @@ CAPTURES=1 CAPTURES_DIR=captures npx playwright test captures   # captures d'éc
 - `src/app/` : pages et Server Actions. `src/lib/` : clients Supabase, erreurs, validation.
 - `tests/unit`, `tests/db`, `tests/e2e`.
 - `docs/DEPLOIEMENT.md` : mise en ligne pas à pas (Supabase, Vercel, domaine, emails).
+- `docs/ADMIN.md` : désigner l'administrateur, commerciaux, désactivation.
 - `docs/DECISIONS.md` : journal des décisions. `ETAT-PROJET.md` : état d'avancement.
 
 ## Fichiers de marque

@@ -73,3 +73,29 @@ export async function newCard(slug: string) {
 }
 
 export const key = () => randomUUID();
+
+import { createHmac } from "node:crypto";
+
+/** TOTP RFC 6238 (SHA-1, 6 chiffres, 30 s) pour tester la MFA. */
+export function totp(secretBase32: string, at = Date.now()): string {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  let bits = "";
+  for (const ch of secretBase32.replace(/=+$/, "").toUpperCase()) bits += alphabet.indexOf(ch).toString(2).padStart(5, "0");
+  const bytes = Buffer.from(bits.match(/.{8}/g)!.map((b) => parseInt(b, 2)));
+  const counter = Buffer.alloc(8);
+  counter.writeBigUInt64BE(BigInt(Math.floor(at / 1000 / 30)));
+  const h = createHmac("sha1", bytes).update(counter).digest();
+  const o = h[h.length - 1] & 0xf;
+  return String((h.readUInt32BE(o) & 0x7fffffff) % 1_000_000).padStart(6, "0");
+}
+
+/** Crée un administrateur (drapeau posé en base) avec une session vérifiée par MFA (aal2). */
+export async function newAdmin() {
+  const u = await newUser("admin");
+  await sql("update public.profiles set is_platform_admin = true where id = $1", [u.id]);
+  const { data: f, error } = await u.client.auth.mfa.enroll({ factorType: "totp" });
+  if (error) throw error;
+  const { error: e2 } = await u.client.auth.mfa.challengeAndVerify({ factorId: f.id, code: totp(f.totp.secret) });
+  if (e2) throw e2;
+  return u;
+}

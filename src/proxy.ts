@@ -16,7 +16,7 @@ export async function proxy(request: NextRequest) {
     },
   });
   const { data } = await sb.auth.getUser();
-  if (!data.user && request.nextUrl.pathname.startsWith("/manager")) {
+  if (!data.user && /^\/(manager|admin|sales)(\/|$)/.test(request.nextUrl.pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/connexion";
     url.search = `?suite=${encodeURIComponent(request.nextUrl.pathname)}`;
@@ -26,5 +26,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/manager/:path*", "/connexion", "/inscription", "/invitation", "/compte/:path*", "/auth/:path*"],
+  matcher: ["/manager/:path*", "/admin/:path*", "/admin", "/sales", "/sales/:path*", "/connexion", "/inscription", "/invitation", "/compte/:path*", "/auth/:path*"],
 };
