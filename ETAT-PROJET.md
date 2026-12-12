@@ -1,6 +1,6 @@
 # État du projet Cumul8
 
-Dernière mise à jour : 12/12/2026, fin de la tranche 1 (développement local).
+Dernière mise à jour : 12/12/2026, tranche 1 terminée et poussée sur `main` ; tranche 2 en cours (développement local).
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
 
 ## Tranche 1 : parcours inscription → carte → scan → tampon → cadeau → utilisation
@@ -24,7 +24,7 @@ Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle da
 
 Couvert par les tests en base : deux commerces distincts, visiteur anonyme, employé, employé révoqué, rôle falsifié (`is_platform_admin`, auto-ajout comme gérant), écriture directe dans le registre, accès croisés, QR public qui ne crédite jamais, double clic (même clé), 5 scans concurrents au seuil (un seul cadeau, surplus 4), 3 utilisations concurrentes d'un cadeau (une seule réussit), délai et dérogation, annulation et double annulation, annulation bloquée après cadeau utilisé, registre immuable, invitation rejouée, expirée ou pour un autre email, récupération (anciens secrets et QR révoqués), code manuel et limite d'essais, QR expiré, verrouillage du programme, fin d'essai, établissement désactivé, secrets jamais en clair.
 
-Couvert par les tests navigateur : inscription avec lien reçu par email, création et activation, affiche, carte sur iPhone émulé, cookie httpOnly, tampon par code manuel avec mise à jour en direct chez le client, coupure réseau puis nouvelle tentative (3 tampons enregistrés au total, pas 4), cadeau débloqué puis remis, récupération sur un autre téléphone émulé et révocation de l'ancien. Scanner caméra avec caméra simulée : carte affichée 0,25 s après ouverture du scanner ; QR de l'affiche refusé.
+Couvert par les tests navigateur (tranche 1) : inscription avec lien reçu par email, création et activation, affiche, carte sur iPhone émulé, cookie httpOnly, tampon par code manuel avec mise à jour en direct chez le client, coupure réseau puis nouvelle tentative (3 tampons enregistrés au total, pas 4), cadeau débloqué puis remis, récupération sur un autre téléphone émulé et révocation de l'ancien. Scanner caméra avec caméra simulée : carte affichée 0,25 s après ouverture du scanner ; QR de l'affiche refusé.
 
 Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/captures/`.
 
@@ -43,8 +43,30 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 3. Test du parcours sur iPhone Safari et Android Chrome réels.
 4. Domaine et SMTP vérifié avant tout email envoyé à un commerçant réel.
 
-## Prochaine tranche (2)
-Landing et démo, calculateur (avec le test obligatoire), Manager (tableau de bord avec taux de deuxième visite à 30 jours, export CSV protégé), mode pilote, préproduction si autorisée.
+## Tranche 2 : landing, calculateur, Manager
+
+### Ce qui fonctionne (en local)
+- Landing (`/`) : titre et textes du cahier des charges, carte de démo interactive (café 6/8, snack, barbier) sans effet en production, trois étapes illustrées par de vraies captures de l'interface, bénéfices, calculateur, prix mensuel et annuel (centralisés en centimes), FAQ (matériel, connexion, carte perdue, récupération, conditions, fin d'essai, résiliation, données), formulaire de demande de démo enregistré en base (non attribué, pour Admin/Sales).
+- SEO : métadonnées et partage, `robots.txt` et `sitemap.xml` (pages privées et cartes exclues), en-têtes `noindex` et `no-store` sur les pages privées. Aucun traceur.
+- Calculateur commun (`src/lib/calculator.ts`) : formules exactes du cahier des charges, validation des entrées, pertes affichées, mention « Simulation, aucune hausse garantie ».
+- Tableau de bord gérant filtré par période (dates Europe/Paris) : cartes créées, premières validations, cartes revenues un autre jour, tampons (et annulations), cadeaux gagnés et utilisés, taux de deuxième visite à 30 jours par cohorte ou « Recul insuffisant ». Définitions affichées. Aucun chiffre d'affaires déduit des tampons.
+- Export CSV des cartes et des mouvements (gérant uniquement), protégé contre l'interprétation de formules.
+
+### Preuves
+| Vérification | Résultat |
+|---|---|
+| Tests unitaires + base (31 tests) | 31/31 OK |
+| Test obligatoire du calculateur (120 € ; 21,50 € ; 18,60 € ; 11 achats ; X=0 → −39,90 €) | OK (unitaire et navigateur) |
+| Deuxième visite à 30 jours : passage de minuit et changement de mois à l'heure de Paris | OK |
+| Parcours navigateur Chrome (4 tests) | 4/4 OK |
+
+### Limites
+- Pas de mentions légales ni politique de confidentialité (textes à rédiger et faire valider) : le pied de page l'indique.
+- La demande de démo n'envoie pas d'email ; elle sera visible dans l'espace Admin (tranche 3).
+- Mode pilote, préproduction : en attente des comptes d'hébergement.
+
+## Prochaine tranche (3)
+Admin minimal (MFA, commerces, demandes de démo, pilotes, MRR), Sales minimal, Stripe en mode test, documents (guide vendeur, script de démo, suivi des pilotes, sauvegarde et restauration).
 
 ## Dépenses engagées
 Aucune.
