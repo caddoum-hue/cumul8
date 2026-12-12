@@ -1,6 +1,6 @@
 # État du projet Cumul8
 
-Dernière mise à jour : 12/12/2026, tranche 1 terminée et poussée sur `main` ; tranche 2 en cours (développement local).
+Dernière mise à jour : 12/12/2026 vers 17 h 45 (Paris). Tranches 1, 2 et 3 poussées sur `main`. Tout est testé en local ; rien n'est encore hébergé.
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
 
 ## Tranche 1 : parcours inscription → carte → scan → tampon → cadeau → utilisation
@@ -65,8 +65,32 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 - La demande de démo n'envoie pas d'email ; elle sera visible dans l'espace Admin (tranche 3).
 - Mode pilote, préproduction : en attente des comptes d'hébergement.
 
-## Prochaine tranche (3)
-Admin minimal (MFA, commerces, demandes de démo, pilotes, MRR), Sales minimal, Stripe en mode test, documents (guide vendeur, script de démo, suivi des pilotes, sauvegarde et restauration).
+## Tranche 3 : Admin, Sales, Stripe test, documents
+
+### Ce qui fonctionne (en local)
+- **Admin** (`/admin`) : invisible sans drapeau administrateur (404), vérification en deux étapes obligatoire (TOTP), compteurs séparés (pilotes en essai, essais terminés, abonnés, impayés, résiliations, désactivés, non activés, MRR HT, encaissé net), commerces avec désactivation et réactivation motivées et journalisées sans effacement, demandes de démo distribuées aux commerciaux, gestion des commerciaux. Aucun accès aux cartes des clients finaux.
+- **Sales** (`/sales`) : prospects propres à chaque commercial, pipeline (à contacter, démo, pilote, payant vérifié, perdu), refus de contact qui efface les coordonnées, attribution verrouillée au passage en pilote, litiges par Admin avec historique, calculateur intégré. Commissions : barème non activé (contrat non validé).
+- **Stripe** : webhook signé (corps brut), déduplication, événements en retard ignorés, impayé, changement de formule, résiliation, paiement et remboursement enregistrés, MRR. Bouton de souscription et portail client prêts mais **masqués pendant le pilote** (`BILLING_ENABLED`).
+- **Documents** : `docs/DEPLOIEMENT.md`, `docs/ADMIN.md`, `docs/STRIPE.md`, `docs/SAUVEGARDE.md`, `docs/GUIDE-VENDEUR.md`, `docs/SCRIPT-DEMO-60S.md`, `docs/SUIVI-PILOTES.md`.
+
+### Preuves
+| Vérification | Résultat |
+|---|---|
+| Tests unitaires + base (41 tests, dont Admin/Sales 6 et Stripe 4) | 41/41 OK |
+| Parcours navigateur Chrome (5 tests, dont MFA Admin et Sales) | 5/5 OK |
+| Typage, lint, build | OK |
+
+### Limites
+- Stripe : **aucun appel réel** n'a été fait (pas de compte) ; seules les signatures locales sont testées. Checkout et portail non testés.
+- Procédure de sauvegarde et restauration écrite mais **non exécutée** (pas de projet de production).
+- Pas de lien d'invitation commercial, pas de démo personnalisable dans Sales, pas d'export CSV Admin.
+- Textes juridiques (CGV B2B, mentions légales, confidentialité, sous-traitance) non rédigés.
+- Wallets Apple/Google : non commencés (optionnels, reportés).
+
+## Verdicts au 12/12/2026
+- **Démo commerciale** : prête en local ; prête en ligne dès le déploiement.
+- **Pilote réel** : **bloqué** tant que ne sont pas faits : hébergement HTTPS, test de restauration de sauvegarde, test sur iPhone et Android réels, SMTP vérifié. Isolation des commerces, authentification et intégrité des tampons sont vérifiées par les tests.
+- **Paiements** : **non prêts** pour un encaissement réel (compte Stripe, statut de TVA, CGV et validation juridique de la vente hors établissement requis). Aucun débit possible en l'état.
 
 ## Dépenses engagées
 Aucune.
