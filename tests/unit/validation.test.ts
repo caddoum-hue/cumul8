@@ -29,3 +29,16 @@ describe("messages d'erreur", () => {
     expect(frenchError("inconnu")).toMatch(/Rien n'a été enregistré/);
   });
 });
+
+import { csvCell, toCsv } from "@/lib/csv";
+describe("export CSV", () => {
+  it("neutralise les formules et échappe les séparateurs", () => {
+    expect(csvCell("=HYPERLINK(\"x\")")).toBe(`"'=HYPERLINK(""x"")"`);
+    expect(csvCell("+33")).toBe("'+33");
+    expect(csvCell("-1")).toBe("'-1");
+    expect(csvCell("@SUM")).toBe("'@SUM");
+    expect(csvCell("a;b")).toBe('"a;b"');
+    expect(csvCell(null)).toBe("");
+    expect(toCsv(["a"], [[1]])).toBe("﻿a\r\n1\r\n");
+  });
+});

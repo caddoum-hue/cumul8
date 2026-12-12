@@ -4,11 +4,13 @@ import { currentUser } from "@/lib/supabase/server";
 import { FormAction } from "@/components/FormAction";
 import { inviteStaff, updateEstablishment, updateProgram } from "../actions";
 import { ActivateButton, EventsTable, TeamTable } from "./OwnerWidgets";
+import { Dashboard } from "./Dashboard";
 
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }) : "–");
 
-export default async function Page({ params }: { params: Promise<{ id: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ du?: string; au?: string }> }) {
   const { id } = await params;
+  const { du, au } = await searchParams;
   const { sb, user } = await currentUser();
   if (!user) redirect("/connexion");
   const { data: est } = await sb.from("establishments").select("*").eq("id", id).maybeSingle();
@@ -57,6 +59,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           Cartes créées : <strong>{cardsCount.count ?? 0}</strong> · Cadeaux gagnés : <strong>{rewardsEarned.count ?? 0}</strong> · Cadeaux utilisés : <strong>{rewardsUsed.count ?? 0}</strong>
         </p>
       </section>
+
+      {est.status !== "draft" && <Dashboard estId={id} from={du} to={au} />}
 
       <section className="card">
         <h2>Programme (version {program?.version})</h2>
