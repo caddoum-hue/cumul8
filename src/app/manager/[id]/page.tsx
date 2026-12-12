@@ -5,12 +5,13 @@ import { FormAction } from "@/components/FormAction";
 import { inviteStaff, updateEstablishment, updateProgram } from "../actions";
 import { ActivateButton, EventsTable, TeamTable } from "./OwnerWidgets";
 import { Dashboard } from "./Dashboard";
+import { Billing } from "./Billing";
 
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }) : "–");
 
-export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ du?: string; au?: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ du?: string; au?: string; abonnement?: string }> }) {
   const { id } = await params;
-  const { du, au } = await searchParams;
+  const { du, au, abonnement } = await searchParams;
   const { sb, user } = await currentUser();
   if (!user) redirect("/connexion");
   const { data: est } = await sb.from("establishments").select("*").eq("id", id).maybeSingle();
@@ -97,6 +98,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <p className="small muted">Évite les doubles scans accidentels. Seul le gérant peut passer outre, avec un motif enregistré.</p>
         </FormAction>
       </section>
+
+      {est.status !== "draft" && <Billing estId={id} returned={abonnement === "retour"} />}
 
       <section className="card">
         <h2>Équipe</h2>

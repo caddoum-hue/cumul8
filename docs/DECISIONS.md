@@ -19,3 +19,4 @@
 | 12/12/2026 | Admin = drapeau `is_platform_admin` posé à la main en base **et** session MFA `aal2`, vérifiés dans chaque fonction. | Aucun rôle privilégié auto-attribuable ; MFA exigée par le cahier des charges. |
 | 12/12/2026 | Rôle commercial attribué par Admin à un compte existant ; prospects visibles par leur seul commercial ; « payant vérifié » réservé à Admin ; attribution verrouillée dès « pilote ». | Séparation des dossiers et prévention des litiges. |
 | 12/12/2026 | Commissions : pas de barème actif ni de calcul automatique. | Contrat commercial non validé. |
+| 12/12/2026 | Stripe : webhook signé vérifié sur le corps brut, déduplication par identifiant d'événement, désordre géré par horodatage, souscription masquée tant que `BILLING_ENABLED` ≠ `true`. Seul le webhook utilise la clé service. | Aucune activation sur redirection, aucun débit en mode pilote. |

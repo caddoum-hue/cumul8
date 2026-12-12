@@ -69,4 +69,4 @@ Les clés se collent uniquement dans les tableaux de bord Supabase et Vercel.
 ## Retour arrière
 
 - Application : Vercel → *Deployments* → choisir le déploiement précédent → **Promote to Production**.
-- Base : les migrations ne suppriment aucune donnée. En cas d'incident, restauration depuis la sauvegarde quotidienne Supabase (*Database → Backups*), voir `docs/SAUVEGARDE.md` (à venir).
+- Base : les migrations ne suppriment aucune donnée. En cas d'incident, restauration depuis la sauvegarde quotidienne Supabase (*Database → Backups*), voir `docs/SAUVEGARDE.md`.
