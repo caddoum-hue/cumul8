@@ -41,4 +41,27 @@ test("captures", async ({ browser }) => {
   await s.getByRole("button", { name: "Valider" }).click();
   await expect(s.getByTestId("staff-card")).toBeVisible();
   await s.screenshot({ path: `${out}/3-mobile-vendeur-carte-scannee.png`, fullPage: true });
+
+  // Audit mobile : chaque écran sur iPhone, sans défilement horizontal.
+  const phone = await browser.newContext({ ...devices["iPhone 13"], storageState: await desk.storageState() });
+  const p = await phone.newPage();
+  const pages: [string, string][] = [
+    ["/", "m1-accueil"], [`/e/${est.slug}`, "m2-etablissement"], ["/connexion", "m3-connexion"],
+    ["/manager", "m4-manager-liste"], [`/manager/${est.id}`, "m5-manager-tableau"], [`/manager/${est.id}/affiche`, "m6-affiche"],
+    [`/manager/${est.id}/scan`, "m7-scanner"],
+  ];
+  for (const [url, nom] of pages) {
+    await p.goto(url);
+    await p.waitForTimeout(600);
+    const deborde = await p.evaluate(() => [...document.querySelectorAll("body *")]
+      .filter((el) => !el.closest(".metiers, .hero-sombre, .eventail") && el.getBoundingClientRect().right > window.innerWidth + 1)
+      .map((el) => `${el.tagName}.${el.className}`).slice(0, 5));
+    expect(deborde, `débordement horizontal sur ${url}`).toEqual([]);
+    await p.screenshot({ path: `${out}/${nom}.png`, fullPage: true });
+  }
+  await p.goto("/");
+  const simu = p.getByTestId("calculator");
+  await simu.getByRole("button", { name: /Barbier/ }).click();
+  await simu.scrollIntoViewIfNeeded();
+  await simu.screenshot({ path: `${out}/m8-simulateur-barbier.png` });
 });

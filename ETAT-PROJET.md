@@ -13,7 +13,13 @@ Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle da
 - **Aucune logique métier modifiée.** Vérifié : typage, lint, 41/41 tests unitaires et en base, 5/5 parcours navigateur, build de production.
 - Captures avant/après : `/mnt/project-files/cumul8/captures/avant-apres/` (anciennes captures dans `captures/avant/`).
 - Non modifié : la couleur par défaut d'un nouvel établissement reste le bleu nuit `#0B1B3F` (valeur en base, changeable par le gérant). Pages Admin et Sales : nouveau style global, mise en page inchangée.
-- PR 1 (branche `claude/project-thread-za8vct`), à fusionner par Kader pour mise en ligne.
+- PR 1 fusionnée et en ligne sur getcumul8.com (13/12).
+
+## Simulateur par métier et passage mobile (13/12/2026)
+
+- Simulateur de la landing (et de Sales) refait : on choisit d’abord son commerce parmi 15 métiers (coffee shop, boulangerie, snack/kebab, pizzeria, restaurant, food truck, bubble tea/glacier, coiffeur, barbier, onglerie, institut, fleuriste, caviste, épicerie/primeur, pressing). Chaque métier a ses chiffres de départ prudents, son vocabulaire (cafés, coupes, poses…), son cadeau type et une phrase sur son problème. Résultat en gros : gain net par mois et par an ; formules cachées, réglages fins repliés. Profils dans `src/lib/metiers.ts`, calcul inchangé (`src/lib/calculator.ts`).
+- Mobile : audit de toutes les pages sur iPhone 13 (accueil, page commerce, carte, connexion, Manager, affiche, scanner). Corrigés : FAQ qui restait sur deux colonnes, affiche A5 plus large que l’écran (réduite à l’écran, impression inchangée), tableau des derniers mouvements qui débordait. La capture (`CAPTURES=1`) vérifie désormais qu’aucun élément ne dépasse la largeur du téléphone.
+- Preuves : tsc, lint, 73/73 tests unitaires et base (dont un test par métier : gain positif, hypothèse prudente), e2e 5/5, build OK. Captures mobiles : /mnt/project-files/cumul8/captures/mobile/.
 
 ## Mise en ligne (13/12/2026)
 - **Supabase** : organisation « Cumul8 » (plan Free), projet `cumul8-pilote`, région Paris (eu-west-3). Les 6 migrations sont appliquées (18 tables, RLS sur toutes) et inscrites dans l'historique des migrations : un futur `supabase db push` n'appliquera que les nouvelles.

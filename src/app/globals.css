@@ -329,3 +329,51 @@ details.card[open] > summary::after { transform: rotate(45deg); }
 .bandeau-sombre .card .muted { color: var(--gris); }
 .logo-icone { display: none; border-radius: 9px; }
 .logo { display: block; }
+
+/* Simulateur par métier */
+.simu { padding: 22px; }
+.simu-etape { font-size: .78rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--bleu); margin: 0 0 10px; }
+.metiers { display: flex; flex-wrap: wrap; gap: 8px; }
+.metier { font: inherit; font-size: .92rem; font-weight: 550; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--bord); background: #fff; color: var(--encre); padding: 8px 14px; border-radius: 999px; cursor: pointer; min-height: 40px; white-space: nowrap; transition: background .15s, border-color .15s; }
+.metier:hover { border-color: var(--bleu-clair); }
+.metier[aria-pressed="true"] { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+.simu-galere { margin: 16px 0 22px; padding: 14px 16px; background: var(--bleu-pale); border-radius: 14px; color: var(--encre); font-weight: 500; position: relative; }
+.simu-galere::before { content: "“"; font-size: 2.2rem; line-height: 0; position: relative; top: 12px; margin-right: 4px; color: var(--bleu); font-family: Georgia, serif; }
+.simu-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+.simu-champ { margin-bottom: 6px; }
+.simu-champ label { font-weight: 600; }
+.simu-avance { margin-top: 10px; border-top: 1px solid var(--bord); padding-top: 10px; }
+.simu-avance summary { cursor: pointer; font-weight: 600; color: var(--bleu); padding: 6px 0; }
+.simu-avance[open] summary { margin-bottom: 8px; }
+.simu-resultat { background: var(--bleu); color: #fff; border-radius: 20px; padding: 22px 22px 18px; position: sticky; top: 90px; }
+.simu-label { margin: 0; color: #C9D8FF; font-weight: 550; }
+.simu-gros { margin: 2px 0 0; font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 750; letter-spacing: -.03em; line-height: 1.05; }
+.simu-gros.negatif { color: #FFC2B3; }
+.simu-an { margin: 4px 0 16px; color: #C9D8FF; font-size: .92rem; }
+.simu-lignes { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(255,255,255,.18); }
+.simu-lignes li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.18); }
+.simu-lignes li span small { display: block; color: #C9D8FF; font-size: .82rem; }
+.simu-lignes b { white-space: nowrap; }
+.simu-seuil { margin: 14px 0 6px; background: rgba(255,255,255,.12); border-radius: 12px; padding: 10px 12px; }
+.simu-note { margin: 8px 0 0; font-size: .78rem; color: #C9D8FF; }
+.simu-resultat .alert { margin: 0; }
+@media (max-width: 900px) {
+  .simu-grille { grid-template-columns: 1fr; }
+  .simu-resultat { position: static; }
+}
+@media (max-width: 600px) {
+  .simu { padding: 16px; }
+  .metiers { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 8px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .metiers::-webkit-scrollbar { display: none; }
+  .metier { scroll-snap-align: start; }
+}
+
+/* Tableaux lisibles sur téléphone */
+.table-defile { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-inline: -4px; }
+@media (max-width: 600px) {
+  table { font-size: .86rem; }
+  th, td { padding: 9px 5px; }
+  td .btn.compact, td .btn { padding-inline: 10px; }
+}
+.grille-faq { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); align-items: start; gap: 40px; }
+@media (max-width: 900px) { .grille-faq { grid-template-columns: 1fr; gap: 0; } }

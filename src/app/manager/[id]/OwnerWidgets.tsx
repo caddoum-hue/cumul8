@@ -34,7 +34,7 @@ export function TeamTable({ estId, me, members, invitations }: { estId: string; 
   const pendingInv = invitations.filter((i) => !i.accepted_at && !i.revoked_at && new Date(i.expires_at) > new Date());
   return (
     <>
-      <table>
+      <div className="table-defile"><table>
         <thead><tr><th>Membre</th><th>Rôle</th><th>Statut</th><th /></tr></thead>
         <tbody>
           {members.map((m) => (
@@ -55,7 +55,7 @@ export function TeamTable({ estId, me, members, invitations }: { estId: string; 
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       {error && <p className="alert err">{error}</p>}
     </>
   );
@@ -82,7 +82,7 @@ export function EventsTable({ estId, events }: { estId: string; events: Ev[] }) 
   return (
     <>
       {msg && <p className={`alert ${msg.ok ? "ok" : "err"}`}>{msg.text}</p>}
-      <table>
+      <div className="table-defile"><table>
         <thead><tr><th>Date</th><th>Carte</th><th>Mouvement</th><th /></tr></thead>
         <tbody>
           {events.map((e) => (
@@ -96,7 +96,7 @@ export function EventsTable({ estId, events }: { estId: string; events: Ev[] }) 
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
     </>
   );
 }
