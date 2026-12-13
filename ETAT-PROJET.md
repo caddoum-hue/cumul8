@@ -1,7 +1,17 @@
 # État du projet Cumul8
 
-Dernière mise à jour : 13/12/2026 vers 16 h 40 (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
+Dernière mise à jour : 13/12/2026 vers 17 h (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
+
+## Refonte visuelle (13/12/2026)
+- **Direction « Torréfaction »** : fond crème `#FAF6F0`, texte espresso `#1C1512`, accent tomate `#FF5B2E` (reprend le 8 corail), succès matcha `#17855A`. Titres en Bricolage Grotesque, texte en Geist, auto-hébergés via `@fontsource-variable` (aucun appel à Google Fonts, RGPD).
+- **Logo** : symbole vectoriel (deux tampons empilés qui forment un 8) + mot « cumul8 ». Fichier `public/marque/cumul8-symbole.svg`, aussi utilisé comme icône d'onglet (`src/app/icon.svg`). Proposition à valider par Kader.
+- **Écrans refaits** : landing (hero, démo façon carte de portefeuille, étapes illustrées, bandeau sombre, tarifs, FAQ en accordéon), page établissement, carte client (en-tête aux couleurs du commerce, barre de progression, QR détachable), comptoir vendeur (progression en grand), Manager (en-tête, indicateurs), affiche A5 (bandeau couleur, QR centré, 3 étapes).
+- **Couleur du commerce** : le texte sur la couleur choisie passe automatiquement en blanc ou espresso selon le contraste (`src/lib/couleur.ts`).
+- **Aucune logique métier modifiée** : seuls le style et la mise en page changent. Vérifié : typage, lint, 41/41 tests unitaires et en base, 5/5 parcours navigateur, build de production.
+- Captures avant/après : `/mnt/project-files/cumul8/captures/avant-apres/` (anciennes captures dans `captures/avant/`).
+- Non modifié : la couleur par défaut d'un nouvel établissement reste le bleu nuit `#0B1B3F` (valeur en base, changeable par le gérant). Pages Admin et Sales : nouveau style global, mise en page inchangée.
+- Branche `claude/project-thread-za8vct`, pas encore fusionnée dans `main` (en attente du feu vert de Kader).
 
 ## Mise en ligne (13/12/2026)
 - **Supabase** : organisation « Cumul8 » (plan Free), projet `cumul8-pilote`, région Paris (eu-west-3). Les 6 migrations sont appliquées (18 tables, RLS sur toutes) et inscrites dans l'historique des migrations : un futur `supabase db push` n'appliquera que les nouvelles.

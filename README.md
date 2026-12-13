@@ -53,8 +53,8 @@ CAPTURES=1 CAPTURES_DIR=captures npx playwright test captures   # captures d'éc
 
 ## Fichiers de marque
 
-Aucun fichier de marque fourni pour l'instant : logotype texte provisoire (`src/components/Logo.tsx`).
-Déposer les fichiers (SVG de préférence) dans `public/marque/` et les brancher dans ce composant.
+Logo proposé (13/12/2026) : symbole vectoriel `public/marque/cumul8-symbole.svg` (deux tampons formant un 8), repris dans
+`src/components/Logo.tsx` et `src/app/icon.svg`. Palette et polices : en tête de `src/app/globals.css`.
 
 ## Retour arrière
 
