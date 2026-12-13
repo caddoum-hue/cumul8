@@ -3,8 +3,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { simulate } from "@/lib/calculator";
 import {
-  METIERS, METIER_PAR_DEFAUT, SCENARIOS, UTILISATION_CADEAUX, habituesPourPayer, passages, rythme,
-  type Metier, type ScenarioId,
+  HAUSSE_PRUDENTE, METIERS, METIER_PAR_DEFAUT, UTILISATION_CADEAUX, habituesPourPayer, passages, rythme,
+  type Metier,
 } from "@/lib/metiers";
 import { PRICES } from "@/lib/pricing";
 import { Mascotte } from "@/components/Logo";
@@ -15,15 +15,16 @@ const txt = (v: number) => String(v).replace(".", ",");
 const nb = (v: string) => (v.trim() === "" ? NaN : Number(v.replace(",", ".")));
 const pluriel = (n: number, un: string, plusieurs: string) => (n > 1 ? plusieurs : un);
 
-type Cle = "clientsJour" | "habitues" | "P" | "jours" | "M" | "S" | "C" | "util" | "A" | "B";
+type Cle = "clientsJour" | "habitues" | "hausse" | "P" | "jours" | "M" | "S" | "C" | "util" | "A" | "B";
 type Champ = { k: Cle; label: (m: Metier) => string; aide: (m: Metier) => string; min?: number; max?: number; entier?: boolean };
 
 const PRINCIPAUX: Champ[] = [
   { k: "clientsJour", label: () => "Clients par jour", aide: () => "Une journée normale, tous clients confondus.", min: 0, entier: true },
   { k: "P", label: () => "Ticket moyen (€)", aide: () => "Ce que dépense un client à chaque passage." },
-  { k: "habitues", label: () => "Part d’habitués (%)", aide: () => "Les clients que vous reconnaissez. Une estimation suffit.", max: 100 },
 ];
 const AVANCES: Champ[] = [
+  { k: "habitues", label: () => "Part d’habitués (%)", aide: () => "Valeur courante pour votre métier. Ajustez si vous la connaissez.", max: 100 },
+  { k: "hausse", label: () => "Passages en plus des habitués (%)", aide: () => "Notre hypothèse prudente. Les cadeaux sont comptés sur tous les passages, même ceux qui auraient eu lieu sans carte.", max: 100 },
   { k: "jours", label: () => "Jours d’ouverture par mois", aide: () => "", min: 1, max: 31, entier: true },
   { k: "M", label: (m) => `Marge par ${m.unite} (€)`, aide: () => "Ce qui vous reste une fois la marchandise payée." },
   { k: "S", label: (m) => `Tampons pour obtenir ${m.cadeau}`, aide: () => "Calé sur le rythme de visite de votre métier.", min: 1, entier: true },
@@ -35,27 +36,14 @@ const AVANCES: Champ[] = [
 
 function valeursDe(m: Metier, garder?: Record<Cle, string>): Record<Cle, string> {
   return {
-    clientsJour: txt(m.clientsJour), habitues: txt(m.habitues), P: txt(m.P), jours: txt(m.jours),
+    clientsJour: txt(m.clientsJour), habitues: txt(m.habitues), hausse: garder?.hausse ?? txt(HAUSSE_PRUDENTE), P: txt(m.P), jours: txt(m.jours),
     M: txt(m.M), S: txt(m.S), C: txt(m.C),
     util: garder?.util ?? txt(UTILISATION_CADEAUX), A: garder?.A ?? txt(PRICES.monthlyCents / 100), B: garder?.B ?? "0",
   };
 }
 
-/** Un gland aux couleurs de la marque : l'écureuil en amasse un par tranche de 50 € gagnés. */
-function Gland({ i }: { i: number }) {
-  return (
-    <svg viewBox="0 0 24 28" width="22" height="26" className="gland" style={{ animationDelay: `${i * 45}ms` }} aria-hidden="true">
-      <path d="M4 11h16c0 8-4 14-8 15-4-1-8-7-8-15z" fill="#FF6542" />
-      <path d="M2.5 10.5C3 6 7 4 12 4s9 2 9.5 6.5c.1.8-.5 1.5-1.3 1.5H3.8c-.8 0-1.4-.7-1.3-1.5z" fill="#B5471F" />
-      <path d="M12 4V1.5" stroke="#B5471F" strokeWidth="2" strokeLinecap="round" />
-      <path d="M7 15c.3 3 1.5 5.5 3 7" stroke="#fff" strokeOpacity=".45" strokeWidth="1.6" strokeLinecap="round" fill="none" />
-    </svg>
-  );
-}
-
 export function Calculator() {
   const [metier, setMetier] = useState<Metier>(METIER_PAR_DEFAUT);
-  const [scenario, setScenario] = useState<ScenarioId>("prudent");
   const [raw, setRaw] = useState<Record<Cle, string>>(() => valeursDe(METIER_PAR_DEFAUT));
   const boite = useRef<HTMLDivElement>(null);
   const resultat = useRef<HTMLDivElement>(null);
@@ -82,9 +70,8 @@ export function Calculator() {
       erreurs[f.k] = f.entier ? `Nombre entier, ${f.min ?? 0} au minimum.` : "Nombre positif.";
     } else if (f.max !== undefined && x > f.max) erreurs[f.k] = `Maximum ${f.max}.`;
   }
-  const hausse = SCENARIOS.find((s) => s.id === scenario)!.hausse;
   const valide = Object.keys(erreurs).length === 0;
-  const { N, X } = valide ? passages({ clientsJour: v.clientsJour, habitues: v.habitues, jours: v.jours, hausse }) : { N: 0, X: 0 };
+  const { N, X } = valide ? passages({ clientsJour: v.clientsJour, habitues: v.habitues, jours: v.jours, hausse: v.hausse }) : { N: 0, X: 0 };
   const r = valide ? simulate({ N, X, P: v.P, M: v.M, S: v.S, C: (v.C * v.util) / 100, A: v.A, B: v.B }) : null;
 
   const choisir = (m: Metier) => { setMetier(m); setRaw((avant) => valeursDe(m, avant)); };
@@ -114,25 +101,20 @@ export function Calculator() {
 
       <div className="simu-grille">
         <div>
-          <div className="simu-etape">2. Votre journée</div>
+          <div className="simu-etape">2. Votre commerce en chiffres</div>
           <div className="simu-principaux">{PRINCIPAUX.map(champ)}</div>
 
-          <div className="simu-etape" style={{ marginTop: 14 }}>3. Avec la carte, vos habitués reviennent…</div>
-          <div className="scenarios" role="group" aria-label="Scénario">
-            {SCENARIOS.map((s) => (
-              <button key={s.id} type="button" className="scenario" aria-pressed={s.id === scenario} onClick={() => setScenario(s.id)}>
-                <b>{s.nom}</b><span>+{s.hausse} % de passages</span>
-              </button>
-            ))}
-          </div>
-          {valide && (
-            <p className="small muted" style={{ marginTop: 8 }}>
-              Soit {X} {pluriel(X, metier.unite, metier.unites)} de plus par mois, sur les {N.toLocaleString("fr-FR")} de vos habitués.
+          <div className="simu-projection" data-testid="calc-projection">
+            <b>Notre projection, volontairement prudente</b>
+            <p>
+              Sur vos {Number.isFinite(v.clientsJour) ? v.clientsJour : metier.clientsJour} clients par jour, environ {Number.isFinite(v.habitues) ? v.habitues : metier.habitues} % sont des habitués.
+              {valide && <> Avec une carte qui avance à chaque passage, on compte qu’ils reviennent <b>1 fois de plus toutes les {Math.round(100 / Math.max(1, v.hausse))} visites</b> : {X} {pluriel(X, metier.unite, metier.unites)} de plus par mois.</>}
             </p>
-          )}
+            <p className="small">On compte aussi les cadeaux de ceux qui seraient venus de toute façon, et la moitié des cadeaux réellement utilisés. Si la carte fait mieux, tant mieux.</p>
+          </div>
 
           <details className="simu-avance" open={avanceEnErreur || undefined}>
-            <summary>Affiner : marge, cadeau, abonnement</summary>
+            <summary>Ajuster nos hypothèses</summary>
             {AVANCES.map(champ)}
           </details>
         </div>
@@ -144,12 +126,11 @@ export function Calculator() {
             const cadeauxParMois = Math.round(((N + X) / v.S) * (v.util / 100));
             const valeurHabitue = metier.visitesAn * v.P;
             const aGarder = habituesPourPayer({ visitesAn: metier.visitesAn, M: v.M > 0 ? v.M : metier.M }, v.A);
-            const glands = gain > 0 ? Math.min(12, Math.max(1, Math.round(gain / 50))) : 0;
             return (
               <>
                 <div className="simu-tete">
                   <div>
-                    <p className="simu-label">{gain >= 0 ? "Ce que vos habitués vous rapportent en plus" : "Perte estimée"}, chaque mois</p>
+                    <p className="simu-label">{gain >= 0 ? "Ce que la carte peut vous rapporter" : "Perte estimée"}, chaque mois</p>
                     <p className={`simu-gros${gain < 0 ? " negatif" : ""}`}>
                       {gain >= 0 ? "+" : ""}<span data-testid="calc-gain">{eur(gain)}</span>
                     </p>
@@ -157,11 +138,6 @@ export function Calculator() {
                   </div>
                   <Mascotte pose={gain > 0 ? "fete" : "dodo"} size={92} className="simu-ecureuil" />
                 </div>
-                <div className="simu-reserve" data-testid="calc-glands" data-glands={glands} key={`${metier.id}-${scenario}-${glands}`}>
-                  {Array.from({ length: glands }, (_, i) => <Gland key={i} i={i} />)}
-                  {glands > 0 && <span className="small">un gland = 50 € mis de côté chaque mois</span>}
-                </div>
-
                 {seuil && (
                   <p className="simu-seuil">
                     Cumul8 est payé dès <b><span data-testid="calc-seuil">{seuil.n}</span> {pluriel(seuil.n, metier.unite, metier.unites)} de plus par {seuil.par}</b>.
@@ -190,8 +166,13 @@ export function Calculator() {
                   {" "}{aGarder === 1 ? "En garder un seul" : `En garder ${aGarder}`} suffit à payer Cumul8 pour l’année.
                 </div>
 
+                <ul className="simu-rassure" data-testid="calc-rassure">
+                  <li>{PRICES.trialDays} jours pour essayer, sans carte bancaire</li>
+                  <li>Pas de passage automatique en payant à la fin de l’essai</li>
+                  <li>Ensuite, sans engagement : vous arrêtez quand vous voulez</li>
+                </ul>
                 <Link href="/inscription" className="btn accent large simu-cta">Lancer ma carte de fidélité <span className="fleche">→</span></Link>
-                <p className="simu-note">{PRICES.trialDays} jours gratuits, sans carte bancaire. Simulation, aucune hausse garantie.</p>
+                <p className="simu-note">Projection indicative, pas une garantie de résultat.</p>
               </>
             );
           })() : <p className="alert err">Corrigez les champs signalés.</p>}

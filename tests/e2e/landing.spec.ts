@@ -3,7 +3,7 @@ import { key, newCard, newEstablishment, newUser, rpc, sql } from "../db/helpers
 
 test("landing : démo interactive, calculateur, demande de démo, SEO", async ({ page, request }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Donnez à vos clients une bonne raison de revenir.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("La carte de fidélité qui fait revenir vos habitués.");
   await expect(page.getByText("Sans carte bancaire · 19,90 € HT/mois après l’essai si vous continuez")).toBeVisible();
 
   // Carte de démo : 6/8 → deux achats → cadeau → utilisation → recommencer.
@@ -20,7 +20,7 @@ test("landing : démo interactive, calculateur, demande de démo, SEO", async ({
   await demo.getByRole("button", { name: "Barbier" }).click();
   await expect(demo).toContainText("Barbier Exemple");
   // Simulateur par métier : coffee shop par défaut (120 clients/jour, 50 % d'habitués, 26 jours, ticket 6 €,
-  // marge 4 €, 10 tampons, cadeau à 1,50 € utilisé une fois sur deux), scénario prudent (+5 % de passages).
+  // marge 4 €, 10 tampons, cadeau à 1,50 € utilisé une fois sur deux), hypothèse prudente de Cumul8 (+5 % de passages).
   const calc = page.getByTestId("calculator");
   await expect(calc.getByRole("button", { name: /Coffee shop/ })).toHaveAttribute("aria-pressed", "true");
   await expect(calc.getByTestId("calc-ca")).toHaveText("468,00 €");
@@ -30,17 +30,20 @@ test("landing : démo interactive, calculateur, demande de démo, SEO", async ({
   await expect(calc).toContainText("Cumul8 est payé dès 2 cafés de plus par jour");
   await expect(calc.getByTestId("calc-habitue")).toContainText("Un habitué qui part, c’est 900 €");
   await expect(calc.getByRole("link", { name: /Lancer ma carte de fidélité/ })).toHaveAttribute("href", "/inscription");
-  await calc.getByLabel(/Part d’habitués/).fill("0");
+  await expect(calc.getByTestId("calc-projection")).toContainText("1 fois de plus toutes les 20 visites");
+  await expect(calc.getByTestId("calc-rassure")).toContainText("sans carte bancaire");
+  await expect(calc.getByRole("button", { name: /souvent/ })).toHaveCount(0); // plus de pari demandé au commerçant
+  await calc.getByLabel("Clients par jour").fill("0");
   await expect(calc.getByTestId("calc-gain")).toHaveText("-19,90 €");
   await expect(calc).toContainText("Perte estimée");
-  // Changer de métier remet des valeurs et un vocabulaire adaptés ; le scénario change le gain.
+  // Changer de métier remet des valeurs et un vocabulaire adaptés ; les hypothèses restent ajustables.
   await calc.getByRole("button", { name: /Barbier/ }).click();
   await expect(calc.getByLabel("Clients par jour")).toHaveValue("20");
   await expect(calc.getByTestId("calc-gain")).toHaveText("109,60 €");
   await expect(calc).toContainText("taille de barbe offerte");
-  await calc.getByRole("button", { name: /Plus souvent\s*\+10/ }).click();
+  await calc.getByText("Ajuster nos hypothèses").click();
+  await calc.getByLabel(/Passages en plus des habitués/).fill("10");
   await expect(calc.getByTestId("calc-gain")).toHaveText("407,10 €");
-  await calc.getByText("Affiner : marge, cadeau, abonnement").click();
   await calc.getByLabel(/Tampons pour obtenir/).fill("0");
   await expect(calc).toContainText("Corrigez les champs signalés");
 
