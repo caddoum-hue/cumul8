@@ -182,13 +182,13 @@ export default async function Home() {
         </section>
 
         <section className="wrap-wide">
-          <div className="bandeau-sombre section" style={{ paddingInline: "clamp(20px, 5vw, 56px)" }}>
+          <div className="bandeau-sombre section bandeau-simu">
             <div className="section-titre">
               <span className="kicker" style={{ color: "#FF9A80" }}>Simulateur</span>
-              <h2>Combien la carte vous rapporte, <em style={{ color: "#8FA3D9" }}>dans votre métier.</em></h2>
-              <p>Choisissez votre commerce. On part de chiffres prudents, vous les ajustez à votre réalité.</p>
+              <h2>Ce que vos habitués valent, <em style={{ color: "#8FA3D9" }}>dans votre métier.</em></h2>
+              <p>Garder ses clients et les faire revenir un peu plus souvent : c’est le chiffre le plus facile à gagner. Choisissez votre commerce, on part de chiffres prudents.</p>
             </div>
-            <div style={{ color: "var(--encre)" }}><Calculator /></div>
+            <div style={{ color: "var(--encre)" }} id="simulateur"><Calculator /></div>
           </div>
         </section>
 

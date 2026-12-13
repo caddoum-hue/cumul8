@@ -19,21 +19,27 @@ test("landing : démo interactive, calculateur, demande de démo, SEO", async ({
   await expect(demo.getByTestId("demo-progress")).toHaveText("6 / 8");
   await demo.getByRole("button", { name: "Barbier" }).click();
   await expect(demo).toContainText("Barbier Exemple");
-  // Simulateur par métier : coffee shop par défaut, puis X = 0, puis changement de métier.
+  // Simulateur par métier : coffee shop par défaut (120 clients/jour, 50 % d'habitués, 26 jours, ticket 6 €,
+  // marge 4 €, 10 tampons, cadeau à 1,50 € utilisé une fois sur deux), scénario prudent (+5 % de passages).
   const calc = page.getByTestId("calculator");
-  // Coffee shop par défaut : 600 cafés d'habitués, 60 en plus, 4,50 € de ticket, 3 € de marge, 10 tampons, cadeau à 1,50 €.
   await expect(calc.getByRole("button", { name: /Coffee shop/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(calc.getByTestId("calc-ca")).toHaveText("270,00 €");
-  await expect(calc.getByTestId("calc-cadeaux")).toHaveText("99,00 €");
-  await expect(calc.getByTestId("calc-gain")).toHaveText("61,10 €");
-  await expect(calc.getByTestId("calc-seuil")).toHaveText("39");
-  await calc.getByLabel(/Cafés en plus grâce à la carte/).fill("0");
-  await expect(calc.getByTestId("calc-gain")).toHaveText("-109,90 €");
+  await expect(calc.getByTestId("calc-ca")).toHaveText("468,00 €");
+  await expect(calc.getByTestId("calc-cadeaux")).toHaveText("122,85 €");
+  await expect(calc.getByTestId("calc-gain")).toHaveText("169,25 €");
+  await expect(calc.getByTestId("calc-seuil")).toHaveText("2");
+  await expect(calc).toContainText("Cumul8 est payé dès 2 cafés de plus par jour");
+  await expect(calc.getByTestId("calc-habitue")).toContainText("Un habitué qui part, c’est 900 €");
+  await expect(calc.getByRole("link", { name: /Lancer ma carte de fidélité/ })).toHaveAttribute("href", "/inscription");
+  await calc.getByLabel(/Part d’habitués/).fill("0");
+  await expect(calc.getByTestId("calc-gain")).toHaveText("-19,90 €");
   await expect(calc).toContainText("Perte estimée");
-  // Changer de métier remet des valeurs et un vocabulaire adaptés.
+  // Changer de métier remet des valeurs et un vocabulaire adaptés ; le scénario change le gain.
   await calc.getByRole("button", { name: /Barbier/ }).click();
-  await expect(calc.getByLabel(/Coupes de vos habitués par mois/)).toHaveValue("200");
-  await expect(calc.getByTestId("calc-gain")).toHaveText("76,10 €");
+  await expect(calc.getByLabel("Clients par jour")).toHaveValue("20");
+  await expect(calc.getByTestId("calc-gain")).toHaveText("109,60 €");
+  await expect(calc).toContainText("taille de barbe offerte");
+  await calc.getByRole("button", { name: /Plus souvent\s*\+10/ }).click();
+  await expect(calc.getByTestId("calc-gain")).toHaveText("407,10 €");
   await calc.getByText("Affiner : marge, cadeau, abonnement").click();
   await calc.getByLabel(/Tampons pour obtenir/).fill("0");
   await expect(calc).toContainText("Corrigez les champs signalés");

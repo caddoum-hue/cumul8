@@ -334,38 +334,74 @@ details.card[open] > summary::after { transform: rotate(45deg); }
 .simu { padding: 22px; }
 .simu-etape { font-size: .78rem; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--bleu); margin: 0 0 10px; }
 .metiers { display: flex; flex-wrap: wrap; gap: 8px; }
-.metier { font: inherit; font-size: .92rem; font-weight: 550; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--bord); background: #fff; color: var(--encre); padding: 8px 14px; border-radius: 999px; cursor: pointer; min-height: 40px; white-space: nowrap; transition: background .15s, border-color .15s; }
+.metier { font: inherit; font-size: .92rem; font-weight: 550; display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--bord); background: #fff; color: var(--encre); padding: 8px 14px; border-radius: 999px; cursor: pointer; min-height: 40px; transition: background .15s, border-color .15s; }
 .metier:hover { border-color: var(--bleu-clair); }
 .metier[aria-pressed="true"] { background: var(--bleu); border-color: var(--bleu); color: #fff; }
-.simu-galere { margin: 16px 0 22px; padding: 14px 16px; background: var(--bleu-pale); border-radius: 14px; color: var(--encre); font-weight: 500; position: relative; }
+.simu-galere { margin: 16px 0 22px; padding: 14px 16px; background: var(--bleu-pale); border-radius: 14px; color: var(--encre); font-weight: 500; }
 .simu-galere::before { content: "“"; font-size: 2.2rem; line-height: 0; position: relative; top: 12px; margin-right: 4px; color: var(--bleu); font-family: Georgia, serif; }
-.simu-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
+.simu-grille { display: grid; grid-template-columns: 1fr 1.05fr; gap: 28px; align-items: start; }
+.simu-principaux { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 12px; }
 .simu-champ { margin-bottom: 6px; }
 .simu-champ label { font-weight: 600; }
-.simu-avance { margin-top: 10px; border-top: 1px solid var(--bord); padding-top: 10px; }
+.scenarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.scenario { font: inherit; text-align: left; border: 1px solid var(--bord); background: #fff; color: var(--encre); border-radius: 14px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; min-height: 64px; }
+.scenario b { font-size: .92rem; line-height: 1.2; }
+.scenario span { font-size: .8rem; color: var(--gris); }
+.scenario[aria-pressed="true"] { border-color: var(--bleu); background: var(--bleu-pale); box-shadow: inset 0 0 0 1px var(--bleu); }
+.scenario[aria-pressed="true"] span { color: var(--bleu); }
+.simu-avance { margin-top: 12px; border-top: 1px solid var(--bord); padding-top: 10px; }
 .simu-avance summary { cursor: pointer; font-weight: 600; color: var(--bleu); padding: 6px 0; }
 .simu-avance[open] summary { margin-bottom: 8px; }
-.simu-resultat { background: var(--bleu); color: #fff; border-radius: 20px; padding: 22px 22px 18px; position: sticky; top: 90px; }
+.simu-resultat { background: var(--bleu); color: #fff; border-radius: 20px; padding: 22px 22px 18px; position: sticky; top: 90px; overflow: hidden; }
+.simu-tete { position: relative; }
+.simu-tete .simu-label { padding-right: 96px; }
+.simu-ecureuil { position: absolute; top: -8px; right: -8px; width: 92px; filter: drop-shadow(0 6px 10px rgba(0,0,0,.2)); }
+.bandeau-simu { padding-inline: clamp(20px, 5vw, 56px); }
 .simu-label { margin: 0; color: #C9D8FF; font-weight: 550; }
-.simu-gros { margin: 2px 0 0; font-size: clamp(2.4rem, 7vw, 3.4rem); font-weight: 750; letter-spacing: -.03em; line-height: 1.05; }
+.simu-gros { margin: 2px 0 0; font-size: clamp(2.3rem, 7vw, 3.3rem); font-weight: 750; letter-spacing: -.03em; line-height: 1.05; }
 .simu-gros.negatif { color: #FFC2B3; }
-.simu-an { margin: 4px 0 16px; color: #C9D8FF; font-size: .92rem; }
+.simu-an { margin: 4px 0 12px; color: #C9D8FF; font-size: .92rem; }
+.simu-reserve { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 2px; min-height: 26px; margin-bottom: 10px; }
+.simu-reserve .small { color: #C9D8FF; margin-left: 8px; align-self: center; }
+.gland { animation: gland-tombe .45s cubic-bezier(.3,1.5,.6,1) both; }
+@keyframes gland-tombe { from { transform: translateY(-14px) scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .gland { animation: none; } }
 .simu-lignes { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(255,255,255,.18); }
 .simu-lignes li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.18); }
 .simu-lignes li span small { display: block; color: #C9D8FF; font-size: .82rem; }
 .simu-lignes b { white-space: nowrap; }
-.simu-seuil { margin: 14px 0 6px; background: rgba(255,255,255,.12); border-radius: 12px; padding: 10px 12px; }
-.simu-note { margin: 8px 0 0; font-size: .78rem; color: #C9D8FF; }
+.simu-seuil { margin: 0 0 12px; background: rgba(255,255,255,.14); border-radius: 12px; padding: 10px 12px; }
+.simu-habitue { margin: 14px 0 0; background: #fff; color: var(--encre); border-radius: 14px; padding: 12px 14px; font-size: .92rem; line-height: 1.45; }
+.simu-habitue b { color: var(--tomate-fonce); }
+.simu-cta { width: 100%; justify-content: center; margin-top: 14px; }
+.simu-note { margin: 8px 0 0; font-size: .78rem; color: #C9D8FF; text-align: center; }
 .simu-resultat .alert { margin: 0; }
+.simu-barre { display: none; }
 @media (max-width: 900px) {
   .simu-grille { grid-template-columns: 1fr; }
   .simu-resultat { position: static; }
+  .simu-barre { display: flex; position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 40; align-items: center; justify-content: space-between; gap: 10px;
+    background: var(--encre); color: #fff; border-radius: 999px; padding: 8px 8px 8px 18px; box-shadow: 0 12px 30px rgba(11,24,64,.35);
+    transform: translateY(150%); transition: transform .25s ease; font-weight: 700; font-size: 1.05rem; }
+  .simu-barre.visible { transform: none; }
+  .simu-barre small { font-weight: 500; color: #C9D8FF; font-size: .8rem; }
+  .simu-barre button { font: inherit; font-size: .88rem; font-weight: 650; border: 0; border-radius: 999px; background: var(--tomate); color: #fff; padding: 10px 14px; cursor: pointer; }
 }
 @media (max-width: 600px) {
-  .simu { padding: 16px; }
-  .metiers { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 8px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
-  .metiers::-webkit-scrollbar { display: none; }
-  .metier { scroll-snap-align: start; }
+  .simu { padding: 14px; }
+  .bandeau-simu { padding-inline: 10px; }
+  .bandeau-simu .section-titre { padding-inline: 8px; }
+  .simu-resultat { padding: 18px 16px 16px; }
+  .simu-tete .simu-label { padding-right: 70px; }
+  .metiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .metier { flex-direction: column; gap: 2px; padding: 8px 2px; border-radius: 12px; font-size: .68rem; line-height: 1.15; text-align: center; min-height: 58px; justify-content: center; }
+  .metier-emoji { font-size: 1.25rem; }
+  .simu-principaux { grid-template-columns: 1fr 1fr; }
+  .simu-principaux .simu-champ:first-child { grid-column: 1 / -1; }
+  .scenario { padding: 8px; min-height: 58px; }
+  .scenario b { font-size: .8rem; }
+  .scenario span { font-size: .72rem; }
+  .simu-ecureuil { width: 72px; }
 }
 
 /* Tableaux lisibles sur téléphone */

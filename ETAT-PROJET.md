@@ -15,6 +15,13 @@ Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle da
 - Non modifié : la couleur par défaut d'un nouvel établissement reste le bleu nuit `#0B1B3F` (valeur en base, changeable par le gérant). Pages Admin et Sales : nouveau style global, mise en page inchangée.
 - PR 1 fusionnée et en ligne sur getcumul8.com (13/12).
 
+## Simulateur v2 : fidélisation (13/12/2026)
+
+- Message validé par Kader : on vend la fidélisation (garder ses habitués, les faire revenir plus souvent, transformer un client de passage en habitué), pas l’acquisition. La concurrence reste citée comme menace sur les habitués.
+- Questions posées comme le commerçant pense : clients par jour, ticket moyen, part d’habitués. Trois scénarios (+5, +10, +15 % de passages des habitués), le prudent par défaut. En titre : le gain mensuel, puis « Cumul8 est payé dès N {unités} de plus par jour/semaine », puis la valeur d’un habitué qui part et le nombre d’habitués à garder pour payer l’année.
+- Hypothèses : cadeaux utilisés une fois sur deux (l’étude de référence, carte de lavage auto, donne 19 à 34 % de cartes complétées en 9 mois) ; seuils de tampons calés sur le rythme de visite de chaque métier (coiffeur 5, Observatoire Fiducial coiffure 2025 : 6,4 visites par an, ticket 42 €). 16 profils dont « Autre commerce ». Test unitaire : gain positif pour chaque métier dès le scénario prudent.
+- Mobile : grille de métiers visible d’un coup, barre de gain collée en bas pendant la saisie, bouton « Lancer ma carte de fidélité » sous le résultat. L’écureuil accompagne le résultat et amasse un gland par tranche de 50 € par mois.
+
 ## Simulateur par métier et passage mobile (13/12/2026)
 
 - Simulateur de la landing (et de Sales) refait : on choisit d’abord son commerce parmi 15 métiers (coffee shop, boulangerie, snack/kebab, pizzeria, restaurant, food truck, bubble tea/glacier, coiffeur, barbier, onglerie, institut, fleuriste, caviste, épicerie/primeur, pressing). Chaque métier a ses chiffres de départ prudents, son vocabulaire (cafés, coupes, poses…), son cadeau type et une phrase sur son problème. Résultat en gros : gain net par mois et par an ; formules cachées, réglages fins repliés. Profils dans `src/lib/metiers.ts`, calcul inchangé (`src/lib/calculator.ts`).
