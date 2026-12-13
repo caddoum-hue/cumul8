@@ -1,7 +1,15 @@
 # État du projet Cumul8
 
-Dernière mise à jour : 12/12/2026 vers 17 h 45 (Paris). Tranches 1, 2 et 3 poussées sur `main`. Tout est testé en local ; rien n'est encore hébergé.
+Dernière mise à jour : 13/12/2026 vers 16 h 40 (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
+
+## Mise en ligne (13/12/2026)
+- **Supabase** : organisation « Cumul8 » (plan Free), projet `cumul8-pilote`, région Paris (eu-west-3). Les 6 migrations sont appliquées (18 tables, RLS sur toutes) et inscrites dans l'historique des migrations : un futur `supabase db push` n'appliquera que les nouvelles.
+- **Auth** : confirmation d'email obligatoire, mot de passe de 10 caractères minimum, Site URL `https://getcumul8.com`, redirections autorisées `https://getcumul8.com/**` et `https://www.getcumul8.com/**`.
+- **Vercel** : projet `cumul8` (plan Hobby), déployé depuis `main`, adresse `https://cumul8.vercel.app`. Variables : URL Supabase, clé publique (publishable), `NEXT_PUBLIC_SITE_URL=https://getcumul8.com`. Aucune clé secrète.
+- **Domaine** : `getcumul8.com` (Namecheap). DNS : A `@` → Vercel, CNAME `www` → Vercel ; `www` redirige vers `getcumul8.com`. Messagerie Namecheap Private Email laissée telle quelle.
+- **Emails** : SMTP Supabase par défaut (quelques emails par heure, uniquement vers les membres de l'organisation Supabase). Les modèles d'email ne sont modifiables qu'avec un SMTP personnalisé ; en attendant, `/auth/confirm` accepte aussi le lien par défaut (code PKCE, à ouvrir dans le même navigateur que l'inscription).
+- **Reste à faire avant de vrais commerçants** : SMTP personnalisé (Resend sur un sous-domaine, puis modèles `supabase/templates`), plans payants (Supabase Pro pour les sauvegardes, Vercel Pro pour l'usage commercial) sur accord de Kader, test de restauration, tests sur vrais téléphones.
 
 ## Tranche 1 : parcours inscription → carte → scan → tampon → cadeau → utilisation
 
@@ -30,7 +38,6 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 
 ### Limites connues
 - **Rien n'est testé sur un vrai iPhone ou Android** : uniquement émulation Chrome. À faire avant le pilote, en HTTPS.
-- Pas encore hébergé : aucune préproduction HTTPS.
 - Pas d'envoi d'email en dehors du serveur de test local (SMTP réel à configurer). Les invitations se transmettent par lien.
 - Récupération par email vérifié : non livrée (le code de récupération et le lien privé sont disponibles).
 - Tableau de bord Manager limité à trois compteurs ; indicateurs de deuxième visite à faire (tranche 2).
@@ -38,7 +45,7 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 - Pas de MFA admin (pas d'espace Admin pour l'instant ; `is_platform_admin` n'est modifiable qu'en base).
 
 ### Bloquants pour le pilote du 14/12
-1. Hébergement HTTPS (Vercel Pro 20 $/mois par développeur, ou équivalent) et projet Supabase en région UE : comptes à créer par Kader.
+1. Hébergement HTTPS et Supabase UE : **fait** le 13/12 en plans gratuits. Passage en Vercel Pro (usage commercial) à décider par Kader.
 2. Sauvegardes : Supabase Pro (25 $/mois, sauvegardes quotidiennes) ou sauvegarde scriptée à mettre en place et à tester (restauration).
 3. Test du parcours sur iPhone Safari et Android Chrome réels.
 4. Domaine et SMTP vérifié avant tout email envoyé à un commerçant réel.
@@ -87,10 +94,10 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 - Textes juridiques (CGV B2B, mentions légales, confidentialité, sous-traitance) non rédigés.
 - Wallets Apple/Google : non commencés (optionnels, reportés).
 
-## Verdicts au 12/12/2026
+## Verdicts au 13/12/2026
 - **Démo commerciale** : prête en local ; prête en ligne dès le déploiement.
-- **Pilote réel** : **bloqué** tant que ne sont pas faits : hébergement HTTPS, test de restauration de sauvegarde, test sur iPhone et Android réels, SMTP vérifié. Isolation des commerces, authentification et intégrité des tampons sont vérifiées par les tests.
+- **Pilote réel** : **bloqué** tant que ne sont pas faits : test de restauration de sauvegarde, test sur iPhone et Android réels, SMTP vérifié. Isolation des commerces, authentification et intégrité des tampons sont vérifiées par les tests.
 - **Paiements** : **non prêts** pour un encaissement réel (compte Stripe, statut de TVA, CGV et validation juridique de la vente hors établissement requis). Aucun débit possible en l'état.
 
 ## Dépenses engagées
-Aucune.
+Aucune par Claude. Domaine getcumul8.com acheté par Kader.

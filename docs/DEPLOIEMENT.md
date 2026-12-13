@@ -1,5 +1,7 @@
 # Mise en ligne de Cumul8 (préproduction du pilote)
 
+> État au 13/12/2026 : étapes 1, 2 et 3 faites (Supabase Paris, Vercel, getcumul8.com). Migrations appliquées par l'éditeur SQL du tableau de bord. Reste l'étape 4 (SMTP) et les vérifications de l'étape 5. Détail dans `ETAT-PROJET.md`.
+
 Durée estimée : 45 minutes. Aucun secret ne doit être envoyé dans le chat ni commité.
 Les clés se collent uniquement dans les tableaux de bord Supabase et Vercel.
 
