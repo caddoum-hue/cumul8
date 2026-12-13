@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { simulate } from "@/lib/calculator";
-import { METIERS, SCENARIOS, UTILISATION_CADEAUX, habituesPourPayer, passages, rythme } from "@/lib/metiers";
+import { HAUSSE_PRUDENTE, METIERS, UTILISATION_CADEAUX, habituesPourPayer, passages, rythme } from "@/lib/metiers";
 
 describe("profils métier du simulateur", () => {
   it("ont des identifiants uniques et un choix « Autre commerce »", () => {
@@ -8,8 +8,8 @@ describe("profils métier du simulateur", () => {
     expect(METIERS.some((m) => m.id === "autre")).toBe(true);
   });
 
-  it.each(METIERS.map((m) => [m.nom, m] as const))("%s : gain positif dès le scénario prudent", (_, m) => {
-    const { N, X } = passages({ clientsJour: m.clientsJour, habitues: m.habitues, jours: m.jours, hausse: SCENARIOS[0].hausse });
+  it.each(METIERS.map((m) => [m.nom, m] as const))("%s : gain positif avec l’hypothèse prudente", (_, m) => {
+    const { N, X } = passages({ clientsJour: m.clientsJour, habitues: m.habitues, jours: m.jours, hausse: HAUSSE_PRUDENTE });
     const r = simulate({ N, X, P: m.P, M: m.M, S: m.S, C: (m.C * UTILISATION_CADEAUX) / 100, A: 19.9 });
     expect(r.ok).toBe(true);
     if (!r.ok) return;

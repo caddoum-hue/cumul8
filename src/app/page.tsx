@@ -7,6 +7,7 @@ import { Calculator } from "@/components/landing/Calculator";
 import { DemoRequestForm } from "@/components/landing/DemoRequestForm";
 import { Pass } from "@/components/Pass";
 import { qrSvg } from "@/lib/qr";
+import { METIERS } from "@/lib/metiers";
 import { SITE_URL } from "@/lib/env";
 import { PRICES, euros, yearlySavingCents } from "@/lib/pricing";
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: {
     type: "website", locale: "fr_FR", siteName: "Cumul8",
-    title: "Donnez à vos clients une bonne raison de revenir.",
+    title: "La carte de fidélité qui fait revenir vos habitués.",
     description: "Carte de fidélité à tampons sur téléphone, sans application. Pour cafés, snacks, boulangeries, barbiers et tous les commerces indépendants.",
   },
 };
@@ -67,6 +68,9 @@ export default async function Home() {
     <>
       <TopBar sombre right={<>
         <a href="#comment" className="masque-mobile">Comment ça marche</a>
+        <a href="#metiers" className="masque-mobile">Métiers</a>
+        <a href="#essayer" className="masque-mobile">Démo</a>
+        <a href="#simulateur" className="masque-mobile">Simulateur</a>
         <a href="#tarifs" className="masque-mobile">Tarifs</a>
         <a href="#faq" className="masque-mobile">Questions</a>
         <Link href="/connexion">Se connecter</Link>
@@ -75,14 +79,14 @@ export default async function Home() {
       <main>
         <section className="hero-sombre">
           <div className="wrap-wide hero2">
-            <span className="pastille"><b>Nouveau</b> La fidélité qui vit dans le téléphone</span>
-            <h1>Donnez à vos clients une bonne raison de <em>revenir.</em></h1>
+            <span className="pastille"><b>{PRICES.trialDays} jours offerts</b> Sans carte bancaire, sans engagement</span>
+            <h1>La carte de fidélité qui fait revenir vos <em>habitués.</em></h1>
             <p className="lead">
-              Vos clients scannent un QR code et gardent leur carte sur leur téléphone. À chaque achat, votre équipe ajoute un tampon. Vous choisissez le cadeau.
+              Dans le téléphone de vos clients, sans appli à installer. Prête en quelques minutes : ils scannent le QR code au comptoir, votre équipe tamponne, vous choisissez le cadeau.
             </p>
             <div className="row">
-              <Link className="btn clair" href="/inscription">Essayer {PRICES.trialDays} jours gratuitement <span className="fleche">→</span></Link>
-              <a className="btn fantome" href="#essayer">Tester la carte</a>
+              <Link className="btn clair" href="/inscription">Créer ma carte <span className="fleche">→</span></Link>
+              <a className="btn fantome" href="#essayer">Essayer la démo</a>
             </div>
             <p className="sous">Sans carte bancaire · {monthly} HT/mois après l’essai si vous continuez</p>
             <div className="eventail" aria-hidden="true">
@@ -139,12 +143,30 @@ export default async function Home() {
           </div>
         </section>
 
+        <section className="wrap-wide section" id="metiers" style={{ paddingTop: 0 }}>
+          <div className="section-titre centre">
+            <span className="kicker">Pour chaque métier</span>
+            <h2>Une carte à vos couleurs, <em>avec le cadeau qui parle à vos clients.</em></h2>
+            <p>Café offert, coupe offerte, viennoiserie offerte : vous choisissez le nombre de tampons et la récompense, Cumul8 s’occupe du reste.</p>
+          </div>
+          <div className="metiers-vitrine">
+            {METIERS.filter((m) => m.id !== "autre").map((m) => (
+              <a key={m.id} href="#simulateur" className="metier-tuile">
+                <span className="metier-tuile-emoji" aria-hidden="true">{m.emoji}</span>
+                <b>{m.nom}</b>
+                <span>{m.S} {m.unites} → {m.cadeau}</span>
+              </a>
+            ))}
+          </div>
+          <p className="centre-txt muted small" style={{ marginTop: 14 }}>Votre métier n’est pas dans la liste ? La carte s’adapte à tous les commerces de proximité.</p>
+        </section>
+
         <section className="wrap-wide section" id="essayer" style={{ paddingTop: 0 }}>
           <div className="essai">
             <div>
               <span className="kicker">Démo interactive</span>
               <div className="section-titre" style={{ marginBottom: 20 }}>
-                <h2>Essayez la carte. <em>Comme vos clients.</em></h2>
+                <h2>Du premier scan au cadeau. <em>Essayez comme un client.</em></h2>
                 <p>Ajoutez des tampons, débloquez le cadeau, utilisez-le. C’est exactement ce que vit votre client au comptoir.</p>
               </div>
               <ul className="liste-ok" style={{ fontSize: "1.02rem" }}>
@@ -155,6 +177,17 @@ export default async function Home() {
               <p className="small muted" style={{ marginTop: 18 }}>Simulation dans votre navigateur. En vrai, seul le personnel ajoute les tampons.</p>
             </div>
             <DemoCard />
+          </div>
+        </section>
+
+        <section className="wrap-wide">
+          <div className="bandeau-sombre section bandeau-simu">
+            <div className="section-titre">
+              <span className="kicker" style={{ color: "#FF9A80" }}>Simulateur</span>
+              <h2>Ce que vos habitués valent, <em style={{ color: "#8FA3D9" }}>dans votre métier.</em></h2>
+              <p>Garder ses clients et les faire revenir un peu plus souvent : c’est le chiffre le plus facile à gagner. Choisissez votre commerce, on part de chiffres prudents.</p>
+            </div>
+            <div style={{ color: "var(--encre)" }} id="simulateur"><Calculator /></div>
           </div>
         </section>
 
@@ -178,17 +211,6 @@ export default async function Home() {
                 ))}
               </tbody>
             </table>
-          </div>
-        </section>
-
-        <section className="wrap-wide">
-          <div className="bandeau-sombre section bandeau-simu">
-            <div className="section-titre">
-              <span className="kicker" style={{ color: "#FF9A80" }}>Simulateur</span>
-              <h2>Ce que vos habitués valent, <em style={{ color: "#8FA3D9" }}>dans votre métier.</em></h2>
-              <p>Garder ses clients et les faire revenir un peu plus souvent : c’est le chiffre le plus facile à gagner. Choisissez votre commerce, on part de chiffres prudents.</p>
-            </div>
-            <div style={{ color: "var(--encre)" }} id="simulateur"><Calculator /></div>
           </div>
         </section>
 

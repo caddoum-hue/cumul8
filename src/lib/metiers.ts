@@ -79,13 +79,8 @@ export const METIER_PAR_DEFAUT = METIERS[0];
  * 19 à 34 % des clients vont jusqu'au cadeau en 9 mois. 50 % reste donc une hypothèse prudente. */
 export const UTILISATION_CADEAUX = 50;
 
-/** Hausse des passages des habitués selon le scénario choisi. */
-export const SCENARIOS = [
-  { id: "prudent", nom: "Un peu plus souvent", hausse: 5 },
-  { id: "moyen", nom: "Plus souvent", hausse: 10 },
-  { id: "bon", nom: "Beaucoup plus souvent", hausse: 15 },
-] as const;
-export type ScenarioId = (typeof SCENARIOS)[number]["id"];
+/** Hypothèse prudente de Cumul8 : les habitués reviennent 1 fois de plus toutes les 20 visites. */
+export const HAUSSE_PRUDENTE = 5;
 
 export type Hypotheses = { clientsJour: number; habitues: number; jours: number; hausse: number };
 

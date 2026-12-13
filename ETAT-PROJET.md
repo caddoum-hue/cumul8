@@ -15,6 +15,12 @@ Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle da
 - Non modifié : la couleur par défaut d'un nouvel établissement reste le bleu nuit `#0B1B3F` (valeur en base, changeable par le gérant). Pages Admin et Sales : nouveau style global, mise en page inchangée.
 - PR 1 fusionnée et en ligne sur getcumul8.com (13/12).
 
+## Landing v3 : structure inspirée d’Orion Loyalty, simulateur qui rassure (13/12/2026)
+
+- Kader : on ne demande pas au commerçant de prédire le futur, c’est Cumul8 qui donne la projection et rassure. Le simulateur ne demande que le métier, les clients par jour et le ticket moyen ; Cumul8 affiche sa projection prudente (habitués : 1 passage de plus toutes les 20 visites), le seuil de rentabilité, la valeur d’un habitué, puis la réassurance (30 jours sans CB, pas de passage automatique en payant, sans engagement). Glands retirés, écureuil gardé. Hypothèses ajustables dans « Ajuster nos hypothèses ».
+- Landing réordonnée sur la logique d’Orion (accroche + 2 boutons « Créer ma carte » / « Essayer la démo », 3 étapes, vitrine des métiers, démo, simulateur, atouts, tarifs, FAQ, appel final), avec nos textes et notre identité. Navigation : Comment ça marche, Métiers, Démo, Simulateur, Tarifs, Questions.
+- Preuves : 76/76 tests, e2e 5/5, build OK, audit mobile sans débordement. Captures : /mnt/project-files/cumul8/captures/v3/.
+
 ## Simulateur v2 : fidélisation (13/12/2026)
 
 - Message validé par Kader : on vend la fidélisation (garder ses habitués, les faire revenir plus souvent, transformer un client de passage en habitué), pas l’acquisition. La concurrence reste citée comme menace sur les habitués.
