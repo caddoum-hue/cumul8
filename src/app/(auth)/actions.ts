@@ -19,7 +19,7 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const { error } = await sb.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: { emailRedirectTo: `${SITE_URL}/auth/confirm`, data: { display_name: parsed.data.name } },
+    options: { emailRedirectTo: `${SITE_URL}/auth/confirm?suite=/manager`, data: { display_name: parsed.data.name } },
   });
   // Réponse identique que l'adresse existe ou non (pas d'énumération de comptes).
   if (error && !/registered|exists/i.test(error.message)) return { error: "Inscription impossible pour le moment. Réessayez." };
@@ -50,7 +50,7 @@ export async function forgotPassword(_: FormState, form: FormData): Promise<Form
   const parsed = email.safeParse(form.get("email"));
   if (!parsed.success) return { error: "Adresse email invalide." };
   const sb = await supabaseServer();
-  await sb.auth.resetPasswordForEmail(parsed.data, { redirectTo: `${SITE_URL}/auth/confirm` });
+  await sb.auth.resetPasswordForEmail(parsed.data, { redirectTo: `${SITE_URL}/auth/confirm?suite=/compte/mot-de-passe` });
   return { ok: "Si un compte existe pour cette adresse, un lien de réinitialisation vient d'être envoyé." };
 }
 
