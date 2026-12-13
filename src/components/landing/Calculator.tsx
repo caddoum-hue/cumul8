@@ -33,21 +33,21 @@ export function Calculator() {
           </div>
         ))}
       </div>
-      <div role="status" aria-live="polite" style={{ marginTop: 14 }}>
+      <div role="status" aria-live="polite" style={{ marginTop: 22, background: "var(--sable)", borderRadius: 16, padding: "8px 16px 14px" }}>
         {r.ok ? (
           <>
             <table>
               <tbody>
-                <tr><td>Chiffre d’affaires supplémentaire simulé (X × P)</td><td data-testid="calc-ca"><strong>{eur(r.extraRevenue)}</strong></td></tr>
-                <tr><td>Coût moyen des cadeaux ((N + X) × C / S)</td><td data-testid="calc-cadeaux"><strong>{eur(r.rewardsCost)}</strong></td></tr>
+                <tr><td>Chiffre d’affaires supplémentaire simulé (X × P)</td><td style={{ textAlign: "right", whiteSpace: "nowrap" }} data-testid="calc-ca"><strong>{eur(r.extraRevenue)}</strong></td></tr>
+                <tr><td>Coût moyen des cadeaux ((N + X) × C / S)</td><td style={{ textAlign: "right", whiteSpace: "nowrap" }} data-testid="calc-cadeaux"><strong>{eur(r.rewardsCost)}</strong></td></tr>
                 <tr><td>{r.gain >= 0 ? "Gain estimé" : "Perte estimée"} (X × M − cadeaux − A + B)</td>
-                  <td data-testid="calc-gain"><strong style={{ color: r.gain >= 0 ? "var(--ok)" : "var(--err)" }}>{eur(r.gain)}</strong></td></tr>
-                <tr><td>Achats supplémentaires pour couvrir les frais</td><td data-testid="calc-seuil"><strong>
+                  <td style={{ textAlign: "right", whiteSpace: "nowrap" }} data-testid="calc-gain"><strong style={{ color: r.gain >= 0 ? "var(--ok)" : "var(--err)", fontSize: "1.25rem", fontFamily: "var(--f-titre)" }}>{eur(r.gain)}</strong></td></tr>
+                <tr><td>Achats supplémentaires pour couvrir les frais</td><td style={{ textAlign: "right" }} data-testid="calc-seuil"><strong>
                   {r.marginNotPositive ? "Aucun : chaque visite supplémentaire ne dégage pas de marge positive après récompense." : r.breakEvenExtraPurchases}
                 </strong></td></tr>
               </tbody>
             </table>
-            <p className="small muted">Simulation, aucune hausse garantie. Toutes les récompenses acquises sont supposées utilisées. Un tampon n’est pas une vente causée par Cumul8.</p>
+            <p className="small muted" style={{ margin: "10px 0 0" }}>Simulation, aucune hausse garantie. Toutes les récompenses acquises sont supposées utilisées. Un tampon n’est pas une vente causée par Cumul8.</p>
           </>
         ) : <p className="alert err">Corrigez les champs signalés.</p>}
       </div>

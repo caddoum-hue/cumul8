@@ -39,26 +39,26 @@ export async function Dashboard({ estId, from, to }: { estId: string; from?: str
         <input id="du" name="du" type="date" defaultValue={f} style={{ width: "auto" }} />
         <label htmlFor="au" style={{ margin: 0 }}>au</label>
         <input id="au" name="au" type="date" defaultValue={t} style={{ width: "auto" }} />
-        <button className="btn secondaire" style={{ minHeight: 40 }}>Afficher</button>
+        <button className="btn secondaire compact">Afficher</button>
       </form>
       {error && <p className="alert err">Période invalide.</p>}
       {s && (
         <>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: 10, marginTop: 12 }}>
             {tiles.map(([label, value, def]) => (
-              <div key={label} className="card" style={{ margin: 0 }}>
-                <div className="small muted">{label}</div>
-                <div style={{ fontSize: "1.8rem", fontWeight: 800 }} data-testid={`kpi-${label}`}>{value}</div>
+              <div key={label} className="kpi">
+                <div className="small" style={{ fontWeight: 650 }}>{label}</div>
+                <div className="val" data-testid={`kpi-${label}`}>{value}</div>
                 <div className="small muted">{def}</div>
               </div>
             ))}
           </div>
-          <div className="card" style={{ marginTop: 10 }}>
-            <div className="small muted">Taux de deuxième visite à 30 jours</div>
-            <div style={{ fontSize: "1.8rem", fontWeight: 800 }}>
+          <div className="kpi" style={{ marginTop: 10, background: "var(--encre)", color: "#F5EEE6", borderColor: "var(--encre)" }}>
+            <div className="small" style={{ fontWeight: 650 }}>Taux de deuxième visite à 30 jours</div>
+            <div className="val" style={{ color: "var(--tomate)" }}>
               {s.second_visit_rate === null ? "Recul insuffisant" : `${(s.second_visit_rate * 100).toLocaleString("fr-FR", { maximumFractionDigits: 1 })} %`}
             </div>
-            <div className="small muted">
+            <div className="small" style={{ color: "#BFB2A6" }}>
               Parmi les cartes dont le premier passage a eu lieu sur la période et qui ont au moins 30 jours de recul
               ({s.second_visit_cohort}), part de celles revenues un autre jour dans les 30 jours ({s.second_visit_returned}).
               Dates à l’heure de Paris. Ces chiffres comptent des passages tamponnés, pas des ventes : ils ne mesurent pas le chiffre d’affaires.

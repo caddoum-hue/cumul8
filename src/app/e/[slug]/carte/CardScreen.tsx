@@ -4,7 +4,9 @@ import { useRouter } from "next/navigation";
 import type { CardState, CardView } from "@/lib/types";
 import { issueShortCode, pollCard } from "../actions";
 import { SaveCard } from "@/components/SaveCard";
-import { Logo } from "@/components/Logo";
+import { Logo, Mascotte } from "@/components/Logo";
+import { brandVars } from "@/lib/couleur";
+import { Pass } from "@/components/Pass";
 
 const QR_MAX_AGE_MS = 10 * 60 * 1000;
 
@@ -63,61 +65,59 @@ export function CardScreen({ slug, initial, qr, accessSecret }: { slug: string; 
 
   const remaining = card.threshold - card.stamp_balance;
   return (
-    <main className="wrap" style={{ maxWidth: 480 }}>
-      <section className="card" style={{ borderTop: `8px solid ${e.brand_color}` }}>
-        <div className="row" style={{ justifyContent: "space-between" }}>
-          <h1 style={{ margin: 0, color: e.brand_color }}>{e.name}</h1>
-          <span className="tag">N° {card.card_ref}</span>
+    <div className="ecran-client" style={brandVars(e.brand_color)}>
+    <main className="wrap" style={{ maxWidth: 440, paddingTop: 20 }}>
+      <div role="status" aria-live="polite">{flash && <p className="alert ok" data-testid="flash" style={{ textAlign: "center" }}>{flash}</p>}</div>
+      {card.rewards_available.length > 0 && (
+        <div className="alert ok" data-testid="rewards" style={{ fontSize: "1.05rem", textAlign: "center" }}>
+          <Mascotte pose="fete" size={110} style={{ display: "block", margin: "0 auto 4px" }} />
+          🎁 {card.rewards_available.length === 1 ? "1 cadeau disponible" : `${card.rewards_available.length} cadeaux disponibles`} : {card.reward_label}.
+          <br /><span className="small" style={{ fontWeight: 500 }}>Montrez cette carte au comptoir pour l’utiliser.</span>
         </div>
-        <div role="status" aria-live="polite">{flash && <p className="alert ok" data-testid="flash">{flash}</p>}</div>
+      )}
 
-        {card.rewards_available.length > 0 && (
-          <div className="alert ok" data-testid="rewards">
-            🎁 {card.rewards_available.length === 1 ? "1 cadeau disponible" : `${card.rewards_available.length} cadeaux disponibles`} : {card.reward_label}.
-            <br /><span className="small">Montrez cette carte au comptoir pour l’utiliser.</span>
-          </div>
-        )}
-
-        <p style={{ fontSize: "1.15rem", margin: "8px 0 0" }} data-testid="progress">
-          <strong>{card.stamp_balance} / {card.threshold}</strong> tampons
-        </p>
-        <div className="stamps" style={{ color: e.brand_color }} aria-hidden="true">
-          {Array.from({ length: card.threshold }, (_, i) => (
-            <div key={i} className={`stamp ${i < card.stamp_balance ? "on" : ""}`}><span>{i < card.stamp_balance ? "✓" : i + 1}</span></div>
-          ))}
+      <Pass name={e.name} nameAs="h1" sector={e.sector} color={e.brand_color} count={card.stamp_balance} threshold={card.threshold}
+        reward={card.reward_label} cardRef={card.card_ref} progressTestId="progress">
+        <div className="p-qr" aria-label="QR code à présenter au comptoir">
+          <div dangerouslySetInnerHTML={{ __html: qr }} />
         </div>
-        <p className="small">
-          Encore <strong>{remaining}</strong> tampon{remaining > 1 ? "s" : ""} pour obtenir <strong>{card.reward_label}</strong>.
-          <br /><span className="muted">Un tampon par {card.eligible_purchase}.</span>
+      </Pass>
+
+      {card.stamp_balance === 0 && card.rewards_available.length === 0 && (
+        <div style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: "center", marginTop: 14 }}>
+          <Mascotte pose="dodo" size={84} />
+          <p className="small" style={{ margin: 0, fontWeight: 550, maxWidth: 220 }}>Votre carte attend son premier tampon. Montrez-la à votre prochain achat !</p>
+        </div>
+      )}
+      <p style={{ textAlign: "center", margin: "18px 0 4px" }}>
+        Encore <strong>{remaining}</strong> tampon{remaining > 1 ? "s" : ""} pour obtenir <strong>{card.reward_label}</strong>.
+      </p>
+      <p className="small muted" style={{ textAlign: "center", margin: "0 0 14px" }}>Un tampon par {card.eligible_purchase}. Présentez ce QR code au comptoir à chaque achat.</p>
+
+      {shortCode ? (
+        <p className="alert info" style={{ textAlign: "center" }}>
+          Code à donner au vendeur : <span className="code" data-testid="short-code">{shortCode.code}</span>
+          <br /><span className="small">Valable 3 minutes.</span>
         </p>
-
-        <div className="qr" aria-label="QR code à présenter au comptoir" dangerouslySetInnerHTML={{ __html: qr }} />
-        <p className="small muted" style={{ textAlign: "center" }}>Présentez ce QR code au comptoir à chaque achat.</p>
-
-        {shortCode ? (
-          <p className="alert info" style={{ textAlign: "center" }}>
-            Code à donner au vendeur : <span className="code" data-testid="short-code">{shortCode.code}</span>
-            <br /><span className="small">Valable 3 minutes.</span>
-          </p>
-        ) : (
-          <button className="btn secondaire" style={{ width: "100%" }} onClick={askCode}>Le scan ne marche pas ? Afficher un code</button>
-        )}
-        <div role="status" aria-live="polite">{error && <p className="alert err">{error}</p>}</div>
-        {card.conditions && <p className="small muted">Conditions : {card.conditions}</p>}
-      </section>
+      ) : (
+        <button className="btn secondaire" style={{ width: "100%" }} onClick={askCode}>Le scan ne marche pas ? Afficher un code</button>
+      )}
+      <div role="status" aria-live="polite">{error && <p className="alert err">{error}</p>}</div>
+      {card.conditions && <p className="small muted" style={{ margin: "12px 0 0", textAlign: "center" }}>Conditions : {card.conditions}</p>}
 
       <section className="card">
         <h2>Retrouver ma carte la prochaine fois</h2>
-        <ul className="small">
+        <ul className="liste-ok small">
           <li><strong>iPhone (Safari)</strong> : bouton Partager, puis « Sur l’écran d’accueil ».</li>
           <li><strong>Android (Chrome)</strong> : menu ⋮, puis « Ajouter à l’écran d’accueil ».</li>
           <li>Ou rescannez le QR code du comptoir avec ce même téléphone.</li>
         </ul>
         {showSave ? <SaveCard accessSecret={accessSecret} /> : (
-          <button className="btn secondaire" onClick={() => setShowSave(true)}>Sauvegarder mon lien privé</button>
+          <button className="btn secondaire" style={{ width: "100%" }} onClick={() => setShowSave(true)}>Sauvegarder mon lien privé</button>
         )}
       </section>
-      <p className="small muted" style={{ textAlign: "center" }}>Propulsé par <Logo /> · aucune donnée personnelle sur cette carte</p>
+      <div className="propulse"><span className="row" style={{ gap: 6 }}>Propulsé par <Logo size="sm" /></span><span>Aucune donnée personnelle sur cette carte</span></div>
     </main>
+    </div>
   );
 }

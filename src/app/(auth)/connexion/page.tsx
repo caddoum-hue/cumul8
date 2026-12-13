@@ -11,7 +11,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
   return (
     <>
       <TopBar />
-      <main className="wrap">
+      <main className="wrap" style={{ maxWidth: 480, paddingTop: 32 }}>
         <h1>Connexion commerçant</h1>
         {erreur && <p className="alert err">Lien invalide ou expiré. Reconnectez-vous ou recommencez.</p>}
         <AuthForm action={signIn} submit="Se connecter" hidden={{ suite: suite ?? "/manager" }}

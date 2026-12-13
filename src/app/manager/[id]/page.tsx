@@ -33,8 +33,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
   return (
     <>
-      <div className="row" style={{ justifyContent: "space-between" }}>
-        <h1>{est.name}</h1>
+      <div className="entete-page">
+        <div>
+          <p className="kicker" style={{ margin: 0 }}>Espace gérant</p>
+          <h1>{est.name}</h1>
+        </div>
         <div className="row">
           <Link className="btn succes" href={`/manager/${id}/scan`}>Ouvrir le scanner</Link>
           <Link className="btn secondaire" href={`/manager/${id}/affiche`}>Affiche A5</Link>
@@ -43,7 +46,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </div>
 
       <section className="card">
-        <h2>Statut</h2>
+        <div className="row" style={{ justifyContent: "space-between" }}><h2 style={{ margin: 0 }}>Statut</h2>{est.status === "active" ? <span className="tag ok">● Actif</span> : est.status === "draft" ? <span className="tag accent">Brouillon</span> : <span className="tag">Désactivé</span>}</div>
         {est.status === "draft" ? (
           <>
             <p>Votre programme n’est pas encore ouvert aux clients. L’activation démarre l’essai gratuit de 30 jours. Aucun paiement ne sera demandé automatiquement.</p>
@@ -56,9 +59,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               " Essai terminé : lecture seule (plus de nouveaux tampons, les cadeaux déjà gagnés restent utilisables)."}
           </p>
         )}
-        <p className="small muted">
-          Cartes créées : <strong>{cardsCount.count ?? 0}</strong> · Cadeaux gagnés : <strong>{rewardsEarned.count ?? 0}</strong> · Cadeaux utilisés : <strong>{rewardsUsed.count ?? 0}</strong>
-        </p>
+        <div className="stat-ligne">
+          <span>Cartes créées : <strong>{cardsCount.count ?? 0}</strong></span>
+          <span>Cadeaux gagnés : <strong>{rewardsEarned.count ?? 0}</strong></span>
+          <span>Cadeaux utilisés : <strong>{rewardsUsed.count ?? 0}</strong></span>
+        </div>
       </section>
 
       {est.status !== "draft" && <Dashboard estId={id} from={du} to={au} />}

@@ -17,7 +17,7 @@ export function DemoRequestForm() {
       <input id="d-sector" name="sector" maxLength={40} placeholder="coffee shop, snack…" />
       <p className="small muted">Ces informations servent uniquement à vous recontacter pour la démo. Aucune prospection automatique.</p>
       <div role="status" aria-live="polite">{state?.error && <p className="alert err">{state.error}</p>}</div>
-      <button className="btn" disabled={pending}>{pending ? "Envoi…" : "Demander une démo à Toulouse"}</button>
+      <button className="btn" disabled={pending}>{pending ? "Envoi…" : "Demander une démo"}</button>
     </form>
   );
 }

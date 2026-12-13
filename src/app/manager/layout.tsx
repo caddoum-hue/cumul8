@@ -8,11 +8,11 @@ export const metadata: Metadata = { title: "Cumul8 Manager", robots: { index: fa
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <TopBar right={<>
+      <TopBar dense right={<>
         <Link href="/manager">Mes établissements</Link>
-        <form action={signOut}><button className="btn secondaire" style={{ minHeight: 36, padding: "4px 12px" }}>Déconnexion</button></form>
+        <form action={signOut}><button className="btn secondaire compact">Déconnexion</button></form>
       </>} />
-      <main className="wrap-wide">{children}</main>
+      <main className="wrap-wide" style={{ paddingBottom: 48 }}>{children}</main>
     </>
   );
 }

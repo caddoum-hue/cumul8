@@ -11,7 +11,7 @@ export function SaveCard({ recoveryCode, accessSecret }: { recoveryCode?: string
   };
 
   return (
-    <div className="card" style={{ color: "var(--texte)" }}>
+    <div className="card" style={{ color: "var(--texte)", background: "var(--sable)", boxShadow: "none" }}>
       <h2>Ne perdez pas votre carte</h2>
       <p className="small">
         Votre carte est enregistrée dans ce navigateur. Si vous effacez vos données, changez de téléphone ou de navigateur,
@@ -20,7 +20,7 @@ export function SaveCard({ recoveryCode, accessSecret }: { recoveryCode?: string
       {recoveryCode && (
         <>
           <p className="small"><strong>Code de récupération</strong> (à noter ou à photographier, à garder pour vous) :</p>
-          <p className="code" data-testid="recovery-code">{recoveryCode}</p>
+          <p className="code" data-testid="recovery-code" style={{ background: "#fff", border: "2px dashed var(--bord-fort)", borderRadius: 14, padding: "12px 14px", textAlign: "center" }}>{recoveryCode}</p>
           <button type="button" className="btn secondaire" onClick={() => copy(recoveryCode, "code")}>Copier le code</button>
         </>
       )}

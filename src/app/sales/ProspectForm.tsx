@@ -18,7 +18,7 @@ export function ProspectForm({ p, isAdmin }: { p?: Prospect; isAdmin: boolean })
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "0 14px" }}>
         <div><label htmlFor={f("b")}>Établissement</label><input id={f("b")} name="business" defaultValue={p?.business_name} required maxLength={120} /></div>
         <div><label htmlFor={f("s")}>Secteur</label><input id={f("s")} name="sector" defaultValue={p?.sector ?? ""} maxLength={40} /></div>
-        <div><label htmlFor={f("c")}>Ville</label><input id={f("c")} name="city" defaultValue={p?.city ?? "Toulouse"} maxLength={80} /></div>
+        <div><label htmlFor={f("c")}>Ville</label><input id={f("c")} name="city" defaultValue={p?.city ?? ""} maxLength={80} /></div>
         <div><label htmlFor={f("n")}>Contact (nom)</label><input id={f("n")} name="contact_name" defaultValue={p?.contact_name ?? ""} maxLength={80} /></div>
         <div><label htmlFor={f("t")}>Coordonnées professionnelles</label><input id={f("t")} name="contact" defaultValue={p?.contact ?? ""} maxLength={120} /></div>
         <div><label htmlFor={f("o")}>Source</label>

@@ -1,7 +1,19 @@
 # État du projet Cumul8
 
-Dernière mise à jour : 13/12/2026 vers 16 h 40 (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
+Dernière mise à jour : 13/12/2026 vers 17 h (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
+
+## Refonte visuelle (13/12/2026, version 2)
+- **Identité officielle de Kader** : écureuil bleu roi `#034BDB` qui tient un gland orange `#FF6542`, logotype « cumul8 » avec un 8 orange. Fichiers d'origine : `/mnt/project-files/cumul8/marque/`. Dans le dépôt (`public/marque/`) : `logo-sombre.png` (lettres bleu nuit, pour fond clair, recoloré à partir de l'original), `logo-clair.png` (original, lettres blanches, pour fond bleu), mascotte en trois poses (`mascotte-salut`, `mascotte-fete`, `mascotte-dodo`), icône d'app (`src/app/icon.png`, `apple-icon.png`, `favicon.ico`).
+- **Palette** : bleu roi (boutons, liens), bleu nuit `#0B1840` (texte), orange gland (accents, CTA de démo), fond `#F6F8FD`. Police Geist auto-hébergée (aucun appel à Google Fonts).
+- **Référence concurrente étudiée** : Orion Loyalty (orionloyalty.com), 9,99 €/mois avec engagement 12 mois ou 14,99 € sans, Apple et Google Wallet, rappels géolocalisés, jeux. Cumul8 n'a pas encore de Wallet.
+- **Landing** : hero bleu avec la mascotte qui salue au-dessus d'un éventail de cartes aux couleurs de commerces fictifs, bandeau de réassurance, 3 étapes illustrées en HTML, démo interactive dans un téléphone, atouts, comparatif carte papier / Cumul8, simulateur, tarifs, FAQ, demande de démo en visio, appel final avec la mascotte en fête.
+- **Carte client** : carte façon portefeuille (Wallet) aux couleurs du commerce, tampons en pictogrammes du métier (tasse, burger, croissant, ciseaux, couverts, étoile), dernier tampon en cadeau, QR intégré à la carte. Mascotte : endormie quand la carte est vide, en fête quand un cadeau est disponible, qui salue sur la page d'accueil de l'établissement. Écran vendeur : mascotte en fête au cadeau débloqué. Affiche A5 : mascotte et logo officiels.
+- **Plus aucune mention de Toulouse** sur le site (vente à distance, acquisition réseaux sociaux et organique). Ville vide par défaut à la création d'un établissement.
+- **Aucune logique métier modifiée.** Vérifié : typage, lint, 41/41 tests unitaires et en base, 5/5 parcours navigateur, build de production.
+- Captures avant/après : `/mnt/project-files/cumul8/captures/avant-apres/` (anciennes captures dans `captures/avant/`).
+- Non modifié : la couleur par défaut d'un nouvel établissement reste le bleu nuit `#0B1B3F` (valeur en base, changeable par le gérant). Pages Admin et Sales : nouveau style global, mise en page inchangée.
+- PR 1 (branche `claude/project-thread-za8vct`), à fusionner par Kader pour mise en ligne.
 
 ## Mise en ligne (13/12/2026)
 - **Supabase** : organisation « Cumul8 » (plan Free), projet `cumul8-pilote`, région Paris (eu-west-3). Les 6 migrations sont appliquées (18 tables, RLS sur toutes) et inscrites dans l'historique des migrations : un futur `supabase db push` n'appliquera que les nouvelles.
