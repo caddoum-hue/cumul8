@@ -53,8 +53,8 @@ CAPTURES=1 CAPTURES_DIR=captures npx playwright test captures   # captures d'éc
 
 ## Fichiers de marque
 
-Logo proposé (13/12/2026) : symbole vectoriel `public/marque/cumul8-symbole.svg` (deux tampons formant un 8), repris dans
-`src/components/Logo.tsx` et `src/app/icon.svg`. Palette et polices : en tête de `src/app/globals.css`.
+Identité officielle (13/12/2026) dans `public/marque/` : logotype clair et sombre, mascotte (salut, fête, dodo), icône.
+Composants `Logo` et `Mascotte` dans `src/components/Logo.tsx`. Palette et police : en tête de `src/app/globals.css`.
 
 ## Retour arrière
 

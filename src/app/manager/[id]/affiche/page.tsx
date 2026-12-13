@@ -22,8 +22,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <>
       <style>{`
         @page { size: A5 portrait; margin: 0; }
-        .a5 { width: 148mm; height: 210mm; margin: 0 auto 24px; background: #FAF6F0; color: #1C1512; display: flex; flex-direction: column;
-              text-align: center; overflow: hidden; box-shadow: 0 24px 60px -24px rgba(28,21,18,.35); border-radius: 4px;
+        .a5 { width: 148mm; height: 210mm; margin: 0 auto 24px; background: #F6F8FD; color: #0B1840; display: flex; flex-direction: column;
+              text-align: center; overflow: hidden; box-shadow: 0 24px 60px -24px rgba(11,24,64,.35); border-radius: 4px;
               -webkit-print-color-adjust: exact; print-color-adjust: exact; font-family: var(--f-texte); }
         .a5 .haut { background: ${est.brand_color}; color: ${fg}; padding: 11mm 10mm 22mm; position: relative;
               background-image: radial-gradient(120% 120% at 100% 0%, rgba(255,255,255,.2), transparent 55%); }
@@ -32,14 +32,16 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         .a5 .phrase { font-family: var(--f-titre); font-size: 14pt; font-weight: 600; margin: 4mm auto 0; max-width: 112mm; line-height: 1.25; letter-spacing: -0.01em; }
         .a5 .milieu { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; padding: 0 10mm; }
         .a5 .qrbox { width: 74mm; height: 74mm; padding: 5mm; margin-top: -15mm; background: #fff; border-radius: 7mm;
-              box-shadow: 0 2mm 6mm rgba(28,21,18,.12); border: 0.4mm solid #E8DFD3; }
+              box-shadow: 0 2mm 6mm rgba(11,24,64,.12); border: 0.4mm solid #E1E7F3; }
         .a5 .qrbox svg { width: 100%; height: 100%; display: block; }
-        .a5 .cta { margin: 5mm 0 0; font-family: var(--f-titre); font-size: 15pt; font-weight: 800; letter-spacing: -0.02em; }
+        .a5 .cta-ligne { display: flex; align-items: center; gap: 2mm; margin-top: 3mm; }
+        .a5 .masc { width: 17mm; height: auto; }
+        .a5 .cta { margin: 0; font-family: var(--f-titre); font-size: 15pt; font-weight: 800; letter-spacing: -0.02em; }
         .a5 .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; padding: 0; margin: 5mm 0 0; width: 100%; }
-        .a5 .steps li { background: #fff; border: 0.3mm solid #E8DFD3; border-radius: 4mm; padding: 3mm 2mm; font-size: 8.5pt; line-height: 1.3; }
-        .a5 .steps b { display: grid; place-items: center; width: 6mm; height: 6mm; margin: 0 auto 1.5mm; border-radius: 50%; background: #1C1512; color: #fff; font-size: 8pt; }
-        .a5 .bas { display: flex; justify-content: space-between; align-items: center; padding: 5mm 10mm 7mm; font-size: 8pt; color: #6B5F57; }
-        .a5 .url { font-family: ui-monospace, monospace; font-size: 8.5pt; color: #1C1512; word-break: break-all; margin-top: 4mm; }
+        .a5 .steps li { background: #fff; border: 0.3mm solid #E1E7F3; border-radius: 4mm; padding: 3mm 2mm; font-size: 8.5pt; line-height: 1.3; }
+        .a5 .steps b { display: grid; place-items: center; width: 6mm; height: 6mm; margin: 0 auto 1.5mm; border-radius: 50%; background: #034BDB; color: #fff; font-size: 8pt; }
+        .a5 .bas { display: flex; justify-content: space-between; align-items: center; padding: 5mm 10mm 7mm; font-size: 8pt; color: #5B6787; }
+        .a5 .url { font-family: ui-monospace, monospace; font-size: 8.5pt; color: #0B1840; word-break: break-all; margin-top: 4mm; }
         .a5 .logo { font-size: 11pt; }
         @media print { .a5 { box-shadow: none; border-radius: 0; margin: 0; } header, .no-print { display: none !important; } main { padding: 0 !important; } }
       `}</style>
@@ -55,7 +57,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </div>
         <div className="milieu">
           <div className="qrbox" dangerouslySetInnerHTML={{ __html: svg }} />
-          <p className="cta">Scannez, c’est votre carte.</p>
+          <div className="cta-ligne">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/marque/mascotte-salut.png" alt="" className="masc" />
+            <p className="cta">Scannez, c’est votre carte.</p>
+          </div>
           <ol className="steps">
             <li><b>1</b>Scannez avec l’appareil photo</li>
             <li><b>2</b>Gardez la carte sur votre téléphone</li>
@@ -65,10 +71,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         </div>
         <div className="bas">
           <span>Sans application · Sans mot de passe</span>
-          <span className="logo sm">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/marque/cumul8-symbole.svg" alt="" width={22} height={22} />cumul<span className="huit">8</span>
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/marque/logo-sombre.png" alt="Cumul8" style={{ height: "6mm", width: "auto" }} />
         </div>
       </div>
     </>

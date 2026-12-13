@@ -50,7 +50,7 @@ export default async function Page() {
           <option value="restaurant">Restaurant</option><option value="autre">Autre</option>
         </select>
         <label htmlFor="city">Ville</label>
-        <input id="city" name="city" defaultValue="Toulouse" maxLength={80} />
+        <input id="city" name="city" maxLength={80} />
         <label htmlFor="eligible">Achat qui donne un tampon</label>
         <input id="eligible" name="eligible" required placeholder="formule achetée" maxLength={120} />
         <label htmlFor="threshold">Nombre de tampons pour le cadeau</label>

@@ -5,8 +5,9 @@ import { supabasePublic } from "@/lib/supabase/server";
 import { getCardSecret } from "@/lib/card-cookie";
 import type { PublicEstablishment } from "@/lib/types";
 import { CreateCardButton } from "./CreateCardButton";
-import { Logo } from "@/components/Logo";
+import { Logo, Mascotte } from "@/components/Logo";
 import { brandVars } from "@/lib/couleur";
+import { Pass } from "@/components/Pass";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -30,38 +31,29 @@ export default async function Page({ params }: Props) {
   const hasCard = secret ? !(await supabasePublic().rpc("card_view", { p_access_secret: secret })).error : false;
   return (
     <div className="ecran-client" style={brandVars(e.brand_color)}>
-      <main className="wrap" style={{ maxWidth: 480, paddingTop: 24 }}>
-        <section className="pass">
-          <div className="pass-tete" style={{ paddingBlock: "28px 26px" }}>
-            <p className="sur">Carte de fidélité</p>
-            <h1>{e.name}</h1>
-            <div className="stamps" style={{ gridTemplateColumns: `repeat(${Math.min(e.program.threshold, 8)}, 1fr)`, gap: 6, margin: "20px 0 0", color: "var(--sur-marque)" }} aria-hidden="true">
-              {Array.from({ length: Math.min(e.program.threshold, 8) }, (_, i) => (
-                <div key={i} className={`stamp ${i === 0 ? "on" : ""}`} style={i === 0 ? { color: "var(--sur-marque)" } : undefined}>
-                  <span style={i === 0 ? { color: "var(--marque)" } : undefined}>{i === 0 ? "✓" : ""}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-          <div className="pass-corps">
-            <p style={{ fontSize: "1.15rem", lineHeight: 1.45 }}>
-              Un tampon par <strong>{e.program.eligible_purchase}</strong>. Après <strong>{e.program.threshold}</strong>,{" "}
-              <strong style={{ color: "var(--tomate-fonce)" }}>{e.program.reward_label}</strong>.
-            </p>
-            {e.program.conditions && <p className="small muted">Conditions : {e.program.conditions}</p>}
-            {e.accepting || hasCard ? (
-              <CreateCardButton slug={slug} color={e.brand_color} hasCard={hasCard} />
-            ) : (
-              <p className="alert info">Le programme de fidélité n’est pas encore ouvert. Revenez bientôt.</p>
-            )}
-            <ul className="liste-ok small" style={{ color: "var(--gris)" }}>
-              <li>Pas d’application, pas de mot de passe.</li>
-              <li>Votre carte reste sur ce téléphone.</li>
-              <li>Le tampon est ajouté par l’équipe au moment de l’achat.</li>
-            </ul>
-            <p className="small" style={{ margin: "14px 0 0" }}><Link href={`/e/${slug}/recuperer`}>J’ai déjà une carte et un code de récupération</Link></p>
-          </div>
-        </section>
+      <main className="wrap" style={{ maxWidth: 440, paddingTop: 28 }}>
+        <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "center", gap: 6, marginBottom: -14, position: "relative", zIndex: 2 }}>
+          <Mascotte pose="salut" size={120} />
+          <p className="small" style={{ background: "#fff", border: "1px solid var(--bord)", borderRadius: "16px 16px 16px 4px", padding: "8px 12px", margin: "0 0 70px", fontWeight: 550, boxShadow: "var(--ombre)" }}>Bienvenue ! Votre carte est prête en 1 clic.</p>
+        </div>
+        <Pass name={e.name} nameAs="h1" sector={e.sector} color={e.brand_color} count={0} threshold={e.program.threshold}
+          reward={e.program.reward_label} animate={false} />
+        <div style={{ textAlign: "center", padding: "22px 4px 0" }}>
+          <p style={{ fontSize: "1.2rem", lineHeight: 1.4, fontWeight: 500, letterSpacing: "-0.01em" }}>
+            Un tampon par <strong>{e.program.eligible_purchase}</strong>. Après <strong>{e.program.threshold}</strong>,{" "}
+            <strong style={{ color: "var(--tomate-fonce)" }}>{e.program.reward_label}</strong>.
+          </p>
+          {e.program.conditions && <p className="small muted">Conditions : {e.program.conditions}</p>}
+        </div>
+        {e.accepting || hasCard ? (
+          <CreateCardButton slug={slug} color={e.brand_color} hasCard={hasCard} />
+        ) : (
+          <p className="alert info">Le programme de fidélité n’est pas encore ouvert. Revenez bientôt.</p>
+        )}
+        <div className="row small muted" style={{ justifyContent: "center", gap: "6px 16px", marginTop: 16 }}>
+          <span>✓ Sans application</span><span>✓ Sans mot de passe</span><span>✓ Tampon ajouté au comptoir</span>
+        </div>
+        <p className="small" style={{ textAlign: "center", margin: "18px 0 0" }}><Link href={`/e/${slug}/recuperer`}>J’ai déjà une carte et un code de récupération</Link></p>
         <div className="propulse"><span className="row" style={{ gap: 6 }}>Propulsé par <Logo size="sm" /></span></div>
       </main>
     </div>

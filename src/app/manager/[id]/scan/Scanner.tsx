@@ -1,4 +1,5 @@
 "use client";
+import { Mascotte } from "@/components/Logo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
 import type { StaffCard } from "@/lib/types";
@@ -127,6 +128,7 @@ export function Scanner({ estId, estName, isOwner }: { estId: string; estName: s
       </div>
       <div role="status" aria-live="assertive">
         {error && <p className="alert err" data-testid="scan-error">{error}</p>}
+        {done && done.includes("Cadeau débloqué") && <Mascotte pose="fete" size={120} style={{ display: "block", margin: "0 auto -6px" }} />}
         {done && <p className="alert ok" data-testid="scan-done" style={{ fontSize: "1.2rem", padding: "18px 18px" }}>✓ {done}</p>}
       </div>
 
