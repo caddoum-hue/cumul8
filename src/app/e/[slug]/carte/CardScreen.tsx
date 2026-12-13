@@ -5,6 +5,7 @@ import type { CardState, CardView } from "@/lib/types";
 import { issueShortCode, pollCard } from "../actions";
 import { SaveCard } from "@/components/SaveCard";
 import { Logo } from "@/components/Logo";
+import { brandVars } from "@/lib/couleur";
 
 const QR_MAX_AGE_MS = 10 * 60 * 1000;
 
@@ -63,61 +64,72 @@ export function CardScreen({ slug, initial, qr, accessSecret }: { slug: string; 
 
   const remaining = card.threshold - card.stamp_balance;
   return (
-    <main className="wrap" style={{ maxWidth: 480 }}>
-      <section className="card" style={{ borderTop: `8px solid ${e.brand_color}` }}>
-        <div className="row" style={{ justifyContent: "space-between" }}>
-          <h1 style={{ margin: 0, color: e.brand_color }}>{e.name}</h1>
-          <span className="tag">N° {card.card_ref}</span>
-        </div>
-        <div role="status" aria-live="polite">{flash && <p className="alert ok" data-testid="flash">{flash}</p>}</div>
-
-        {card.rewards_available.length > 0 && (
-          <div className="alert ok" data-testid="rewards">
-            🎁 {card.rewards_available.length === 1 ? "1 cadeau disponible" : `${card.rewards_available.length} cadeaux disponibles`} : {card.reward_label}.
-            <br /><span className="small">Montrez cette carte au comptoir pour l’utiliser.</span>
+    <div className="ecran-client" style={brandVars(e.brand_color)}>
+    <main className="wrap" style={{ maxWidth: 480, paddingTop: 20 }}>
+      <section className="pass">
+        <div className="pass-tete">
+          <div className="row" style={{ justifyContent: "space-between", alignItems: "flex-start", flexWrap: "nowrap" }}>
+            <div>
+              <p className="sur">Carte de fidélité</p>
+              <h1>{e.name}</h1>
+            </div>
+            <span className="ref">N° {card.card_ref}</span>
           </div>
-        )}
-
-        <p style={{ fontSize: "1.15rem", margin: "8px 0 0" }} data-testid="progress">
-          <strong>{card.stamp_balance} / {card.threshold}</strong> tampons
-        </p>
-        <div className="stamps" style={{ color: e.brand_color }} aria-hidden="true">
-          {Array.from({ length: card.threshold }, (_, i) => (
-            <div key={i} className={`stamp ${i < card.stamp_balance ? "on" : ""}`}><span>{i < card.stamp_balance ? "✓" : i + 1}</span></div>
-          ))}
+          <div className="compte" data-testid="progress"><strong>{card.stamp_balance} / {card.threshold}</strong><span>tampons</span></div>
+          <div className="barre" aria-hidden="true"><i style={{ width: `${(card.stamp_balance / card.threshold) * 100}%` }} /></div>
         </div>
-        <p className="small">
-          Encore <strong>{remaining}</strong> tampon{remaining > 1 ? "s" : ""} pour obtenir <strong>{card.reward_label}</strong>.
-          <br /><span className="muted">Un tampon par {card.eligible_purchase}.</span>
-        </p>
 
-        <div className="qr" aria-label="QR code à présenter au comptoir" dangerouslySetInnerHTML={{ __html: qr }} />
-        <p className="small muted" style={{ textAlign: "center" }}>Présentez ce QR code au comptoir à chaque achat.</p>
+        <div className="pass-corps">
+          <div role="status" aria-live="polite">{flash && <p className="alert ok" data-testid="flash">{flash}</p>}</div>
 
-        {shortCode ? (
-          <p className="alert info" style={{ textAlign: "center" }}>
-            Code à donner au vendeur : <span className="code" data-testid="short-code">{shortCode.code}</span>
-            <br /><span className="small">Valable 3 minutes.</span>
+          {card.rewards_available.length > 0 && (
+            <div className="alert ok" data-testid="rewards" style={{ fontSize: "1.05rem" }}>
+              🎁 {card.rewards_available.length === 1 ? "1 cadeau disponible" : `${card.rewards_available.length} cadeaux disponibles`} : {card.reward_label}.
+              <br /><span className="small" style={{ fontWeight: 500 }}>Montrez cette carte au comptoir pour l’utiliser.</span>
+            </div>
+          )}
+
+          <div className="stamps" style={{ color: e.brand_color, gridTemplateColumns: `repeat(${card.threshold <= 5 ? card.threshold : card.threshold <= 10 ? Math.ceil(card.threshold / 2) : 6}, 1fr)` }} aria-hidden="true">
+            {Array.from({ length: card.threshold }, (_, i) => (
+              <div key={`${i}-${i < card.stamp_balance}`} className={`stamp ${i < card.stamp_balance ? "on" : ""}`}><span>{i < card.stamp_balance ? "✓" : i + 1}</span></div>
+            ))}
+          </div>
+          <p style={{ margin: 0 }}>
+            Encore <strong>{remaining}</strong> tampon{remaining > 1 ? "s" : ""} pour obtenir <strong>{card.reward_label}</strong>.
+            <br /><span className="small muted">Un tampon par {card.eligible_purchase}.</span>
           </p>
-        ) : (
-          <button className="btn secondaire" style={{ width: "100%" }} onClick={askCode}>Le scan ne marche pas ? Afficher un code</button>
-        )}
-        <div role="status" aria-live="polite">{error && <p className="alert err">{error}</p>}</div>
-        {card.conditions && <p className="small muted">Conditions : {card.conditions}</p>}
+
+          <div className="pass-sep" aria-hidden="true" />
+
+          <div className="qr" aria-label="QR code à présenter au comptoir" dangerouslySetInnerHTML={{ __html: qr }} />
+          <p className="small muted" style={{ textAlign: "center", margin: "10px 0 14px" }}>Présentez ce QR code au comptoir à chaque achat.</p>
+
+          {shortCode ? (
+            <p className="alert info" style={{ textAlign: "center" }}>
+              Code à donner au vendeur : <span className="code" data-testid="short-code">{shortCode.code}</span>
+              <br /><span className="small">Valable 3 minutes.</span>
+            </p>
+          ) : (
+            <button className="btn secondaire" style={{ width: "100%" }} onClick={askCode}>Le scan ne marche pas ? Afficher un code</button>
+          )}
+          <div role="status" aria-live="polite">{error && <p className="alert err">{error}</p>}</div>
+          {card.conditions && <p className="small muted" style={{ margin: "12px 0 0" }}>Conditions : {card.conditions}</p>}
+        </div>
       </section>
 
       <section className="card">
         <h2>Retrouver ma carte la prochaine fois</h2>
-        <ul className="small">
+        <ul className="liste-ok small">
           <li><strong>iPhone (Safari)</strong> : bouton Partager, puis « Sur l’écran d’accueil ».</li>
           <li><strong>Android (Chrome)</strong> : menu ⋮, puis « Ajouter à l’écran d’accueil ».</li>
           <li>Ou rescannez le QR code du comptoir avec ce même téléphone.</li>
         </ul>
         {showSave ? <SaveCard accessSecret={accessSecret} /> : (
-          <button className="btn secondaire" onClick={() => setShowSave(true)}>Sauvegarder mon lien privé</button>
+          <button className="btn secondaire" style={{ width: "100%" }} onClick={() => setShowSave(true)}>Sauvegarder mon lien privé</button>
         )}
       </section>
-      <p className="small muted" style={{ textAlign: "center" }}>Propulsé par <Logo /> · aucune donnée personnelle sur cette carte</p>
+      <div className="propulse"><span className="row" style={{ gap: 6 }}>Propulsé par <Logo size="sm" /></span><span>Aucune donnée personnelle sur cette carte</span></div>
     </main>
+    </div>
   );
 }

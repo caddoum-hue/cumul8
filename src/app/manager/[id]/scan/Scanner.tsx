@@ -119,10 +119,15 @@ export function Scanner({ estId, estName, isOwner }: { estId: string; estName: s
 
   return (
     <div style={{ maxWidth: 520, margin: "0 auto" }}>
-      <h1 style={{ fontSize: "1.3rem" }}>Comptoir · {estName}</h1>
+      <div className="entete-page" style={{ paddingTop: 8 }}>
+        <div>
+          <p className="kicker" style={{ margin: 0 }}>Comptoir</p>
+          <h1 style={{ fontSize: "1.6rem" }}>{estName}</h1>
+        </div>
+      </div>
       <div role="status" aria-live="assertive">
         {error && <p className="alert err" data-testid="scan-error">{error}</p>}
-        {done && <p className="alert ok" data-testid="scan-done" style={{ fontSize: "1.15rem" }}>✓ {done}</p>}
+        {done && <p className="alert ok" data-testid="scan-done" style={{ fontSize: "1.2rem", padding: "18px 18px" }}>✓ {done}</p>}
       </div>
 
       {(phase === "scan" || (phase === "busy" && !card)) && (
@@ -147,13 +152,21 @@ export function Scanner({ estId, estName, isOwner }: { estId: string; estName: s
       {card && phase !== "scan" && (
         <section className="card" data-testid="staff-card">
           <div className="row" style={{ justifyContent: "space-between" }}>
-            <strong>Carte n° {card.card_ref}</strong>
-            <span className="tag" data-testid="staff-progress">{card.stamp_balance} / {card.threshold} tampons</span>
+            <div>
+              <div className="small muted">Carte n° <strong style={{ color: "var(--encre)", fontFamily: "ui-monospace, monospace" }}>{card.card_ref}</strong></div>
+              <div style={{ fontFamily: "var(--f-titre)", fontSize: "2.2rem", fontWeight: 800, letterSpacing: "-0.04em", lineHeight: 1.1 }} data-testid="staff-progress">
+                {card.stamp_balance} / {card.threshold} <span style={{ fontSize: "1rem", fontWeight: 500, color: "var(--gris)", letterSpacing: 0 }}>tampons</span>
+              </div>
+            </div>
+            {card.rewards_available.length > 0 && <span className="tag accent">🎁 Cadeau</span>}
+          </div>
+          <div style={{ height: 8, borderRadius: 99, background: "var(--sable)", marginTop: 10, overflow: "hidden" }} aria-hidden="true">
+            <div style={{ height: "100%", width: `${(card.stamp_balance / card.threshold) * 100}%`, background: "var(--matcha)", borderRadius: 99 }} />
           </div>
 
           {card.rewards_available.length > 0 && (
             <div style={{ marginTop: 12 }}>
-              <p><strong>🎁 Cadeau disponible :</strong> {card.reward_label}</p>
+              <p className="alert info" style={{ background: "var(--tomate-pale)", borderColor: "#FFC9B6", color: "var(--encre)" }}><strong>🎁 Cadeau disponible :</strong> {card.reward_label}</p>
               {card.rewards_available.map((rw) => (
                 <button key={rw.id} className="btn secondaire" style={{ width: "100%", marginBottom: 8 }} disabled={phase === "busy"}
                   onClick={() => {

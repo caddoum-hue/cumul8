@@ -10,7 +10,7 @@ export default function Page() {
   return (
     <>
       <TopBar />
-      <main className="wrap">
+      <main className="wrap" style={{ maxWidth: 480, paddingTop: 32 }}>
         <h1>Créer votre compte gérant</h1>
         <p className="muted">Essai de 30 jours sans carte bancaire, à partir de l’activation de votre programme. Aucun passage automatique en payant.</p>
         <AuthForm action={signUp} submit="Créer mon compte"

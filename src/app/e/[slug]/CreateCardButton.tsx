@@ -3,6 +3,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { createCard } from "./actions";
 import { SaveCard } from "@/components/SaveCard";
+import { textOn } from "@/lib/couleur";
 
 export function CreateCardButton({ slug, color, hasCard }: { slug: string; color: string; hasCard: boolean }) {
   const [pending, start] = useTransition();
@@ -15,7 +16,7 @@ export function CreateCardButton({ slug, color, hasCard }: { slug: string; color
       <div style={{ color: "var(--texte)" }}>
         <p className="alert ok">Votre carte est créée.</p>
         <SaveCard recoveryCode={created.recovery_code} accessSecret={created.access_secret} />
-        <button className="btn large" style={{ background: color, marginTop: 12 }} onClick={() => router.push(`/e/${slug}/carte`)}>
+        <button className="btn large" style={{ background: color, color: textOn(color), marginTop: 12 }} onClick={() => router.push(`/e/${slug}/carte`)}>
           J’ai noté mon code, voir ma carte
         </button>
       </div>
@@ -23,12 +24,12 @@ export function CreateCardButton({ slug, color, hasCard }: { slug: string; color
   }
   if (hasCard) {
     return (
-      <button className="btn large" style={{ background: color }} onClick={() => router.push(`/e/${slug}/carte`)}>Ouvrir ma carte</button>
+      <button className="btn large" style={{ background: color, color: textOn(color) }} onClick={() => router.push(`/e/${slug}/carte`)}>Ouvrir ma carte</button>
     );
   }
   return (
     <>
-      <button className="btn large" style={{ background: color }} disabled={pending}
+      <button className="btn large" style={{ background: color, color: textOn(color) }} disabled={pending}
         onClick={() => start(async () => {
           setError(null);
           try {

@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/bricolage-grotesque";
 import "./globals.css";
 import { SITE_URL } from "@/lib/env";
 
@@ -8,7 +10,7 @@ export const metadata: Metadata = {
   description: "Carte de fidélité à tampons sur téléphone pour les commerces indépendants de Toulouse. Sans application à installer.",
 };
 
-export const viewport: Viewport = { themeColor: "#0B1B3F", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#FAF6F0", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

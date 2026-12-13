@@ -17,7 +17,7 @@ export default async function Page() {
 
   return (
     <>
-      <h1>Mes établissements</h1>
+      <div className="entete-page"><h1>Mes établissements</h1></div>
       {(access?.admin_flag || access?.sales) && (
         <p className="row">
           {access?.admin_flag && <Link className="btn secondaire" href="/admin">Espace Admin</Link>}
@@ -39,7 +39,7 @@ export default async function Page() {
         </div>
       ))}
 
-      <h2 style={{ marginTop: 28 }}>Créer un établissement</h2>
+      <h2 style={{ marginTop: 36 }}>Créer un établissement</h2>
       <FormAction action={createEstablishment} submit="Créer l’établissement">
         <label htmlFor="name">Nom de l’établissement</label>
         <input id="name" name="name" required maxLength={80} />

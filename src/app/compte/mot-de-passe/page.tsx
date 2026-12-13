@@ -9,7 +9,7 @@ export default function Page() {
   return (
     <>
       <TopBar />
-      <main className="wrap">
+      <main className="wrap" style={{ maxWidth: 480, paddingTop: 32 }}>
         <h1>Choisir un nouveau mot de passe</h1>
         <AuthForm action={updatePassword} submit="Enregistrer"
           fields={[{ name: "password", label: "Nouveau mot de passe (10 caractères minimum)", type: "password", autoComplete: "new-password" }]} />
