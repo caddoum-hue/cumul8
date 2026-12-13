@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -7,6 +8,24 @@ import { errorCode, frenchError } from "@/lib/errors";
 import { SITE_URL } from "@/lib/env";
 import type { StaffCard } from "@/lib/types";
 import { ACCESS_SECRET_RE, SCAN_TOKEN_RE, normalizeShortCode } from "@/lib/validation";
+import { syncPending } from "@/lib/wallet/service";
+
+/** Après un tampon, un cadeau ou une correction : met à jour les pass Wallet sans faire attendre le comptoir. */
+/** Après un changement de réglages : les pass de l'établissement ont été marqués par la base. */
+function syncAllWalletAfter() {
+  after(async () => {
+    try { await syncPending(undefined, 200); } catch (e) { console.error("[wallet] sync", e); }
+  });
+}
+
+function syncWalletAfter<T>(r: ActionResult<T>) {
+  const cardId = r.ok ? (r.data as { card_id?: string } | null)?.card_id : undefined;
+  if (!cardId) return r;
+  after(async () => {
+    try { await syncPending(cardId); } catch (e) { console.error("[wallet] sync", e); }
+  });
+  return r;
+}
 
 export type ActionResult<T = null> = { ok: true; data: T } | { ok: false; error: string; code: string };
 const uuid = z.string().uuid();
@@ -70,6 +89,7 @@ export async function updateProgram(_: FormState, form: FormData): Promise<FormS
     p_reward_label: p.data.reward, p_conditions: p.data.conditions,
   });
   revalidatePath(`/manager/${p.data.est}`);
+  if (r.ok) syncAllWalletAfter();
   return r.ok ? { ok: "Programme mis à jour." } : { error: r.error };
 }
 
@@ -85,6 +105,7 @@ export async function updateEstablishment(_: FormState, form: FormData): Promise
     p_accent_color: p.data.accent, p_poster_phrase: p.data.phrase, p_scan_cooldown_seconds: p.data.cooldown,
   });
   revalidatePath(`/manager/${p.data.est}`);
+  if (r.ok) syncAllWalletAfter();
   return r.ok ? { ok: "Enregistré." } : { error: r.error };
 }
 
@@ -123,7 +144,7 @@ export async function reverseStamp(estId: string, eventId: number, reason: strin
   if (!p.success) return { ok: false, code: "invalid_input", error: "Indiquez un motif (3 caractères minimum)." };
   const r = await call<StaffCard>("owner_reverse_stamp", { p_est: p.data.est, p_event_id: p.data.ev, p_reason: p.data.reason, p_idempotency_key: p.data.key });
   revalidatePath(`/manager/${estId}`);
-  return r;
+  return syncWalletAfter(r);
 }
 
 // --- Comptoir ---------------------------------------------------------------
@@ -144,14 +165,14 @@ export async function lookupCard(estId: string, input: { scan?: string; code?: s
 export async function addStamp(estId: string, cardId: string, key: string, override?: { reason: string }): Promise<ActionResult<StaffCard>> {
   const p = z.object({ est: uuid, card: uuid, key: uuid }).safeParse({ est: estId, card: cardId, key });
   if (!p.success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
-  return call<StaffCard>("staff_add_stamp", {
+  return syncWalletAfter(await call<StaffCard>("staff_add_stamp", {
     p_est: p.data.est, p_card_id: p.data.card, p_idempotency_key: p.data.key,
     p_cooldown_override: Boolean(override), p_reason: override?.reason ?? null,
-  });
+  }));
 }
 
 export async function redeemReward(estId: string, rewardId: string, key: string): Promise<ActionResult<StaffCard>> {
   const p = z.object({ est: uuid, reward: uuid, key: uuid }).safeParse({ est: estId, reward: rewardId, key });
   if (!p.success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
-  return call<StaffCard>("staff_redeem_reward", { p_est: p.data.est, p_reward_id: p.data.reward, p_idempotency_key: p.data.key });
+  return syncWalletAfter(await call<StaffCard>("staff_redeem_reward", { p_est: p.data.est, p_reward_id: p.data.reward, p_idempotency_key: p.data.key }));
 }

@@ -104,7 +104,33 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 - Procédure de sauvegarde et restauration écrite mais **non exécutée** (pas de projet de production).
 - Pas de lien d'invitation commercial, pas de démo personnalisable dans Sales, pas d'export CSV Admin.
 - Textes juridiques (CGV B2B, mentions légales, confidentialité, sous-traitance) non rédigés.
-- Wallets Apple/Google : non commencés (optionnels, reportés).
+- Wallets Apple/Google : voir tranche 4.
+
+## Tranche 4 : Apple Wallet et Google Wallet (13/12/2026)
+
+### Ce qui fonctionne (en local)
+- Boutons « Ajouter à Apple Wallet » et « Ajouter à Google Wallet » sur la carte web. Chacun s'affiche seulement si sa plateforme est entièrement configurée, et seulement sur le bon téléphone (iPhone : Apple, Android : Google, ordinateur : les deux).
+- Apple : `.pkpass` signé (CMS détachée SHA-256, certificat de pass + WWDR), web service PassKit complet (inscription, désinscription, liste des pass modifiés, pass à jour avec 304, journaux) et notifications APNs après chaque tampon ou cadeau.
+- Google : classe par établissement, objet loyalty par carte, lien d'ajout signé (JWT), mise à jour de l'objet après chaque tampon ou cadeau.
+- Base : tables `wallet_passes` et `wallet_apple_registrations` fermées aux clients. Le QR du pass est un identifiant dédié (« C8W: »), haché, accepté au comptoir du seul bon commerce et annulé lors d'une récupération de carte. Les changements de solde, de cadeau, de couleurs ou de programme marquent les pass à mettre à jour ; les échecs sont consignés et retentés (après chaque action et par une tâche Vercel quotidienne). La tâche surveille aussi l'expiration du certificat Apple.
+- Visuels du pass : logo écureuil fourni par Kader (icône et logo Apple, logo Google). Le fond reprend la couleur du commerce.
+
+### Preuves
+- `tests/unit/wallet.test.ts` (9 tests) : pkpass décompressé, manifeste SHA-1 vérifié, signature vérifiée par `openssl cms -verify` avec une autorité de test, JWT Google vérifié avec la clé publique, insertion ou mise à jour Google (409 → PATCH) avec une réponse simulée.
+- `tests/db/wallet.test.ts` (7 tests) : accès refusé aux visiteurs et aux comptes connectés, un seul pass par carte et par plateforme, QR limité au bon commerce, marquage après tampon, reprise sans perte d'un changement concurrent, inscriptions Apple, annulation après récupération.
+- Parcours complet contre `next start` en local, avec des certificats de test : téléchargement du pass (200, `application/vnd.apple.pkpass`), inscription refusée sans jeton (401) puis acceptée (201/200), liste (200/204), tampon avec le QR du pass, nouvelle version du pass (1/3), 304, mauvais jeton refusé (401), tâche planifiée refusée sans secret (401). L'APNs est injoignable depuis l'environnement de test : l'erreur est bien notée en base.
+- Suite complète : 57 tests verts, typage, lint et build OK.
+
+### Limites
+- **Aucun test sur un vrai iPhone ni chez Google** : il faut les comptes (voir docs/WALLET.md). Les notifications Apple ne fonctionnent qu'en production.
+- Les boutons sont en texte ; il faut mettre les badges officiels Apple et Google avant l'ouverture au public.
+- Google : tant que l'accès de publication n'est pas accordé, seuls les comptes testeurs peuvent ajouter la carte.
+- Un changement de couleur ou de nom met à jour les objets Google, mais pas la classe Google : elle sera mise à jour au prochain ajout d'une carte dans ce commerce.
+
+### Prochaine action (Kader)
+- Google (gratuit) : créer l'émetteur et le compte de service, puis saisir les variables dans Vercel (docs/WALLET.md).
+- Apple (99 $/an, à valider) : compte Developer, Pass Type ID, certificat, variables Vercel.
+- Appliquer la migration `20261213160000_wallet.sql` en production.
 
 ## Verdicts au 13/12/2026
 - **Démo commerciale** : prête en local ; prête en ligne dès le déploiement.
