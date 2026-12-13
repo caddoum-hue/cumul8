@@ -43,6 +43,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         .a5 .bas { display: flex; justify-content: space-between; align-items: center; padding: 5mm 10mm 7mm; font-size: 8pt; color: #5B6787; }
         .a5 .url { font-family: ui-monospace, monospace; font-size: 8.5pt; color: #0B1840; word-break: break-all; margin-top: 4mm; }
         .a5 .logo { font-size: 11pt; }
+        @media screen and (max-width: 600px) { .a5 { zoom: .6; } }
+        @media screen and (max-width: 340px) { .a5 { zoom: .52; } }
         @media print { .a5 { box-shadow: none; border-radius: 0; margin: 0; } header, .no-print { display: none !important; } main { padding: 0 !important; } }
       `}</style>
       <div className="no-print row" style={{ justifyContent: "center", margin: "16px 0" }}>

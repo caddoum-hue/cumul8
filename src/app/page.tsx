@@ -185,8 +185,8 @@ export default async function Home() {
           <div className="bandeau-sombre section" style={{ paddingInline: "clamp(20px, 5vw, 56px)" }}>
             <div className="section-titre">
               <span className="kicker" style={{ color: "#FF9A80" }}>Simulateur</span>
-              <h2>Combien ça vous rapporte ? <em style={{ color: "#8FA3D9" }}>Faites le calcul.</em></h2>
-              <p>Modifiez les hypothèses. Les pertes sont affichées aussi clairement que les gains.</p>
+              <h2>Combien la carte vous rapporte, <em style={{ color: "#8FA3D9" }}>dans votre métier.</em></h2>
+              <p>Choisissez votre commerce. On part de chiffres prudents, vous les ajustez à votre réalité.</p>
             </div>
             <div style={{ color: "var(--encre)" }}><Calculator /></div>
           </div>
@@ -218,7 +218,7 @@ export default async function Home() {
         </section>
 
         <section className="wrap-wide section" id="faq" style={{ paddingTop: 0 }}>
-          <div className="grille-2" style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.6fr)", alignItems: "start", gap: 40 }}>
+          <div className="grille-faq">
             <div className="section-titre"><span className="kicker">FAQ</span><h2>Questions <em>fréquentes.</em></h2>
               <p>Une autre question ? <a href="#rendez-vous">Demandez une démo</a>, on vous répond.</p></div>
             <div>
