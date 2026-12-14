@@ -39,8 +39,8 @@ Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle da
 - **Auth** : confirmation d'email obligatoire, mot de passe de 10 caractères minimum, Site URL `https://getcumul8.com`, redirections autorisées `https://getcumul8.com/**` et `https://www.getcumul8.com/**`.
 - **Vercel** : projet `cumul8` (plan Hobby), déployé depuis `main`, adresse `https://cumul8.vercel.app`. Variables : URL Supabase, clé publique (publishable), `NEXT_PUBLIC_SITE_URL=https://getcumul8.com`. Aucune clé secrète.
 - **Domaine** : `getcumul8.com` (Namecheap). DNS : A `@` → Vercel, CNAME `www` → Vercel ; `www` redirige vers `getcumul8.com`. Messagerie Namecheap Private Email laissée telle quelle.
-- **Emails** : SMTP Supabase par défaut (quelques emails par heure, uniquement vers les membres de l'organisation Supabase). Les modèles d'email ne sont modifiables qu'avec un SMTP personnalisé ; en attendant, `/auth/confirm` accepte aussi le lien par défaut (code PKCE, à ouvrir dans le même navigateur que l'inscription).
-- **Reste à faire avant de vrais commerçants** : SMTP personnalisé (Resend sur un sous-domaine, puis modèles `supabase/templates`), plans payants (Supabase Pro pour les sauvegardes, Vercel Pro pour l'usage commercial) sur accord de Kader, test de restauration, tests sur vrais téléphones.
+- **Emails** (14/12) : SMTP Resend branché dans Supabase, expéditeur `Cumul8 <no-reply@notif.getcumul8.com>` (domaine vérifié, région Irlande, DNS Namecheap). Modèles Cumul8 (inscription, mot de passe oublié) en place. Testé : inscription réelle, email reçu dans la boîte de réception Gmail (pas en spam), lien qui ouvre `/manager`. Plafond : 30 emails/heure côté Supabase, 100/jour et 3 000/mois côté Resend gratuit.
+- **Reste à faire avant de vrais commerçants** : plans payants (Supabase Pro pour les sauvegardes, Vercel Pro pour l'usage commercial) sur accord de Kader, test de restauration, tests sur vrais téléphones.
 
 ## Tranche 1 : parcours inscription → carte → scan → tampon → cadeau → utilisation
 
@@ -153,7 +153,7 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 
 ## Verdicts au 13/12/2026
 - **Démo commerciale** : prête en local ; prête en ligne dès le déploiement.
-- **Pilote réel** : **bloqué** tant que ne sont pas faits : test de restauration de sauvegarde, test sur iPhone et Android réels, SMTP vérifié. Isolation des commerces, authentification et intégrité des tampons sont vérifiées par les tests.
+- **Pilote réel** : **bloqué** tant que ne sont pas faits : test de restauration de sauvegarde, test sur iPhone et Android réels (SMTP vérifié le 14/12). Isolation des commerces, authentification et intégrité des tampons sont vérifiées par les tests.
 - **Paiements** : **non prêts** pour un encaissement réel (compte Stripe, statut de TVA, CGV et validation juridique de la vente hors établissement requis). Aucun débit possible en l'état.
 
 ## Dépenses engagées
