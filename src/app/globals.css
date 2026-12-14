@@ -417,3 +417,28 @@ details.card[open] > summary::after { transform: rotate(45deg); }
 @media (max-width: 1100px) { .metiers-vitrine { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 600px) { .metiers-vitrine { grid-template-columns: repeat(2, 1fr); gap: 8px; } .metier-tuile { padding: 12px; border-radius: 14px; } }
 section[id], #simulateur { scroll-margin-top: 76px; }
+
+/* Pied de page et pages légales */
+.pied-in { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding-block: 28px; }
+.pied-liens { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.pied-liens a { color: var(--gris); text-decoration: none; }
+.pied-liens a:hover { color: var(--bleu); text-decoration: underline; }
+.legal { padding-top: 28px; padding-bottom: 56px; overflow-wrap: break-word; }
+.legal h2 { margin-top: 34px; font-size: 1.18rem; }
+.legal h3 { margin-top: 18px; }
+.legal ul { padding-left: 1.2em; margin: 0 0 12px; }
+.legal li { margin-bottom: 6px; }
+.legal table { width: 100%; border-collapse: collapse; font-size: .92rem; margin: 6px 0 14px; }
+.legal th, .legal td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--bord); }
+.legal th { font-weight: 600; }
+.legal .tableau { overflow-x: auto; }
+mark.a-completer { background: #FFF1C2; color: var(--encre); padding: 0 4px; border-radius: 4px; }
+@media (max-width: 640px) {
+  .legal table, .legal tbody, .legal tr, .legal td { display: block; width: 100%; }
+  .legal thead { display: none; }
+  .legal tr { background: #fff; border: 1px solid var(--bord); border-radius: 14px; padding: 6px 14px; margin-bottom: 12px; }
+  .legal td { border: 0; padding: 6px 0; }
+  .legal td::before { content: attr(data-label); display: block; font-size: .78rem; font-weight: 600; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; }
+  .legal td:first-child { font-weight: 600; font-size: 1rem; }
+  .legal td:first-child::before { display: none; }
+}

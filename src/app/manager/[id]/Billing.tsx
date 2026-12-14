@@ -1,6 +1,7 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { billingReady } from "@/lib/billing/server";
 import { PRICES, euros, yearlySavingCents } from "@/lib/pricing";
+import { TVA_MENTION } from "@/lib/legal";
 import { openPortal, startCheckout } from "../billing-actions";
 
 export async function Billing({ estId, returned }: { estId: string; returned: boolean }) {
@@ -21,9 +22,10 @@ export async function Billing({ estId, returned }: { estId: string; returned: bo
         ) : (
           <div className="row">
             <form action={startCheckout}><input type="hidden" name="est" value={estId} /><input type="hidden" name="plan" value="monthly" />
-              <button className="btn">Souscrire au mensuel · {euros(PRICES.monthlyCents)} HT/mois</button></form>
+              <button className="btn">Souscrire au mensuel · {euros(PRICES.monthlyCents)}/mois</button></form>
             <form action={startCheckout}><input type="hidden" name="est" value={estId} /><input type="hidden" name="plan" value="yearly" />
-              <button className="btn secondaire">Souscrire à l’annuel · {euros(PRICES.yearlyCents)} HT/an ({euros(yearlySavingCents)} d’économie)</button></form>
+              <button className="btn secondaire">Souscrire à l’annuel · {euros(PRICES.yearlyCents)}/an ({euros(yearlySavingCents)} d’économie)</button></form>
+            <p className="small muted" style={{ flexBasis: "100%", margin: 0 }}>{TVA_MENTION}. En souscrivant, vous acceptez les <a href="/cgv" target="_blank" rel="noopener">conditions générales de vente</a>.</p>
           </div>
         )
       ) : (

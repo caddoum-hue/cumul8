@@ -30,7 +30,7 @@ const AVANCES: Champ[] = [
   { k: "S", label: (m) => `Tampons pour obtenir ${m.cadeau}`, aide: () => "Calé sur le rythme de visite de votre métier.", min: 1, entier: true },
   { k: "C", label: (m) => `Coût de ${m.cadeau} pour vous (€)`, aide: () => "Le prix de revient, pas le prix de vente." },
   { k: "util", label: () => "Cadeaux réellement utilisés (%)", aide: () => "Toutes les cartes ne vont pas jusqu’au cadeau : une sur trois environ dans les études.", max: 100 },
-  { k: "A", label: () => "Abonnement Cumul8 (€ HT par mois)", aide: () => "19,90 € au mois, ou 16,58 € par mois en annuel." },
+  { k: "A", label: () => "Abonnement Cumul8 (€ par mois)", aide: () => "19,90 € au mois, ou 16,58 € par mois en annuel." },
   { k: "B", label: () => "Cartes papier que vous n’imprimez plus (€ par mois)", aide: () => "0 si vous n’en aviez pas." },
 ];
 
