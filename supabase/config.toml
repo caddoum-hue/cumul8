@@ -416,7 +416,7 @@ enabled = true
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
 
 [auth.email.template.confirmation]
-subject = "Confirmez votre adresse - Cumul8"
+subject = "Confirmez votre adresse email - Cumul8"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]

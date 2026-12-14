@@ -51,12 +51,15 @@ Les clés se collent uniquement dans les tableaux de bord Supabase et Vercel.
 3. Mettre à jour `NEXT_PUBLIC_SITE_URL` (Vercel) et la Site URL (Supabase), puis redéployer.
    Important : les affiches imprimées contiennent cette adresse. Imprimez-les **après** avoir fixé le domaine définitif.
 
-## 4. Emails techniques (Resend, gratuit jusqu'à 3 000 emails/mois)
+## 4. Emails techniques (Resend, gratuit jusqu'à 3 000 emails/mois, 100/jour)
 
-1. Créer un compte sur https://resend.com, ajouter le domaine et ajouter chez le registraire les enregistrements DNS demandés.
-2. Créer une clé API Resend.
-3. Supabase → *Authentication → Emails → SMTP Settings* : activer, hôte `smtp.resend.com`, port `465`, utilisateur `resend`,
-   mot de passe = la clé API, expéditeur `no-reply@votre-domaine`.
+1. Créer un compte sur https://resend.com et ajouter le sous-domaine d'envoi `notif.getcumul8.com`, région Irlande (eu-west-1).
+   Un sous-domaine isole la réputation d'envoi et ne touche pas à la messagerie Namecheap Private Email de `getcumul8.com`.
+2. Namecheap → *Domain List → Manage → Advanced DNS* : ajouter les enregistrements donnés par Resend (DKIM en TXT, SPF en TXT et MX sur `send.notif`, DMARC conseillé), puis cliquer *Verify* dans Resend.
+3. Resend → *API Keys* : créer une clé « Sending access » limitée au domaine. Elle n'est affichée qu'une fois : la coller directement dans Supabase, jamais dans un chat ni dans le dépôt.
+4. Supabase → *Authentication → Emails → SMTP Settings* : activer, expéditeur `no-reply@notif.getcumul8.com`, nom `Cumul8`, hôte `smtp.resend.com`, port `465`, utilisateur `resend`, mot de passe = la clé API.
+5. Supabase → *Authentication → Emails → Templates* : coller `supabase/templates/confirmation.html` (« Confirm signup ») et `supabase/templates/recovery.html` (« Reset password ») avec les sujets de `supabase/config.toml`. Les images viennent de `/marque/email/` sur le site.
+6. Supabase → *Authentication → Rate Limits* : « Rate limit for sending emails » à 30 par heure (suffisant pour le pilote).
 
 ## 5. Vérifications après mise en ligne (à faire ensemble)
 
