@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { TopBar } from "@/components/TopBar";
-import { Logo, Mascotte } from "@/components/Logo";
+import { Mascotte } from "@/components/Logo";
 import { DemoCard } from "@/components/landing/DemoCard";
 import { Calculator } from "@/components/landing/Calculator";
 import { DemoRequestForm } from "@/components/landing/DemoRequestForm";
@@ -10,6 +10,8 @@ import { qrSvg } from "@/lib/qr";
 import { METIERS } from "@/lib/metiers";
 import { SITE_URL } from "@/lib/env";
 import { PRICES, euros, yearlySavingCents } from "@/lib/pricing";
+import { SiteFooter } from "@/components/Legal";
+import { TVA_MENTION } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: { absolute: "Cumul8 · La carte de fidélité digitale des commerces indépendants" },
@@ -32,7 +34,7 @@ const FAQ: [string, string][] = [
   ["Et si le client perd sa carte ou change de téléphone ?", "À la création, la carte fournit un code de récupération et un lien privé. Avec l’un des deux, le client retrouve ses tampons ; l’ancien accès est alors désactivé. Sans ces éléments, une carte effacée du navigateur ne peut pas être retrouvée."],
   ["Qui fixe les conditions du cadeau ?", "Vous : l’achat qui donne un tampon, le nombre de tampons et le cadeau, avec vos conditions affichées sur la carte. Pour être équitable avec vos clients, seuil et cadeau ne changent plus après le premier tampon."],
   ["Comment se passe la fin de l’essai ?", `L’essai dure ${PRICES.trialDays} jours à partir de l’activation, sans carte bancaire. Rien n’est facturé automatiquement : vous choisissez de souscrire ou non. Sans souscription, plus de nouveaux tampons, mais les cadeaux déjà gagnés restent utilisables et vous gardez l’accès à vos données.`],
-  ["Puis-je résilier ?", `L’abonnement mensuel est sans engagement de durée. La formule annuelle (${yearly} HT) est payée d’avance.`],
+  ["Puis-je résilier ?", `L’abonnement mensuel est sans engagement de durée. La formule annuelle (${yearly} par an) est payée d’avance. Détails dans nos conditions générales de vente.`],
   ["Quelles données sont collectées ?", "La carte ne contient aucune donnée personnelle : pas de nom, pas de téléphone, pas de date de naissance. Vous pouvez exporter les données de votre établissement à tout moment."],
 ];
 
@@ -88,7 +90,7 @@ export default async function Home() {
               <Link className="btn clair" href="/inscription">Créer ma carte <span className="fleche">→</span></Link>
               <a className="btn fantome" href="#essayer">Essayer la démo</a>
             </div>
-            <p className="sous">Sans carte bancaire · {monthly} HT/mois après l’essai si vous continuez</p>
+            <p className="sous">Sans carte bancaire · {monthly}/mois après l’essai si vous continuez</p>
             <div className="eventail" aria-hidden="true">
               <Mascotte pose="salut" size={220} className="mascotte-hero" />
               {EVENTAIL.map((c, i) => (
@@ -223,7 +225,7 @@ export default async function Home() {
           <div className="grille-2" style={{ maxWidth: 840, marginInline: "auto" }}>
             <div className="card prix">
               <h3>Mensuel</h3>
-              <p className="montant">{monthly} <small>HT / mois</small></p>
+              <p className="montant">{monthly} <small>/ mois</small></p>
               <p className="muted">Sans engagement de durée.</p>
               <ul className="liste-ok"><li>Carte client, scan au comptoir, cadeaux</li><li>Tableau de bord et exports CSV</li><li>Affiche A5 prête à imprimer</li><li>Toute votre équipe au comptoir</li></ul>
               <Link className="btn secondaire large" style={{ marginTop: 14 }} href="/inscription">Commencer l’essai gratuit</Link>
@@ -231,12 +233,13 @@ export default async function Home() {
             <div className="card prix vedette">
               <span className="badge">2 mois offerts</span>
               <h3>Annuel</h3>
-              <p className="montant">{yearly} <small>HT / an</small></p>
+              <p className="montant">{yearly} <small>/ an</small></p>
               <p className="muted">Payé d’avance, soit {euros(yearlySavingCents)} d’économie par an.</p>
               <ul className="liste-ok"><li>Tout ce qui est inclus au mensuel</li><li>Une seule facture par an</li><li>Installation incluse</li><li>Toute votre équipe au comptoir</li></ul>
               <Link className="btn accent large" style={{ marginTop: 14 }} href="/inscription">Commencer l’essai gratuit</Link>
             </div>
           </div>
+          <p className="small muted" style={{ textAlign: "center", marginTop: 18 }}>Prix nets par établissement, sans TVA à ajouter ({TVA_MENTION}). <Link href="/cgv">Conditions générales de vente</Link>.</p>
         </section>
 
         <section className="wrap-wide section" id="faq" style={{ paddingTop: 0 }}>
@@ -273,12 +276,7 @@ export default async function Home() {
           </div>
         </section>
       </main>
-      <footer className="pied">
-        <div className="wrap-wide row small muted" style={{ justifyContent: "space-between", paddingBlock: 28 }}>
-          <Logo size="sm" />
-          <span>© {new Date().getFullYear()} Cumul8 · Mentions légales et politique de confidentialité : en cours de rédaction.</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

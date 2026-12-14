@@ -5,7 +5,7 @@ La souscription reste masquée tant que `BILLING_ENABLED` n'est pas `true`. Aucu
 
 ## Mode test (gratuit)
 1. Créer un compte Stripe, rester en **mode test**.
-2. *Catalogue de produits* : créer le produit « Cumul8 » avec deux prix récurrents, hors taxe :
+2. *Catalogue de produits* : créer le produit « Cumul8 » avec deux prix récurrents, sans TVA (franchise en base, art. 293 B du CGI ; ne pas activer Stripe Tax) :
    - 19,90 € par mois ;
    - 199,00 € par an.
    Noter les identifiants `price_…`.
@@ -19,6 +19,8 @@ La souscription reste masquée tant que `BILLING_ENABLED` n'est pas `true`. Aucu
 6. Tester avec la carte de test Stripe `4242 4242 4242 4242`, puis l'échec de paiement, la résiliation via le portail et un remboursement.
 
 ## Avant tout encaissement réel
+- *Paramètres → Facturation → Factures* : ajouter en pied de facture « TVA non applicable, art. 293 B du CGI », le nom « Prénom Nom EI », le SIRET et l'adresse. Indiquer les pénalités de retard et l'indemnité de 40 €.
+- *Paramètres → Facturation → Abonnements et emails* : activer l'email de rappel avant renouvellement des abonnements annuels (30 jours), promis par les CGV (article 6).
 - Statut de TVA confirmé par Kader (factures adaptées), CGV B2B validées, parcours de vente hors établissement validé juridiquement.
 - Passage en clés live et nouveau secret de webhook. Rapprochement mensuel : Admin « Encaissé net » vs tableau de bord Stripe.
 

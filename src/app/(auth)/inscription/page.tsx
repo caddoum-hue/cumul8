@@ -17,6 +17,7 @@ export default function Page() {
           fields={[{ name: "name", label: "Votre prénom", autoComplete: "given-name", required: false },
                    { name: "email", label: "Email professionnel", type: "email", autoComplete: "email" },
                    { name: "password", label: "Mot de passe (10 caractères minimum)", type: "password", autoComplete: "new-password" }]} />
+        <p className="small muted">En créant votre compte, vous acceptez les <Link href="/cgv">conditions générales de vente</Link> et la <Link href="/confidentialite">politique de confidentialité</Link>.</p>
         <p>Vous avez reçu une invitation d’un gérant ? Créez votre compte ici avec la même adresse, puis rouvrez le lien d’invitation.</p>
         <p><Link href="/connexion">J’ai déjà un compte</Link></p>
       </main>

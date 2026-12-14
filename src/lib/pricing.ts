@@ -1,4 +1,4 @@
-// Prix centralisés, en centimes HT. Source unique pour l'interface et (plus tard) Stripe.
+// Prix centralisés, en centimes. Franchise en base de TVA (art. 293 B du CGI) : prix HT = prix payé. Source unique pour l'interface et (plus tard) Stripe.
 export const PRICES = {
   monthlyCents: 1990,
   yearlyCents: 19900,

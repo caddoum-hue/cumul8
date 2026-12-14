@@ -1,0 +1,68 @@
+import type { Metadata } from "next";
+import { LegalPage, V } from "@/components/Legal";
+import { EDITEUR } from "@/lib/legal";
+
+export const metadata: Metadata = {
+  title: "Politique de confidentialité",
+  description: "Quelles données Cumul8 collecte, pourquoi, combien de temps, et vos droits.",
+  alternates: { canonical: "/confidentialite" },
+};
+
+const COLS_T = ["Pour quoi", "Données", "Base légale", "Durée de conservation"];
+const COLS_P = ["Prestataire", "Rôle", "Localisation"];
+
+const TRAITEMENTS: [string, string, string, string][] = [
+  ["Compte gérant et équipe", "Prénom, email professionnel, mot de passe (chiffré, jamais lisible), établissement et réglages du programme, journaux de connexion", "Exécution du contrat", "Durée du compte, puis 90 jours ; factures conservées 10 ans (obligation comptable)"],
+  ["Demande de démo", "Nom du commerce, votre nom, email ou téléphone professionnel, activité", "Intérêt légitime : vous recontacter à votre demande", "3 ans après le dernier échange"],
+  ["Carte de fidélité des clients finaux", "Identifiant aléatoire de la carte, tampons et cadeaux avec leur date. Aucun nom, téléphone ni date de naissance", "Exécution du contrat, pour le compte du commerçant", "Durée de l’abonnement du commerçant, puis 90 jours"],
+  ["Abonnement et paiement", "Formule, échéances, factures, statut du paiement. Les données de carte bancaire sont traitées par Stripe, jamais par Cumul8", "Exécution du contrat et obligation légale", "10 ans pour les pièces comptables"],
+  ["Sécurité du service", "Adresse IP et données techniques de connexion", "Intérêt légitime : prévenir la fraude et les abus", "12 mois au plus"],
+];
+
+const PRESTATAIRES: [string, string, string][] = [
+  ["Supabase", "Base de données et authentification", "Union européenne (Paris)"],
+  ["Vercel", "Hébergement du site et de l’application", "Serveurs d’application à Paris ; société établie aux États-Unis, transferts encadrés"],
+  ["Stripe", "Paiement des abonnements et facturation", "Union européenne (Stripe Payments Europe, Irlande) ; transferts encadrés"],
+  ["Resend", "Envoi des emails de service (confirmation de compte, mot de passe)", "Société établie aux États-Unis ; transferts encadrés"],
+];
+
+export default function Page() {
+  return (
+    <LegalPage titre="Politique de confidentialité">
+      <p>Cumul8 collecte le minimum de données nécessaire à son service. Cette page explique lesquelles, pourquoi, combien de temps, et comment exercer vos droits, conformément au RGPD et à la loi Informatique et Libertés.</p>
+
+      <h2>Responsable du traitement</h2>
+      <p><V k="nom" />, Cumul8, <V k="adresse" />. Contact : <a href={`mailto:${EDITEUR.email}`}>{EDITEUR.email}</a>.</p>
+      <p>Pour les données des cartes de fidélité, le responsable du traitement est le commerce qui propose la carte ; Cumul8 agit pour son compte en tant que sous-traitant.</p>
+
+      <h2>Données traitées</h2>
+      <div className="tableau">
+        <table>
+          <thead><tr>{COLS_T.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+          <tbody>{TRAITEMENTS.map((t) => <tr key={t[0]}>{t.map((c, i) => <td key={i} data-label={COLS_T[i]}>{c}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p>Cumul8 ne vend ni ne loue aucune donnée, et n’envoie aucune publicité aux clients finaux.</p>
+
+      <h2>Hébergement et prestataires</h2>
+      <p>Les données sont hébergées dans l’Union européenne. Cumul8 fait appel aux prestataires suivants, liés par des engagements de confidentialité et de sécurité :</p>
+      <div className="tableau">
+        <table>
+          <thead><tr>{COLS_P.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+          <tbody>{PRESTATAIRES.map((p) => <tr key={p[0]}>{p.map((c, i) => <td key={i} data-label={COLS_P[i]}>{c}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p>Lorsqu’un prestataire établi hors de l’Union européenne peut accéder à des données, le transfert est encadré par les clauses contractuelles types de la Commission européenne ou par le cadre de protection des données UE–États-Unis.</p>
+
+      <h2>Cookies</h2>
+      <p>Le site utilise uniquement des cookies strictement nécessaires à son fonctionnement : le maintien de la connexion à l’espace gérant et, sur le téléphone du client, le lien entre le navigateur et sa carte de fidélité. Ils sont exemptés de consentement. Aucun cookie publicitaire, de suivi ou de mesure d’audience n’est déposé.</p>
+
+      <h2>Sécurité</h2>
+      <p>Connexions chiffrées (HTTPS), mots de passe chiffrés, accès aux données cloisonnés par établissement, double authentification pour l’administration.</p>
+
+      <h2>Vos droits</h2>
+      <p>Vous pouvez accéder à vos données, les faire rectifier ou effacer, en demander la limitation ou la portabilité, et vous opposer à un traitement fondé sur l’intérêt légitime. Écrivez à <a href={`mailto:${EDITEUR.email}`}>{EDITEUR.email}</a> ; nous répondons sous un mois. Si la demande concerne une carte de fidélité, adressez-vous de préférence au commerce concerné : nous l’aiderons à y répondre.</p>
+      <p>Vous pouvez aussi introduire une réclamation auprès de la CNIL (cnil.fr).</p>
+    </LegalPage>
+  );
+}
