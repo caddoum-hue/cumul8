@@ -13,7 +13,14 @@ export async function GET(request: NextRequest) {
   const auth = request.headers.get("authorization") ?? "";
   if (secret.length < 16 || !safeEqual(auth, `Bearer ${secret}`)) return new NextResponse("Non autorisé", { status: 401 });
   // Pas de message automatique tant qu'aucun Wallet n'est activé : ils partiraient tous d'un coup à l'activation.
-  const messages = appleReady() || googleReady() ? await runAutomations() : { cadeau: 0, relance: 0 };
+  // Un échec ici (ex. migration des messages pas encore appliquée) ne doit pas bloquer les mises à jour des cartes.
+  let messages: { cadeau: number; relance: number } | { error: string } = { cadeau: 0, relance: 0 };
+  if (appleReady() || googleReady()) {
+    try { messages = await runAutomations(); } catch (e) {
+      console.error("[wallet] messages automatiques", e);
+      messages = { error: "automations_failed" };
+    }
+  }
   const out = await syncAllPending(45_000);
   const expiry = appleCertExpiry();
   const daysLeft = expiry ? Math.floor((expiry.getTime() - Date.now()) / 86_400_000) : null;
