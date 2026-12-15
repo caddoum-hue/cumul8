@@ -7,6 +7,7 @@ import { ActivateButton, EventsTable, TeamTable } from "./OwnerWidgets";
 import { Dashboard } from "./Dashboard";
 import { Billing } from "./Billing";
 import { Messages } from "./Messages";
+import { loadTeam } from "@/lib/team";
 
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }) : "–");
 
@@ -20,9 +21,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { data: me } = await sb.from("memberships").select("role").eq("establishment_id", id).eq("user_id", user.id).is("revoked_at", null).maybeSingle();
   if (me?.role !== "owner") redirect(`/manager/${id}/scan`);
 
-  const [{ data: program }, { data: members }, { data: invitations }, { data: events }, cardsCount, rewardsEarned, rewardsUsed] = await Promise.all([
+  const [{ data: program }, team, { data: invitations }, { data: events }, cardsCount, rewardsEarned, rewardsUsed] = await Promise.all([
     sb.from("programs").select("*").eq("establishment_id", id).eq("is_current", true).single(),
-    sb.from("memberships").select("user_id, role, created_at, revoked_at, profiles(display_name)").eq("establishment_id", id).order("created_at"),
+    loadTeam(sb, id),
     sb.from("invitations").select("id, email, expires_at, accepted_at, revoked_at").eq("establishment_id", id).order("created_at", { ascending: false }).limit(20),
     sb.from("loyalty_events").select("id, card_id, kind, created_at, reason, reverses_event_id, cooldown_override").eq("establishment_id", id).order("id", { ascending: false }).limit(30),
     sb.from("cards").select("id", { count: "exact", head: true }).eq("establishment_id", id),
@@ -112,9 +113,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       <section className="card">
         <h2>Équipe</h2>
         <TeamTable estId={id} me={user.id}
-          members={(members ?? []).map((m) => ({ user_id: m.user_id, role: m.role, revoked_at: m.revoked_at,
-            name: (m.profiles as unknown as { display_name: string | null } | null)?.display_name ?? null }))}
+          members={team.members}
           invitations={invitations ?? []} />
+        {team.error && <p className="alert err">Impossible de charger l’équipe pour le moment. Rechargez la page.</p>}
         <FormAction action={inviteStaff} submit="Créer une invitation" className="">
           <input type="hidden" name="est" value={id} />
           <label htmlFor="email">Email de l’employé</label>
