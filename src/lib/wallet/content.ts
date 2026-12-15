@@ -3,8 +3,12 @@ import type { CardState, PublicEstablishment } from "@/lib/types";
 // Contenu d'un pass, identique sur Apple et Google, construit uniquement depuis la base.
 // Aucune donnée personnelle : le porteur n'est jamais nommé.
 
+export type WalletMessage = { id: string; kind: "promo" | "cadeau" | "relance"; body: string; created_at: string };
+
 export type WalletPassData = CardState & {
   serial: string;
+  /** Dernier message du commerçant pour cette carte (promo, rappel cadeau, relance), ou null. */
+  message?: WalletMessage | null;
   platform: "apple" | "google";
   voided: boolean;
   updated_at: string;
@@ -38,6 +42,36 @@ export function summary(d: WalletPassData) {
 /** Message affiché par la notification Apple quand le solde change (%@ = nouvelle valeur). */
 const CHANGE_STAMPS = "Nouveau tampon : %@";
 const CHANGE_GIFTS = "Cadeaux : %@";
+/** Message du commerçant : la notification affiche le texte tel quel. */
+const CHANGE_MESSAGE = "%@";
+
+/**
+ * Champ « message » du pass Apple. Toujours présent (avec un texte d'attente au départ) : Apple ne
+ * notifie que lorsqu'un champ existant change de valeur, jamais à son apparition.
+ */
+export function appleMessageField(d: WalletPassData) {
+  return {
+    key: "message",
+    label: `Message de ${d.establishment.name}`,
+    value: d.message?.body ?? `Les nouvelles de ${d.establishment.name} s’afficheront ici.`,
+    changeMessage: CHANGE_MESSAGE,
+  };
+}
+
+/** Message Google Wallet (affiché 14 jours sur la carte). */
+export function googleMessage(d: WalletPassData, notify: boolean) {
+  const m = d.message;
+  if (!m) return null;
+  const start = new Date(m.created_at);
+  const end = new Date(start.getTime() + 14 * 86_400_000);
+  return {
+    id: `m_${m.id.replace(/-/g, "")}`,
+    header: d.establishment.name,
+    body: m.body,
+    messageType: notify ? "TEXT_AND_NOTIFY" : "TEXT",
+    displayInterval: { start: { date: start.toISOString() }, end: { date: end.toISOString() } },
+  };
+}
 
 export function applePassJson(
   d: WalletPassData,
@@ -74,6 +108,7 @@ export function applePassJson(
       ],
       auxiliaryFields: [{ key: "rule", label: "RÈGLE", value: `${d.threshold} × ${d.eligible_purchase}` }],
       backFields: [
+        appleMessageField(d),
         { key: "how", label: "Comment ça marche", value: "Présentez ce QR code en caisse à chaque achat éligible. Le personnel ajoute votre tampon." },
         { key: "rule_back", label: "Programme", value: s.rule },
         ...(d.conditions ? [{ key: "conditions", label: "Conditions", value: d.conditions }] : []),

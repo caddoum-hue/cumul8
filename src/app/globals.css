@@ -442,3 +442,15 @@ mark.a-completer { background: #FFF1C2; color: var(--encre); padding: 0 4px; bor
   .legal td:first-child { font-weight: 600; font-size: 1rem; }
   .legal td:first-child::before { display: none; }
 }
+
+/* Messages aux clients (Wallet) */
+.notif-apercu { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; padding: 12px 14px; border-radius: 18px;
+  background: color-mix(in srgb, var(--sable) 80%, #fff); border: 1px solid var(--bord); max-width: 420px; }
+.notif-icone { flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--bleu); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.notif-tete { display: flex; justify-content: space-between; gap: 8px; font-size: .84rem; }
+.notif-tete span { color: var(--gris); font-size: .76rem; }
+.notif-texte { font-size: .9rem; line-height: 1.35; overflow-wrap: anywhere; }
+.auto-bloc { border: 1px solid var(--bord); border-radius: 16px; padding: 4px 16px 16px; margin: 14px 0 0; min-width: 0; }
+.auto-bloc legend { font-weight: 650; padding: 0 6px; }
+label.case { display: flex; align-items: center; gap: 10px; font-weight: 550; }
+label.case input { width: 22px; height: 22px; margin: 0; box-shadow: none; }

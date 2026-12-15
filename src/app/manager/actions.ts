@@ -8,7 +8,7 @@ import { errorCode, frenchError } from "@/lib/errors";
 import { SITE_URL } from "@/lib/env";
 import type { StaffCard } from "@/lib/types";
 import { ACCESS_SECRET_RE, SCAN_TOKEN_RE, normalizeShortCode } from "@/lib/validation";
-import { syncPending } from "@/lib/wallet/service";
+import { syncAllPending, syncPending } from "@/lib/wallet/service";
 
 /** Après un tampon, un cadeau ou une correction : met à jour les pass Wallet sans faire attendre le comptoir. */
 /** Après un changement de réglages : les pass de l'établissement ont été marqués par la base. */
@@ -175,4 +175,43 @@ export async function redeemReward(estId: string, rewardId: string, key: string)
   const p = z.object({ est: uuid, reward: uuid, key: uuid }).safeParse({ est: estId, reward: rewardId, key });
   if (!p.success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
   return syncWalletAfter(await call<StaffCard>("staff_redeem_reward", { p_est: p.data.est, p_reward_id: p.data.reward, p_idempotency_key: p.data.key }));
+}
+
+// --- Messages aux clients (Wallet) -----------------------------------------
+const parisDate = (iso: string) =>
+  new Date(iso).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
+
+export async function sendPromo(_: FormState, form: FormData): Promise<FormState> {
+  const p = z.object({ est: uuid, body: z.string().trim().min(3).max(140) }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: "Écrivez un message de 3 à 140 caractères." };
+  const sb = await supabaseServer();
+  const { data, error } = await sb.rpc("owner_send_promo", { p_est: p.data.est, p_body: p.data.body.replace(/\s+/g, " ") });
+  if (error) return { error: frenchError(errorCode(error.message)) };
+  const d = data as { recipients?: number; error?: string; next_at?: string };
+  if (d.error) {
+    const msg = frenchError(d.error);
+    return { error: d.next_at ? `${msg} Prochain envoi possible ${parisDate(d.next_at)}.` : msg };
+  }
+  revalidatePath(`/manager/${p.data.est}`);
+  after(async () => {
+    try { await syncAllPending(25_000); } catch (e) { console.error("[wallet] promo", e); }
+  });
+  const n = d.recipients ?? 0;
+  return { ok: `Message envoyé à ${n} client${n > 1 ? "s" : ""}. Il arrive sur leur téléphone dans les minutes qui viennent.` };
+}
+
+export async function updateMessageSettings(_: FormState, form: FormData): Promise<FormState> {
+  const p = z.object({
+    est: uuid,
+    gift_enabled: z.string().optional(), gift_days: z.coerce.number().int().min(2).max(60), gift_text: z.string().trim().min(3).max(140),
+    winback_enabled: z.string().optional(), winback_days: z.coerce.number().int().min(14).max(180), winback_text: z.string().trim().min(3).max(140),
+  }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: "Vérifiez les champs : rappel cadeau entre 2 et 60 jours, relance entre 14 et 180 jours, textes de 3 à 140 caractères." };
+  const r = await call("owner_update_message_settings", {
+    p_est: p.data.est,
+    p_gift_enabled: p.data.gift_enabled === "on", p_gift_days: p.data.gift_days, p_gift_text: p.data.gift_text,
+    p_winback_enabled: p.data.winback_enabled === "on", p_winback_days: p.data.winback_days, p_winback_text: p.data.winback_text,
+  });
+  revalidatePath(`/manager/${p.data.est}`);
+  return r.ok ? { ok: "Messages automatiques enregistrés." } : { error: r.error };
 }

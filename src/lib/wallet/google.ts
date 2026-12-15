@@ -64,6 +64,23 @@ export async function patchObject(c: GoogleCreds, resource: { id: string }, f: F
   return "updated" as const;
 }
 
+/**
+ * Ajoute un message à la carte. En TEXT_AND_NOTIFY, Google envoie une notification
+ * (au plus 3 par carte et par 24 h, sinon QuotaExceeded) : dans ce cas, le message est ajouté sans notification.
+ */
+export async function addObjectMessage(c: GoogleCreds, objectId: string, message: { messageType: string }, f: Fetch = fetch) {
+  const path = `/loyaltyObject/${encodeURIComponent(objectId)}/addMessage`;
+  const res = await call(c, "POST", path, { message }, f);
+  if (res.ok) return "notified" as const;
+  const text = await res.text().catch(() => "");
+  if (message.messageType === "TEXT_AND_NOTIFY" && (res.status === 429 || /quota/i.test(text))) {
+    const again = await call(c, "POST", path, { message: { ...message, messageType: "TEXT" } }, f);
+    if (again.ok) return "added_without_notification" as const;
+    return fail(again, "loyaltyObject_addMessage");
+  }
+  throw new Error(`google_loyaltyObject_addMessage_${res.status} ${text.slice(0, 300)}`);
+}
+
 /** Lien « Ajouter à Google Wallet » : JWT signé qui référence l'objet déjà créé côté Google. */
 export function saveUrl(c: GoogleCreds, objectId: string, classId: string, origin: string) {
   const jwt = signJwt({

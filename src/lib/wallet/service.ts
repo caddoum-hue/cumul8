@@ -3,8 +3,8 @@ import { SITE_URL } from "@/lib/env";
 import { pushPassUpdates } from "./apns";
 import { APPLE_PASS_IMAGES } from "./assets";
 import { appleConfig, appleReady, googleConfig, googleReady, walletDb, walletSecret } from "./config";
-import { applePassJson, googleClass, googleClassId, googleObject, googleObjectId, type WalletPassData } from "./content";
-import { patchObject, saveUrl, upsert } from "./google";
+import { applePassJson, googleClass, googleClassId, googleMessage, googleObject, googleObjectId, type WalletPassData } from "./content";
+import { addObjectMessage, patchObject, saveUrl, upsert } from "./google";
 import { buildPkpass } from "./pkpass";
 import { appleAuthToken, newSerial, sha256Hex, walletScanToken } from "./tokens";
 
@@ -63,7 +63,10 @@ export async function googleSaveLink(serial: string) {
 }
 
 // --- Propagation des changements (tampon, cadeau, réglages) ------------------
-type Pending = { serial: string; platform: "apple" | "google"; updated_at: string; attempts: number; push_tokens: string[] };
+type Pending = {
+  serial: string; platform: "apple" | "google"; updated_at: string; attempts: number; push_tokens: string[];
+  notified_message_id: string | null;
+};
 
 /**
  * Propage les passes marqués « à resynchroniser » par la base. Appelée après chaque tampon / cadeau
@@ -82,12 +85,17 @@ export async function syncPending(cardId?: string, limit = 50) {
   for (const p of items) {
     let ok = true;
     let err: string | null = null;
+    let messageId: string | null = null;
     try {
       if (p.platform === "google") {
         const d = await passData(p.serial);
         if (d) {
           const g = googleConfig();
           await patchObject(gCreds(), googleObject(d, { issuerId: g.issuerId, siteUrl: SITE_URL, barcode: walletScanToken(walletSecret(), p.serial) }));
+          // Nouveau message du commerçant : ajouté à la carte avec notification.
+          const m = d.message && d.message.id !== p.notified_message_id && !d.voided ? googleMessage(d, true) : null;
+          if (m) await addObjectMessage(gCreds(), googleObjectId(g.issuerId, p.serial), m);
+          messageId = d.message?.id ?? null;
         }
       } else if (p.push_tokens.length > 0) {
         const c = appleConfig();
@@ -101,7 +109,29 @@ export async function syncPending(cardId?: string, limit = 50) {
       err = e instanceof Error ? e.message : String(e);
     }
     if (!ok) failed++;
-    await db.rpc("wallet_sync_result", { p_serial: p.serial, p_seen: p.updated_at, p_ok: ok, p_error: err });
+    await db.rpc("wallet_sync_result", { p_serial: p.serial, p_seen: p.updated_at, p_ok: ok, p_error: err, p_message: ok ? messageId : null });
   }
   return { processed: items.length, failed };
+}
+
+/**
+ * Propage tout ce qui est en attente (envoi d'une promo à tous, tâche quotidienne), par lots,
+ * dans la limite de temps donnée. S'arrête aussi si un lot entier échoue (reprise au prochain passage).
+ */
+export async function syncAllPending(budgetMs = 45_000) {
+  const start = Date.now();
+  const total = { processed: 0, failed: 0 };
+  for (;;) {
+    const r = await syncPending(undefined, 200);
+    total.processed += r.processed;
+    total.failed += r.failed;
+    if (r.processed < 200 || r.failed === r.processed || Date.now() - start > budgetMs) return total;
+  }
+}
+
+/** Crée les rappels « cadeau » et les relances du jour (marque les pass concernés à resynchroniser). */
+export async function runAutomations() {
+  const { data, error } = await walletDb().rpc("wallet_run_automations", { p_limit: 2000 });
+  if (error) throw new Error(`wallet_run_automations: ${error.message}`);
+  return data as { cadeau: number; relance: number };
 }

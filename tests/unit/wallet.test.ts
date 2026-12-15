@@ -5,8 +5,8 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { buildPkpass } from "@/lib/wallet/pkpass";
-import { applePassJson, googleObject, readableOn, type WalletPassData } from "@/lib/wallet/content";
-import { saveUrl, signJwt, upsert } from "@/lib/wallet/google";
+import { appleMessageField, applePassJson, googleMessage, googleObject, readableOn, type WalletPassData } from "@/lib/wallet/content";
+import { addObjectMessage, saveUrl, signJwt, upsert } from "@/lib/wallet/google";
 import { appleAuthToken, walletScanToken } from "@/lib/wallet/tokens";
 import { SCAN_TOKEN_RE } from "@/lib/validation";
 
@@ -114,6 +114,53 @@ describe("Google Wallet", () => {
   it("JWT générique signé", () => {
     const t = signJwt({ a: 1 }, creds.privateKey).split(".");
     expect(t).toHaveLength(3);
+  });
+});
+
+describe("Messages du commerçant sur le pass", () => {
+  const creds = { clientEmail: "wallet@test.iam.gserviceaccount.com",
+    privateKey: generateKeyPairSync("rsa", { modulusLength: 2048 }).privateKey.export({ type: "pkcs8", format: "pem" }).toString() };
+  const msg = { id: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee", kind: "promo" as const, body: "Promo : -20 % aujourd'hui", created_at: "2026-12-15T09:00:00Z" };
+  const opts = { passTypeId: "pass.com.test", teamId: "ABCDE12345", webServiceURL: "https://x/api", authToken: "t".repeat(20), barcode: "b", siteUrl: "https://x" };
+
+  it("Apple : champ message toujours présent (texte d'attente), avec changeMessage pour notifier", () => {
+    const empty = applePassJson(data, opts).storeCard.backFields[0];
+    expect(empty).toMatchObject({ key: "message", changeMessage: "%@" });
+    expect(empty.value).toMatch(/s’afficheront ici/);
+    const withMsg = applePassJson({ ...data, message: msg }, opts).storeCard.backFields[0];
+    expect(withMsg).toMatchObject({ key: "message", value: msg.body, changeMessage: "%@", label: "Message de Café Test" });
+    expect(appleMessageField({ ...data, message: null }).value).toBe(empty.value);
+  });
+
+  it("Google : message avec notification, identifiant valide et affichage 14 jours", () => {
+    expect(googleMessage(data, true)).toBeNull();
+    const m = googleMessage({ ...data, message: msg }, true)!;
+    expect(m).toMatchObject({ header: "Café Test", body: msg.body, messageType: "TEXT_AND_NOTIFY" });
+    expect(m.id).toMatch(/^m_[0-9a-f]{32}$/);
+    expect(new Date(m.displayInterval.end.date).getTime() - new Date(m.displayInterval.start.date).getTime()).toBe(14 * 86_400_000);
+    expect(googleMessage({ ...data, message: msg }, false)!.messageType).toBe("TEXT");
+  });
+
+  it("Google : quota de notifications dépassé, le message est ajouté sans notification", async () => {
+    const bodies: string[] = [];
+    let n = 0;
+    const fake = (async (url: string, init?: RequestInit) => {
+      if (url.includes("oauth2")) return new Response(JSON.stringify({ access_token: "t", expires_in: 3600 }));
+      bodies.push(`${url.replace(/^https:\/\/[^/]+/, "")} ${JSON.parse(String(init?.body)).message.messageType}`);
+      return ++n === 1 ? new Response('{"error":{"message":"QuotaExceededException"}}', { status: 429 }) : new Response("{}");
+    }) as typeof fetch;
+    const m = googleMessage({ ...data, message: msg }, true)!;
+    expect(await addObjectMessage(creds, "1.abc", m, fake)).toBe("added_without_notification");
+    expect(bodies).toEqual([
+      "/walletobjects/v1/loyaltyObject/1.abc/addMessage TEXT_AND_NOTIFY",
+      "/walletobjects/v1/loyaltyObject/1.abc/addMessage TEXT",
+    ]);
+    const ok = (async (url: string) => url.includes("oauth2")
+      ? new Response(JSON.stringify({ access_token: "t", expires_in: 3600 })) : new Response("{}")) as typeof fetch;
+    expect(await addObjectMessage(creds, "1.abc", m, ok)).toBe("notified");
+    const ko = (async (url: string) => url.includes("oauth2")
+      ? new Response(JSON.stringify({ access_token: "t", expires_in: 3600 })) : new Response("boom", { status: 500 })) as typeof fetch;
+    await expect(addObjectMessage(creds, "1.abc", m, ko)).rejects.toThrow(/addMessage_500/);
   });
 });
 

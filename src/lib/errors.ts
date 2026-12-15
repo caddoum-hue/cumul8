@@ -14,6 +14,9 @@ const MESSAGES: Record<string, string> = {
   card_not_found: "Carte introuvable ou QR code expiré. Demandez au client de rouvrir sa carte.",
   code_invalid: "Code incorrect ou expiré.",
   slug_taken: "Cette adresse de page est déjà prise. Choisissez-en une autre.",
+  message_quota: "Limite atteinte : 1 message par jour et 3 par semaine au maximum, pour ne pas lasser vos clients.",
+  message_duplicate: "Vous avez déjà envoyé ce message ce mois-ci. Changez-le un peu pour qu’il soit remarqué.",
+  no_wallet_recipients: "Aucun client n’a encore ajouté votre carte à son Apple Wallet ou Google Wallet : personne ne recevrait ce message.",
   network: "Connexion impossible. Rien n'a été enregistré. Réessayez.",
 };
 
