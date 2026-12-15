@@ -6,6 +6,7 @@ import { inviteStaff, updateEstablishment, updateProgram } from "../actions";
 import { ActivateButton, EventsTable, TeamTable } from "./OwnerWidgets";
 import { Dashboard } from "./Dashboard";
 import { Billing } from "./Billing";
+import { Messages } from "./Messages";
 
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }) : "–");
 
@@ -67,6 +68,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </section>
 
       {est.status !== "draft" && <Dashboard estId={id} from={du} to={au} />}
+
+      {est.status !== "draft" && <Messages estId={id} name={est.name} reward={program?.reward_label ?? "votre cadeau"} />}
 
       <section className="card">
         <h2>Programme (version {program?.version})</h2>

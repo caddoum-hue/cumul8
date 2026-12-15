@@ -1,6 +1,6 @@
 # État du projet Cumul8
 
-Dernière mise à jour : 13/12/2026 vers 17 h (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
+Dernière mise à jour : 15/12/2026 vers 9 h (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
 
 ## Refonte visuelle (13/12/2026, version 2)
@@ -150,6 +150,32 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 - Google (gratuit) : créer l'émetteur et le compte de service, puis saisir les variables dans Vercel (docs/WALLET.md).
 - Apple (99 $/an, à valider) : compte Developer, Pass Type ID, certificat, variables Vercel.
 - Appliquer la migration `20261213160000_wallet.sql` en production.
+
+## Tranche 5 : messages du commerçant vers ses clients (15/12/2026)
+
+### Ce qui fonctionne (en local)
+- Nouvelle section **« Messages à vos clients »** dans l'espace gérant (`/manager/[id]`, ancre `#messages`, gérant seulement). Trois sortes de messages, tous envoyés **par le Wallet** (pas de web push, pas de SMS) :
+  - **Message maintenant** (promo, nouveauté, horaire) : texte libre de 140 caractères, aperçu de la notification, confirmation avant envoi. Part vers toutes les cartes ajoutées à Apple Wallet ou Google Wallet.
+  - **Rappel du cadeau à récupérer** : automatique, X jours après le cadeau gagné s'il n'est pas utilisé (7 jours par défaut, 2 à 60). Un seul rappel par cadeau. **Activé par défaut.**
+  - **Relance des clients absents** : automatique après X jours sans passage (30 par défaut, 14 à 180). Une seule relance par absence. **Désactivée par défaut**, le gérant l'active.
+  - Textes modifiables, avec `{cadeau}` et `{reste}` (tampons manquants).
+- Côté client : notification sur l'écran verrouillé, et le message reste visible sur la carte (Apple : au dos, « Message de … » ; Google : bloc message, 14 jours).
+- Technique : Apple notifie quand un champ du pass change (`changeMessage`), donc le champ message est toujours présent et un texte identique au précédent reçoit la date. Google : `addMessage` en `TEXT_AND_NOTIFY`, puis sans notification si Google refuse (quota).
+- **Anti-spam, appliqué en base** : promos limitées à 1 par 24 h et 3 par 7 jours, même texte refusé pendant 30 jours ; aucun message automatique à un client qui en a reçu un depuis moins de 3 jours ; Google limite de toute façon à 3 notifications par carte et par 24 h. Rien n'est envoyé aux cartes sans Wallet, ni aux pass ajoutés après la promo, ni pour un commerce en fin d'essai.
+- Tâche planifiée Vercel déplacée de 6 h à **10 h** (9 h UTC) pour ne pas réveiller les clients ; elle crée les messages automatiques puis envoie tout ce qui est en attente, par lots, jusqu'à 45 s.
+
+### Preuves
+- `tests/db/wallet-messages.test.ts` (6 tests) : accès refusé aux visiteurs et aux autres commerces, promo envoyée aux seules cartes avec Wallet (un client sur deux Wallets compté une fois), quotas jour/semaine, doublon refusé, réglages et bornes, rappel cadeau unique, relance unique par absence puis nouvelle relance datée, rien en fin d'essai, message Google transmis une seule fois.
+- `tests/unit/wallet.test.ts` (+3) : champ message Apple avec `changeMessage`, message Google (identifiant, 14 jours), repli sans notification sur quota dépassé.
+- Suite complète : 85 tests verts, typage, lint et build OK. Écran vérifié sur iPhone 13 (émulation) sans débordement ; envoi réel de bout en bout contre `next start` (l'appel à Google échoue faute de vrais identifiants et l'erreur est bien notée en base).
+
+### Limites
+- **Rien ne part tant que les Wallets ne sont pas activés** (Apple en attente, Google à créer). L'écran l'indique au gérant et le bouton reste grisé.
+- Non testé sur un vrai iPhone ni chez Google : à vérifier dès l'activation (texte de la notification, délai).
+- Les clients qui n'ajoutent pas la carte au Wallet ne reçoivent rien.
+
+### Prochaine action
+- Appliquer la migration `20261215080000_wallet_messages.sql` en production (avec ou après celle du Wallet).
 
 ## Verdicts au 13/12/2026
 - **Démo commerciale** : prête en local ; prête en ligne dès le déploiement.

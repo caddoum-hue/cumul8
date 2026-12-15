@@ -11,10 +11,20 @@ Chaque Wallet s'active **séparément**. Tant qu'il manque une valeur, son bouto
 | Ajout | Bouton « Ajouter à Apple Wallet » sur la carte web (iPhone et ordinateur). Le serveur fabrique un fichier `.pkpass` signé avec le certificat Cumul8. | Bouton « Ajouter à Google Wallet » (Android et ordinateur). Le serveur crée la carte chez Google puis ouvre la page d'ajout de Google. |
 | Au comptoir | Le vendeur scanne le QR du Wallet comme celui de la carte web. | Pareil. |
 | Mise à jour | Après le tampon, Cumul8 envoie une notification Apple ; l'iPhone télécharge la nouvelle version (web service PassKit, `/api/wallet/apple`). | Après le tampon, Cumul8 modifie la carte chez Google (API REST). |
-| En cas d'échec | Erreur notée en base (`wallet_passes.last_sync_error`), nouvel essai au prochain tampon et chaque jour à 6 h (tâche planifiée Vercel). | Pareil. |
+| Message du commerçant | Le champ « Message de … » au dos du pass change : l'iPhone affiche une notification avec le texte. | Message ajouté à la carte avec notification (`addMessage`, TEXT_AND_NOTIFY). |
+| En cas d'échec | Erreur notée en base (`wallet_passes.last_sync_error`), nouvel essai au prochain tampon et chaque jour à 10 h (tâche planifiée Vercel). | Pareil. |
 | Carte récupérée sur un autre téléphone | L'ancien pass est annulé, son QR ne marche plus. Le client peut en ajouter un nouveau. | La carte passe à l'état inactif. |
 
 Sécurité : le QR du Wallet est un identifiant dédié, haché en base et révocable. Il ne contient aucune donnée personnelle et ne donne jamais de tampon seul. Seuls les comptes de l'établissement peuvent l'utiliser au comptoir. Les fonctions Wallet ne sont accessibles qu'au serveur, avec la clé service.
+
+## Messages aux clients
+
+Le gérant écrit ses messages dans l'espace gérant, section « Messages à vos clients » :
+- **message maintenant** (promo, nouveauté), envoyé à toutes les cartes ajoutées à un Wallet ;
+- **rappel du cadeau à récupérer**, automatique après X jours (activé par défaut) ;
+- **relance des clients absents**, automatique après X jours sans passage (à activer).
+
+Les messages automatiques sont créés chaque jour vers 10 h par la tâche planifiée. Limites : 1 promo par jour et 3 par semaine, pas deux fois le même texte en 30 jours, au plus un message automatique tous les 3 jours par client. Google limite en plus à 3 notifications par carte et par 24 h : au-delà, le message s'affiche sur la carte sans notification. Migration : `supabase/migrations/20261215080000_wallet_messages.sql`.
 
 ## Variables à saisir dans Vercel
 
