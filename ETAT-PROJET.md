@@ -1,7 +1,16 @@
 # État du projet Cumul8
 
-Dernière mise à jour : 15/12/2026 vers 9 h (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
+Dernière mise à jour : 16/12/2026 vers 0 h 45 (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
+
+## Stripe branché en mode test (15/12/2026 au soir)
+
+- Compte Stripe **« Cumul8 »** créé dans l'organisation Stripe de Kader, **séparé** de Stareply (aucune donnée partagée). Pays France, sans Stripe Tax ni « Managed Payments » (franchise de TVA, art. 293 B).
+- **Environnement de test** : produit « Cumul8 » avec deux prix récurrents, 19,90 €/mois et 199 €/an. Webhook `https://getcumul8.com/api/stripe/webhook` sur les 6 événements de `docs/STRIPE.md`. Portail client : résiliation à la fin de la période, changement mensuel ⇄ annuel, factures, moyen de paiement.
+- **Vercel (Production)** : `STRIPE_SECRET_KEY` (sk_test, collée par Kader), `STRIPE_WEBHOOK_SECRET`, `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_YEARLY`, `BILLING_ENABLED=true`. Les boutons « Souscrire » sont **visibles** sur la page gérant.
+- **Correctif** : `SUPABASE_SERVICE_ROLE_KEY` dans Vercel était invalide (401 `UNAUTHORIZED_INVALID_API_KEY` côté Supabase), donc le webhook répondait 500. Kader l'a remplacée par la clé service_role (Legacy) du projet ; redéployé. Cette clé sert aussi aux tâches Wallet : à revérifier.
+- **Test de bout en bout réussi** (carte de test 4242, saisie par Kader) : paiement Stripe → webhook 200 « applied » → la page gérant de « Jean Barber » affiche « Formule mensuelle, échéance le 15/01/2027 » → le portail client s'ouvre et montre l'offre.
+- **Attention** : tant que les clés sont en mode test, un gérant pourrait « s'abonner » avec une carte de test sans rien payer. À faire avant d'encaisser : activer le compte Stripe en production (identité, IBAN, saisis par Kader), recréer produit/prix/webhook/portail en mode live, remplacer les 4 variables Stripe dans Vercel, puis les points « Avant tout encaissement réel » de `docs/STRIPE.md` (pied de facture TVA, rappel 30 jours avant renouvellement annuel). Abonnement de test de « Jean Barber » à résilier.
 
 ## Refonte visuelle (13/12/2026, version 2)
 - **Identité officielle de Kader** : écureuil bleu roi `#034BDB` qui tient un gland orange `#FF6542`, logotype « cumul8 » avec un 8 orange. Fichiers d'origine : `/mnt/project-files/cumul8/marque/`. Dans le dépôt (`public/marque/`) : `logo-sombre.png` (lettres bleu nuit, pour fond clair, recoloré à partir de l'original), `logo-clair.png` (original, lettres blanches, pour fond bleu), mascotte en trois poses (`mascotte-salut`, `mascotte-fete`, `mascotte-dodo`), icône d'app (`src/app/icon.png`, `apple-icon.png`, `favicon.ico`).
