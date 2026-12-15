@@ -3,14 +3,14 @@
 // elles s'affichent surlignées sur le site pour ne pas passer inaperçues.
 // Ces textes sont un modèle rédigé avec soin, pas un avis juridique.
 export const EDITEUR = {
-  nom: "[À compléter : prénom et nom] EI",
+  nom: "Cheick Doumbouya EI",
   enseigne: "Cumul8",
   statut: "Entrepreneur individuel (micro-entreprise)",
-  siren: "[À compléter : SIREN à 9 chiffres]",
-  siret: "[À compléter : SIRET à 14 chiffres]",
-  immatriculation: "[À compléter : immatriculation au Registre national des entreprises (RNE)]",
-  adresse: "[À compléter : adresse postale de l'entreprise ou de domiciliation]",
-  telephone: "[À compléter : numéro de téléphone]",
+  siren: "849 670 401",
+  siret: "849 670 401 00017",
+  immatriculation: "Immatriculé au Registre national des entreprises (RNE)",
+  adresse: "22 cheminement Le Tintoret, 31100 Toulouse, France",
+  telephone: "06 53 75 93 77",
   email: "contact@getcumul8.com",
   site: "getcumul8.com",
 } as const;
