@@ -109,7 +109,10 @@ export async function syncPending(cardId?: string, limit = 50) {
       err = e instanceof Error ? e.message : String(e);
     }
     if (!ok) failed++;
-    await db.rpc("wallet_sync_result", { p_serial: p.serial, p_seen: p.updated_at, p_ok: ok, p_error: err, p_message: ok ? messageId : null });
+    // p_message seulement s'il y a un message : l'appel reste compatible avec une base sans la migration des messages.
+    await db.rpc("wallet_sync_result", {
+      p_serial: p.serial, p_seen: p.updated_at, p_ok: ok, p_error: err, ...(ok && messageId ? { p_message: messageId } : {}),
+    });
   }
   return { processed: items.length, failed };
 }

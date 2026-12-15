@@ -4,7 +4,7 @@ import { key, newCard, newEstablishment, newUser, rpc, sql } from "../db/helpers
 test("landing : démo interactive, calculateur, demande de démo, SEO", async ({ page, request }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("La carte de fidélité qui fait revenir vos habitués.");
-  await expect(page.getByText("Sans carte bancaire · 19,90 € HT/mois après l’essai si vous continuez")).toBeVisible();
+  await expect(page.getByText("Sans carte bancaire · 19,90 €/mois après l’essai si vous continuez")).toBeVisible();
 
   // Carte de démo : 6/8 → deux achats → cadeau → utilisation → recommencer.
   const demo = page.getByTestId("demo-card");

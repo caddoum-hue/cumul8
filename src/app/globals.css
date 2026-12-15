@@ -454,3 +454,23 @@ mark.a-completer { background: #FFF1C2; color: var(--encre); padding: 0 4px; bor
 .auto-bloc legend { font-weight: 650; padding: 0 6px; }
 label.case { display: flex; align-items: center; gap: 10px; font-weight: 550; }
 label.case input { width: 22px; height: 22px; margin: 0; box-shadow: none; }
+
+/* Landing : messages aux clients */
+.messages-landing { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
+.messages-liste { display: grid; gap: 12px; }
+.message-item { padding: 16px 18px; border-radius: 18px; background: #fff; border: 1px solid var(--bord); }
+.message-item h3 { margin: 8px 0 4px; font-size: 1.05rem; }
+.message-item p { margin: 0; color: var(--gris); font-size: .95rem; }
+.ecran-verrou { border-radius: 38px; padding: 28px 18px 34px; min-height: 520px; color: #fff; max-width: 380px; width: 100%; justify-self: center;
+  background: radial-gradient(120% 70% at 20% 0%, #5B92F6 0%, transparent 60%), radial-gradient(90% 60% at 100% 100%, #FF6542 0%, transparent 55%), #0B1840;
+  box-shadow: var(--ombre-forte); border: 8px solid #0B1840; }
+.ev-heure { text-align: center; margin-bottom: 26px; }
+.ev-heure span { display: block; font-size: .95rem; opacity: .85; }
+.ev-heure strong { display: block; font-size: 4rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1; }
+.ev-notif { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 20px; margin-top: 10px; color: var(--encre);
+  background: rgba(255, 255, 255, .82); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.ev-icone { flex: none; width: 36px; height: 36px; border-radius: 10px; background: #5B3A29; color: #fff; display: grid; place-items: center; font-weight: 700; }
+.ev-tete { display: flex; justify-content: space-between; gap: 8px; font-size: .86rem; }
+.ev-tete span { color: var(--gris); font-size: .78rem; white-space: nowrap; }
+.ev-texte { font-size: .9rem; line-height: 1.35; }
+@media (max-width: 900px) { .messages-landing { grid-template-columns: 1fr; gap: 28px; } .ecran-verrou { min-height: 0; } }
