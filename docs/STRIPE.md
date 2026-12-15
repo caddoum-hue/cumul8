@@ -1,7 +1,7 @@
 # Activer Stripe (mode test, puis production)
 
-État : code livré et testé hors ligne (signatures générées localement). **Aucun appel réel à Stripe n'a été fait.**
-La souscription reste masquée tant que `BILLING_ENABLED` n'est pas `true`. Aucun débit en mode pilote.
+État (15/12/2026) : compte Stripe « Cumul8 » en **mode test**, branché en production sur getcumul8.com (`BILLING_ENABLED=true`, clés sk_test). Paiement test 4242 → webhook → abonnement affiché : OK. Aucun encaissement réel possible tant que les clés live ne sont pas posées.
+La souscription reste masquée si `BILLING_ENABLED` n'est pas `true`.
 
 ## Mode test (gratuit)
 1. Créer un compte Stripe, rester en **mode test**.
