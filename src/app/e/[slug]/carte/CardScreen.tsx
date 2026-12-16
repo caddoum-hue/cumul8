@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import type { CardState, CardView } from "@/lib/types";
 import { issueShortCode, pollCard } from "../actions";
@@ -10,7 +10,8 @@ import { Pass } from "@/components/Pass";
 
 const QR_MAX_AGE_MS = 10 * 60 * 1000;
 
-export function CardScreen({ slug, initial, qr, accessSecret }: { slug: string; initial: CardView; qr: string; accessSecret: string }) {
+// `wallet` : boutons « Ajouter à Apple Wallet / Google Wallet », affichés juste sous la carte pour être vus sans défiler.
+export function CardScreen({ slug, initial, qr, accessSecret, wallet }: { slug: string; initial: CardView; qr: string; accessSecret: string; wallet?: ReactNode }) {
   const e = initial.establishment;
   const [card, setCard] = useState<CardState>(initial);
   const [flash, setFlash] = useState<string | null>(null);
@@ -82,6 +83,8 @@ export function CardScreen({ slug, initial, qr, accessSecret }: { slug: string; 
           <div dangerouslySetInnerHTML={{ __html: qr }} />
         </div>
       </Pass>
+
+      {wallet}
 
       {card.stamp_balance === 0 && card.rewards_available.length === 0 && (
         <div style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: "center", marginTop: 14 }}>
