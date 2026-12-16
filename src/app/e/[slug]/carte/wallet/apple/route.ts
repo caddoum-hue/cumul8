@@ -14,7 +14,7 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ slug: s
     const serial = await ensurePass(secret, "apple");
     const data = await passData(serial);
     if (!data) return back("erreur");
-    const body = renderApplePass(data);
+    const body = await renderApplePass(data);
     return new NextResponse(new Uint8Array(body), {
       headers: {
         "content-type": "application/vnd.apple.pkpass",

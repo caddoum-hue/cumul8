@@ -2,7 +2,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 import { FormAction } from "@/components/FormAction";
-import { inviteStaff, updateEstablishment, updateProgram } from "../actions";
+import { inviteStaff, updateEstablishment } from "../actions";
+import { Pass } from "@/components/Pass";
+import { resolveDesign } from "@/lib/carte/design";
+import type { DesignData } from "./carte/page";
 import { ActivateButton, EventsTable, TeamTable } from "./OwnerWidgets";
 import { Dashboard } from "./Dashboard";
 import { Billing } from "./Billing";
@@ -21,8 +24,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { data: me } = await sb.from("memberships").select("role").eq("establishment_id", id).eq("user_id", user.id).is("revoked_at", null).maybeSingle();
   if (me?.role !== "owner") redirect(`/manager/${id}/scan`);
 
-  const [{ data: program }, team, { data: invitations }, { data: events }, cardsCount, rewardsEarned, rewardsUsed] = await Promise.all([
+  const [{ data: program }, { data: designData }, team, { data: invitations }, { data: events }, cardsCount, rewardsEarned, rewardsUsed] = await Promise.all([
     sb.from("programs").select("*").eq("establishment_id", id).eq("is_current", true).single(),
+    sb.rpc("card_design_get", { p_est: id }),
     loadTeam(sb, id),
     sb.from("invitations").select("id, email, expires_at, accepted_at, revoked_at").eq("establishment_id", id).order("created_at", { ascending: false }).limit(20),
     sb.from("loyalty_events").select("id, card_id, kind, created_at, reason, reverses_event_id, cooldown_override").eq("establishment_id", id).order("id", { ascending: false }).limit(30),
@@ -31,7 +35,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     sb.from("rewards").select("id", { count: "exact", head: true }).eq("establishment_id", id).eq("status", "redeemed"),
   ]);
   const reversed = new Set((events ?? []).filter((e) => e.reverses_event_id).map((e) => e.reverses_event_id));
-  const stampsLocked = (events ?? []).length > 0;
+  const design = designData as DesignData | null;
 
   return (
     <>
@@ -73,33 +77,30 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {est.status !== "draft" && <Messages estId={id} name={est.name} reward={program?.reward_label ?? "votre cadeau"} />}
 
       <section className="card">
-        <h2>Programme (version {program?.version})</h2>
-        <FormAction action={updateProgram} submit="Enregistrer le programme" className="">
-          <input type="hidden" name="est" value={id} />
-          <label htmlFor="eligible">Achat qui donne un tampon</label>
-          <input id="eligible" name="eligible" defaultValue={program?.eligible_purchase} required maxLength={120} />
-          <label htmlFor="threshold">Tampons pour le cadeau</label>
-          <input id="threshold" name="threshold" type="number" min={2} max={50} defaultValue={program?.threshold} readOnly={stampsLocked} required />
-          <label htmlFor="reward">Cadeau</label>
-          <input id="reward" name="reward" defaultValue={program?.reward_label} readOnly={stampsLocked} required maxLength={120} />
-          <label htmlFor="conditions">Conditions</label>
-          <textarea id="conditions" name="conditions" rows={2} defaultValue={program?.conditions} maxLength={600} />
-          {stampsLocked && <p className="small muted">Seuil et cadeau verrouillés : des tampons ont déjà été donnés.</p>}
-        </FormAction>
+        <div className="row" style={{ justifyContent: "space-between" }}>
+          <h2 style={{ margin: 0 }}>Votre carte</h2>
+          <Link className="btn" href={`/manager/${id}/carte`} data-testid="personnaliser">Personnaliser ma carte</Link>
+        </div>
+        <div className="carte-resume">
+          <Pass name={est.name} color={est.brand_color} sector={est.sector} count={Math.min(3, (program?.threshold ?? 8) - 1)} threshold={program?.threshold ?? 8}
+            reward={program?.reward_label ?? ""} animate={false} design={design ? resolveDesign(design) : undefined} />
+          <div>
+            <p style={{ marginTop: 0 }}><strong>{program?.threshold} × {program?.eligible_purchase}</strong> : {program?.reward_label}</p>
+            {program?.conditions && <p className="small muted">{program.conditions}</p>}
+            <p className="small muted">Logo, photo, couleurs, dessin des tampons, cadeau : tout se règle dans « Personnaliser ma carte », avec un aperçu iPhone et Android. Les cartes déjà installées se mettent à jour toutes seules.</p>
+          </div>
+        </div>
       </section>
 
       <section className="card">
-        <h2>Apparence et sécurité du comptoir</h2>
+        <h2>Établissement et comptoir</h2>
         <FormAction action={updateEstablishment} submit="Enregistrer" className="">
           <input type="hidden" name="est" value={id} />
-          <label htmlFor="name">Nom</label>
-          <input id="name" name="name" defaultValue={est.name} required maxLength={80} />
+          <input type="hidden" name="name" value={est.name} />
+          <input type="hidden" name="brand" value={est.brand_color} />
+          <input type="hidden" name="accent" value={est.accent_color} />
           <label htmlFor="city">Ville</label>
           <input id="city" name="city" defaultValue={est.city ?? ""} maxLength={80} />
-          <div className="row">
-            <div><label htmlFor="brand">Couleur principale</label><input id="brand" name="brand" type="color" defaultValue={est.brand_color} style={{ width: 80, padding: 2 }} /></div>
-            <div><label htmlFor="accent">Couleur secondaire</label><input id="accent" name="accent" type="color" defaultValue={est.accent_color} style={{ width: 80, padding: 2 }} /></div>
-          </div>
           <label htmlFor="phrase">Phrase de l’affiche</label>
           <input id="phrase" name="phrase" defaultValue={est.poster_phrase ?? ""} maxLength={160} />
           <label htmlFor="cooldown">Délai minimal entre deux tampons sur une même carte (secondes)</label>

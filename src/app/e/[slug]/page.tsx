@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { resolveDesign } from "@/lib/carte/design";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabasePublic } from "@/lib/supabase/server";
@@ -36,7 +37,7 @@ export default async function Page({ params }: Props) {
           <Mascotte pose="salut" size={120} />
           <p className="small" style={{ background: "#fff", border: "1px solid var(--bord)", borderRadius: "16px 16px 16px 4px", padding: "8px 12px", margin: "0 0 70px", fontWeight: 550, boxShadow: "var(--ombre)" }}>Bienvenue ! Votre carte est prête en 1 clic.</p>
         </div>
-        <Pass name={e.name} nameAs="h1" sector={e.sector} color={e.brand_color} count={0} threshold={e.program.threshold}
+        <Pass name={e.name} nameAs="h1" design={resolveDesign(e)} sector={e.sector} color={e.brand_color} count={0} threshold={e.program.threshold}
           reward={e.program.reward_label} animate={false} />
         <div style={{ textAlign: "center", padding: "22px 4px 0" }}>
           <p style={{ fontSize: "1.2rem", lineHeight: 1.4, fontWeight: 500, letterSpacing: "-0.01em" }}>

@@ -144,7 +144,7 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 - **Aucun test sur un vrai iPhone ni chez Google** : il faut les comptes (voir docs/WALLET.md). Les notifications Apple ne fonctionnent qu'en production.
 - Les boutons sont en texte ; il faut mettre les badges officiels Apple et Google avant l'ouverture au public.
 - Google : tant que l'accès de publication n'est pas accordé, seuls les comptes testeurs peuvent ajouter la carte.
-- Un changement de couleur ou de nom met à jour les objets Google, mais pas la classe Google : elle sera mise à jour au prochain ajout d'une carte dans ce commerce.
+- (Corrigé le 16/12) Un changement d'apparence met aussi à jour la classe Google.
 
 ### Prochaine action (Kader)
 - Google (gratuit) : créer l'émetteur et le compte de service, puis saisir les variables dans Vercel (docs/WALLET.md).
@@ -176,6 +176,24 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 
 ### Prochaine action
 - Appliquer la migration `20261215080000_wallet_messages.sql` en production (avec ou après celle du Wallet).
+
+## Tranche 6 : « Personnaliser ma carte » (16/12/2026)
+
+### Ce qui fonctionne (en local)
+- Nouvelle page **`/manager/[id]/carte`** (bouton « Personnaliser ma carte » dans l'espace gérant ; lien « Modifier la carte » dans /admin pour chaque commerce). Ouverte au gérant et à l'administrateur Cumul8 (MFA) ; refusée aux employés et aux autres comptes.
+- Le gérant règle : **logo** (PNG, redimensionné dans le navigateur à 512 px), **photo du bandeau** (recadrée en 1125 × 432), nom affiché et option « nom à côté du logo », **8 ambiances** prêtes (Espresso, Nuit, Bleu roi, Noir & or, Bordeaux, Sapin, Crème, Rose), couleurs du fond, du texte et des tampons (automatique possible), **14 dessins de tampons**, achat, cadeau, conditions.
+- **Aperçu en direct** : iPhone (Cartes), Android (Google Wallet), carte web, avec un curseur de tampons. Mise en page mobile : aperçu en haut, bouton « Enregistrer » collé en bas.
+- **Cartes Wallet aux couleurs du commerce** : Apple reçoit le logo, l'icône (logo sur la couleur de la carte) et un **bandeau de tampons dessiné** (ronds avec le pictogramme, cadeau au dernier, photo en fond si fournie). Google reçoit le logo rond et le même bandeau (`heroImage`). Plus de champ principal Apple (il cachait le bandeau).
+- Chaque changement marque les cartes Wallet du commerce à mettre à jour (Apple : notification silencieuse puis nouveau pass ; Google : classe puis objet).
+- **Cadeau modifiable à tout moment** (les cadeaux déjà gagnés gardent leur libellé). Le nombre de tampons reste bloqué dès le premier tampon.
+- Images publiques : `/api/carte/[id]/image/{logo|banniere}`, `/api/carte/[id]/logo-rond`, `/api/carte/[id]/tampons?n=&t=` (aucune donnée de carte, rien pour un brouillon).
+
+### Preuves
+- `tests/db/card-design.test.ts` (5), `tests/unit/carte.test.ts` (4), `tests/e2e/carte-design.spec.ts` (2, iPhone 13 émulé, sans débordement). Suite complète : 98 tests unitaires et base + 8 parcours navigateur verts, typage, lint, build OK.
+
+### Prochaine action
+- Appliquer la migration `20261216120000_card_design.sql` en production (éditeur SQL Supabase, puis inscrire la version). Sans elle, le site marche comme avant mais la page « Personnaliser ma carte » répond 404.
+- Vérifier sur un vrai iPhone : logo, bandeau de tampons, mise à jour après changement de couleur.
 
 ## Verdicts au 13/12/2026
 - **Démo commerciale** : prête en local ; prête en ligne dès le déploiement.

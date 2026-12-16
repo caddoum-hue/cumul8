@@ -7,6 +7,7 @@ import { SaveCard } from "@/components/SaveCard";
 import { Logo, Mascotte } from "@/components/Logo";
 import { brandVars } from "@/lib/couleur";
 import { Pass } from "@/components/Pass";
+import { resolveDesign } from "@/lib/carte/design";
 
 const QR_MAX_AGE_MS = 10 * 60 * 1000;
 
@@ -77,7 +78,7 @@ export function CardScreen({ slug, initial, qr, accessSecret, wallet }: { slug: 
         </div>
       )}
 
-      <Pass name={e.name} nameAs="h1" sector={e.sector} color={e.brand_color} count={card.stamp_balance} threshold={card.threshold}
+      <Pass name={e.name} nameAs="h1" design={resolveDesign(e)} sector={e.sector} color={e.brand_color} count={card.stamp_balance} threshold={card.threshold}
         reward={card.reward_label} cardRef={card.card_ref} progressTestId="progress">
         <div className="p-qr" aria-label="QR code à présenter au comptoir">
           <div dangerouslySetInnerHTML={{ __html: qr }} />

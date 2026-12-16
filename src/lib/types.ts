@@ -6,6 +6,17 @@ export type PublicEstablishment = {
   city: string | null;
   brand_color: string;
   accent_color: string;
+  /** Pictogramme des tampons (par défaut celui du métier). */
+  stamp_icon?: string;
+  /** Couleur des tampons remplis ; null = couleur du texte. */
+  stamp_color?: string | null;
+  /** Couleur du texte ; null = automatique (blanc ou foncé selon le fond). */
+  text_color?: string | null;
+  show_name?: boolean;
+  design_version?: number;
+  /** Version du logo / de la photo du bandeau (absent = pas d'image). */
+  logo_v?: number | null;
+  banner_v?: number | null;
   accepting: boolean;
   program: { eligible_purchase: string; threshold: number; reward_label: string; conditions: string };
 };
