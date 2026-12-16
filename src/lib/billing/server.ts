@@ -13,7 +13,7 @@ export const billingConfig = {
 };
 
 export const billingReady = () =>
-  billingConfig.enabled && billingConfig.secretKey.startsWith("sk_") && Boolean(billingConfig.priceMonthly && billingConfig.priceYearly);
+  billingConfig.enabled && /^(sk|rk)_/.test(billingConfig.secretKey) && Boolean(billingConfig.priceMonthly && billingConfig.priceYearly);
 
 export const stripe = () => new Stripe(billingConfig.secretKey);
 
