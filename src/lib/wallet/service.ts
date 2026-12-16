@@ -6,6 +6,9 @@ import { appleConfig, appleReady, googleConfig, googleReady, walletDb, walletSec
 import { applePassJson, googleClass, googleClassId, googleMessage, googleObject, googleObjectId, type WalletPassData } from "./content";
 import { addObjectMessage, patchObject, saveUrl, upsert } from "./google";
 import { buildPkpass } from "./pkpass";
+import { resolveDesign } from "@/lib/carte/design";
+import { loadImage } from "@/lib/carte/images";
+import { logoBar, logoTile, renderStrip } from "@/lib/carte/visuels";
 import { appleAuthToken, newSerial, sha256Hex, walletScanToken } from "./tokens";
 
 export const APPLE_WS_PATH = "/api/wallet/apple";
@@ -35,7 +38,28 @@ export async function passData(serial: string): Promise<WalletPassData | null> {
 }
 
 // --- Apple -------------------------------------------------------------------
-export function renderApplePass(d: WalletPassData) {
+/** Images du pass Apple : logo et icône du commerce (sinon Cumul8), bandeau des tampons aux couleurs de la carte. */
+export async function applePassImages(d: WalletPassData) {
+  const e = d.establishment;
+  const design = resolveDesign(e);
+  const base: Record<string, Buffer> = Object.fromEntries(Object.entries(APPLE_PASS_IMAGES).map(([k, v]) => [k, Buffer.from(v, "base64")]));
+  const [logo, banner] = await Promise.all([
+    e.logo_v ? loadImage(e.id, "logo", e.logo_v) : null,
+    e.banner_v ? loadImage(e.id, "banniere", e.banner_v) : null,
+  ]);
+  if (logo) {
+    const bar = await logoBar(logo.dataUrl, logo.width, logo.height);
+    for (const k of ["logo.png", "logo@2x.png", "logo@3x.png"]) base[k] = bar;
+    const [i1, i2, i3] = await Promise.all([29, 58, 87].map((sz) => logoTile(logo.dataUrl, design.bg, sz, false)));
+    Object.assign(base, { "icon.png": i1, "icon@2x.png": i2, "icon@3x.png": i3 });
+  }
+  const strip = { design, count: d.stamp_balance, threshold: d.threshold, banner: banner?.dataUrl ?? null };
+  const [s1, s2, s3] = await Promise.all([1, 2, 3].map((x) => renderStrip(strip, 375 * x, 144 * x)));
+  Object.assign(base, { "strip.png": s1, "strip@2x.png": s2, "strip@3x.png": s3 });
+  return base;
+}
+
+export async function renderApplePass(d: WalletPassData) {
   const c = appleConfig();
   const secret = walletSecret();
   const json = applePassJson(d, {
@@ -44,7 +68,7 @@ export function renderApplePass(d: WalletPassData) {
     authToken: appleAuthToken(secret, d.serial),
     barcode: walletScanToken(secret, d.serial),
   });
-  const images = Object.fromEntries(Object.entries(APPLE_PASS_IMAGES).map(([k, v]) => [k, Buffer.from(v, "base64")]));
+  const images = await applePassImages(d);
   return buildPkpass(json, images, { cert: c.cert, key: c.key, keyPassphrase: c.keyPassphrase, wwdr: c.wwdr });
 }
 
@@ -61,6 +85,8 @@ export async function googleSaveLink(serial: string) {
   await upsert(gCreds(), "loyaltyObject", googleObject(d, { ...opts, barcode: walletScanToken(walletSecret(), serial) }));
   return saveUrl(gCreds(), googleObjectId(g.issuerId, serial), googleClassId(g.issuerId, d.establishment.id), new URL(SITE_URL).origin);
 }
+
+const classSynced = new Set<string>();
 
 // --- Propagation des changements (tampon, cadeau, réglages) ------------------
 type Pending = {
@@ -91,6 +117,12 @@ export async function syncPending(cardId?: string, limit = 50) {
         const d = await passData(p.serial);
         if (d) {
           const g = googleConfig();
+          // Apparence modifiée (couleur, logo, nom) : la classe Google de l'établissement est mise à jour une fois.
+          const key = `${d.establishment.id}:${d.establishment.design_version ?? 1}:${d.establishment.name}:${d.establishment.brand_color}`;
+          if (!classSynced.has(key)) {
+            await upsert(gCreds(), "loyaltyClass", googleClass(d.establishment, { issuerId: g.issuerId, siteUrl: SITE_URL }));
+            classSynced.add(key);
+          }
           await patchObject(gCreds(), googleObject(d, { issuerId: g.issuerId, siteUrl: SITE_URL, barcode: walletScanToken(walletSecret(), p.serial) }));
           // Nouveau message du commerçant : ajouté à la carte avec notification.
           const m = d.message && d.message.id !== p.notified_message_id && !d.voided ? googleMessage(d, true) : null;

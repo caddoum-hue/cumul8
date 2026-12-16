@@ -27,7 +27,8 @@ export function EstablishmentsTable({ rows }: { rows: Est[] }) {
             <td className="small">{e.owner_email}</td>
             <td>{e.status === "draft" ? "Non activé" : e.status === "disabled" ? "Désactivé" : e.subscription_status === "active" ? "Abonné" : "Essai"}</td>
             <td>{fmt(e.trial_ends_at)}</td><td>{e.cards}</td><td>{e.stamps}</td>
-            <td>{e.status !== "draft" && <button className="btn secondaire" style={{ minHeight: 34, padding: "2px 10px" }} disabled={pending} onClick={() => toggle(e)}>
+            <td className="row" style={{ flexWrap: "nowrap" }}><a className="btn secondaire" style={{ minHeight: 34, padding: "2px 10px" }} href={`/manager/${e.id}/carte`}>Modifier la carte</a>
+              {e.status !== "draft" && <button className="btn secondaire" style={{ minHeight: 34, padding: "2px 10px" }} disabled={pending} onClick={() => toggle(e)}>
               {e.status === "disabled" ? "Réactiver" : "Désactiver"}</button>}</td>
           </tr>))}</tbody>
       </table>

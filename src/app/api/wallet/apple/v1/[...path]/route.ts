@@ -48,7 +48,7 @@ async function route(request: NextRequest, ctx: Ctx) {
     const modified = new Date(data.updated_at);
     const since = Date.parse(request.headers.get("if-modified-since") ?? "");
     if (!Number.isNaN(since) && Math.floor(modified.getTime() / 1000) <= Math.floor(since / 1000)) return empty(304);
-    return new NextResponse(new Uint8Array(renderApplePass(data)), {
+    return new NextResponse(new Uint8Array(await renderApplePass(data)), {
       headers: { "content-type": "application/vnd.apple.pkpass", "last-modified": modified.toUTCString(), "cache-control": "no-store" },
     });
   }

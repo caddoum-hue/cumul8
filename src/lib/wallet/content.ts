@@ -1,4 +1,5 @@
 import type { CardState, PublicEstablishment } from "@/lib/types";
+import { resolveDesign } from "@/lib/carte/design";
 
 // Contenu d'un pass, identique sur Apple et Google, construit uniquement depuis la base.
 // Aucune donnée personnelle : le porteur n'est jamais nommé.
@@ -79,6 +80,7 @@ export function applePassJson(
 ) {
   const s = summary(d);
   const e = d.establishment;
+  const ds = resolveDesign(e);
   return {
     formatVersion: 1,
     passTypeIdentifier: o.passTypeId,
@@ -86,10 +88,11 @@ export function applePassJson(
     serialNumber: d.serial,
     organizationName: e.name,
     description: `Carte de fidélité ${e.name}`,
-    logoText: e.name,
-    backgroundColor: rgb(e.brand_color),
-    foregroundColor: rgb(readableOn(e.brand_color)),
-    labelColor: rgb(readableOn(e.brand_color)),
+    // Nom à côté du logo, sauf si le gérant l'a masqué (logo qui contient déjà le nom).
+    ...(ds.showName || !e.logo_v ? { logoText: e.name } : {}),
+    backgroundColor: rgb(ds.bg),
+    foregroundColor: rgb(ds.text),
+    labelColor: rgb(ds.text),
     webServiceURL: o.webServiceURL,
     authenticationToken: o.authToken,
     sharingProhibited: true,
@@ -97,16 +100,15 @@ export function applePassJson(
     barcodes: [{ format: "PKBarcodeFormatQR", message: o.barcode, messageEncoding: "iso-8859-1", altText: `Carte ${d.card_ref}` }],
     storeCard: {
       headerFields: [{ key: "stamps", label: "TAMPONS", value: s.stamps, changeMessage: CHANGE_STAMPS }],
-      primaryFields: [{
-        key: "progress",
-        label: s.gifts > 0 ? "CADEAU À RÉCUPÉRER" : "PROCHAIN CADEAU",
-        value: s.gifts > 0 ? d.reward_label : `Encore ${s.remaining}`,
-      }],
+      // Pas de champ principal : il s'afficherait par-dessus le bandeau des tampons.
+      primaryFields: [],
       secondaryFields: [
-        { key: "reward", label: "CADEAU", value: d.reward_label },
-        { key: "gifts", label: "CADEAUX", value: s.gifts, changeMessage: CHANGE_GIFTS },
+        s.gifts > 0
+          ? { key: "progress", label: "CADEAU À RÉCUPÉRER", value: s.gifts > 1 ? `${s.gifts} × ${d.reward_label}` : d.reward_label, changeMessage: CHANGE_GIFTS }
+          : { key: "progress", label: "AVANT LE CADEAU", value: s.remaining <= 1 ? "1 tampon" : `${s.remaining} tampons` },
+        { key: "reward", label: "RÉCOMPENSE", value: d.reward_label, textAlignment: "PKTextAlignmentRight" },
       ],
-      auxiliaryFields: [{ key: "rule", label: "RÈGLE", value: `${d.threshold} × ${d.eligible_purchase}` }],
+      auxiliaryFields: [],
       backFields: [
         appleMessageField(d),
         { key: "how", label: "Comment ça marche", value: "Présentez ce QR code en caisse à chaque achat éligible. Le personnel ajoute votre tampon." },
@@ -129,7 +131,10 @@ export function googleClass(e: PublicEstablishment, o: { issuerId: string; siteU
     id: googleClassId(o.issuerId, e.id),
     issuerName: e.name.slice(0, 20),
     programName: `Carte de fidélité`,
-    programLogo: { sourceUri: { uri: `${o.siteUrl}/wallet/logo-google.png` }, contentDescription: { defaultValue: { language: "fr-FR", value: e.name } } },
+    programLogo: {
+      sourceUri: { uri: e.logo_v ? `${o.siteUrl}/api/carte/${e.id}/logo-rond?v=${e.logo_v}-${e.design_version ?? 1}` : `${o.siteUrl}/wallet/logo-google.png` },
+      contentDescription: { defaultValue: { language: "fr-FR", value: e.name } },
+    },
     hexBackgroundColor: e.brand_color,
     reviewStatus: "UNDER_REVIEW",
     countryCode: "FR",
@@ -145,6 +150,11 @@ export function googleObject(d: WalletPassData, o: { issuerId: string; barcode: 
     classId: googleClassId(o.issuerId, e.id),
     state: d.voided ? "INACTIVE" : "ACTIVE",
     hexBackgroundColor: e.brand_color,
+    // Bandeau des tampons dessiné par Cumul8 (l'adresse change à chaque tampon et à chaque changement d'apparence).
+    heroImage: {
+      sourceUri: { uri: `${o.siteUrl}/api/carte/${e.id}/tampons?n=${d.stamp_balance}&t=${d.threshold}&v=${e.design_version ?? 1}` },
+      contentDescription: { defaultValue: { language: "fr-FR", value: `${d.stamp_balance} tampons sur ${d.threshold}` } },
+    },
     loyaltyPoints: { label: "Tampons", balance: { string: s.stamps } },
     secondaryLoyaltyPoints: { label: "Cadeaux", balance: { int: s.gifts } },
     barcode: { type: "QR_CODE", value: o.barcode, alternateText: `Carte ${d.card_ref}` },

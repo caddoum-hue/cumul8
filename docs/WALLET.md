@@ -17,6 +17,13 @@ Chaque Wallet s'active **séparément**. Tant qu'il manque une valeur, son bouto
 
 Sécurité : le QR du Wallet est un identifiant dédié, haché en base et révocable. Il ne contient aucune donnée personnelle et ne donne jamais de tampon seul. Seuls les comptes de l'établissement peuvent l'utiliser au comptoir. Les fonctions Wallet ne sont accessibles qu'au serveur, avec la clé service.
 
+## Apparence de la carte
+
+Le gérant (ou un administrateur Cumul8) règle l'apparence dans **Espace gérant → Personnaliser ma carte** : logo, photo du bandeau, couleurs, dessin des tampons, nom, cadeau. Les pass déjà installés sont mis à jour automatiquement.
+- Apple : `logo.png` (logo du commerce, 480 × 150 max), `icon.png` (logo sur la couleur de la carte), `strip.png` (bandeau des tampons dessiné par `src/lib/carte/visuels.tsx` avec `next/og`, photo en fond si fournie). Sans logo, ce sont les images Cumul8.
+- Google : `programLogo` = `/api/carte/[id]/logo-rond`, `heroImage` = `/api/carte/[id]/tampons?n=…&t=…&v=…` (l'adresse change à chaque tampon). La classe Google est remise à jour après un changement d'apparence.
+- Migration : `supabase/migrations/20261216120000_card_design.sql`.
+
 ## Messages aux clients
 
 Le gérant écrit ses messages dans l'espace gérant, section « Messages à vos clients » :

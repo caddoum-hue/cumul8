@@ -9,7 +9,7 @@ const MESSAGES: Record<string, string> = {
   reward_not_available: "Ce cadeau n'est plus disponible (déjà utilisé ou annulé).",
   reward_already_used: "Annulation impossible : le cadeau correspondant a déjà été utilisé.",
   already_reversed: "Ce tampon a déjà été annulé.",
-  program_locked: "Le seuil et le cadeau ne peuvent plus être modifiés après le premier tampon.",
+  program_locked: "Le nombre de tampons ne peut plus être modifié : des clients ont déjà commencé à cumuler.",
   invitation_invalid: "Invitation invalide, expirée, déjà utilisée ou destinée à une autre adresse email.",
   card_not_found: "Carte introuvable ou QR code expiré. Demandez au client de rouvrir sa carte.",
   code_invalid: "Code incorrect ou expiré.",
