@@ -29,7 +29,7 @@ export async function WalletButtons({ slug, status }: { slug: string; status?: s
   const showGoogle = google && !isIos;
 
   return (
-    <section aria-label="Ajouter au Wallet" style={{ maxWidth: 480, margin: "16px auto", padding: "0 16px", display: "grid", gap: 10 }}>
+    <section aria-label="Ajouter au Wallet" style={{ margin: "16px 0 0", display: "grid", gap: 10 }}>
       {message && <p className="alert err" role="alert">{message}</p>}
       {showApple && (
         <a href={`/e/${slug}/carte/wallet/apple`} style={badge} data-testid="wallet-apple">

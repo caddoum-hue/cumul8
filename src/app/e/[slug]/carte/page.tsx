@@ -30,9 +30,7 @@ export default async function Page({ params, searchParams }: {
   const card = data as CardView;
   const svg = card.scan_token ? await qrSvg(card.scan_token) : "";
   return (
-    <>
-      <CardScreen slug={slug} initial={card} qr={svg} accessSecret={secret} />
-      <WalletButtons slug={slug} status={wallet} />
-    </>
+    <CardScreen slug={slug} initial={card} qr={svg} accessSecret={secret}
+      wallet={<WalletButtons slug={slug} status={wallet} />} />
   );
 }
