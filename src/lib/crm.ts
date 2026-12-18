@@ -6,13 +6,14 @@ export const STAGES = [
   ["a_contacter", "À contacter"],
   ["contacte", "Contacté"],
   ["reponse_recue", "Réponse reçue"],
-  ["demo_demandee", "Démonstration demandée"],
-  ["demo_envoyee", "Démonstration envoyée"],
-  ["rendez_vous", "Rendez-vous"],
-  ["essai_active", "Essai activé"],
-  ["premier_client", "Premier client enregistré"],
-  ["actif", "Actif"],
-  ["abonnement_payant", "Abonnement payant"],
+  ["interesse", "Intéressé"],
+  ["demo_demandee", "Maquette demandée"],
+  ["demo_envoyee", "Maquette envoyée"],
+  ["demo_realisee", "Démonstration réalisée"],
+  ["essai_active", "Essai commencé"],
+  ["premier_client", "Premier véritable tampon"],
+  ["actif", "Commerce actif à J+7"],
+  ["abonnement_payant", "Client payant"],
   ["perdu", "Perdu"],
   ["ne_plus_contacter", "Ne plus contacter"],
 ] as const;
@@ -21,6 +22,26 @@ export const STAGE_KEYS = STAGES.map(([k]) => k) as [Stage, ...Stage[]];
 export const stageLabel = (s: string) => STAGES.find(([k]) => k === s)?.[1] ?? s;
 /** Étapes actives de l'entonnoir (hors perdu / ne plus contacter). */
 export const OPEN_STAGES = STAGE_KEYS.filter((s) => s !== "perdu" && s !== "ne_plus_contacter");
+
+/** Étapes mesurées sur le compte commerçant lié (avancent toutes seules, jamais en arrière). */
+export const MEASURED_STAGES = ["essai_active", "premier_client", "actif", "abonnement_payant"];
+/** Anciennes clés acceptées à l'import. */
+export const STAGE_ALIASES: Record<string, string> = { rendez_vous: "demo_realisee", maquette_demandee: "demo_demandee", maquette_envoyee: "demo_envoyee" };
+
+export const LOST_REASONS = [
+  ["prix", "Prix jugé trop élevé"],
+  ["deja_equipe", "Déjà équipé (autre logiciel)"],
+  ["carte_papier", "Garde sa carte papier"],
+  ["pas_le_temps", "Pas le temps"],
+  ["caisse", "Peur de ralentir la caisse"],
+  ["clients_nutiliseront_pas", "Pense que ses clients ne l'utiliseront pas"],
+  ["associe", "Doit en parler à un associé"],
+  ["pas_interesse", "Pas intéressé"],
+  ["ferme_injoignable", "Fermé ou injoignable"],
+  ["autre", "Autre"],
+] as const;
+export const LOST_KEYS = LOST_REASONS.map(([k]) => k) as [string, ...string[]];
+export const lostLabel = (k: string) => LOST_REASONS.find(([x]) => x === k)?.[1] ?? k;
 
 export const CHANNELS = [
   ["terrain", "Prospection terrain"],
@@ -72,6 +93,7 @@ export type Prospect = {
   objections: string | null; notes: string | null; next_action: string | null; next_action_on: string | null;
   demo_url: string | null; last_interaction_at: string | null; furthest_rank: number;
   assigned_to: string | null; attribution_locked_at: string | null; created_at: string; updated_at: string;
+  message_variant: string | null; lost_reason: string | null; is_test: boolean; establishment_id: string | null;
 };
 
 // ---------------------------------------------------------------------------
@@ -125,6 +147,9 @@ export const prospectSchema = z.object({
   objections: opt(1000), notes: opt(2000), next_action: opt(200),
   next_action_on: z.union([z.literal(""), isoDate]),
   demo_url: z.union([z.literal(""), z.string().max(500).regex(/^https:\/\/[^\s]+$/i, "le lien de démo doit commencer par https://")]),
+  message_variant: opt(60),
+  lost_reason: z.union([z.literal(""), z.enum(LOST_KEYS, { message: "motif de refus inconnu" })]),
+  is_test: z.boolean(),
 });
 export type ProspectInput = z.infer<typeof prospectSchema>;
 
@@ -169,6 +194,7 @@ export const IMPORT_COLUMNS: Record<string, keyof ProspectInput | "last_interact
   justification_potentiel: "potential_reason", tournee: "route", canal_acquisition: "source", statut: "stage",
   commercial: null, derniere_interaction: "last_interaction_on", prochaine_action: "next_action",
   objections: "objections", notes: "notes", lien_demo: "demo_url", opposition_prospection: "do_not_contact",
+  variante_message: "message_variant", motif_refus: "lost_reason", test: "is_test",
   contact: "contact_name", // facultatif : fonction ou prénom de l'interlocuteur (jamais de coordonnées personnelles)
 };
 export const EXPORT_HEADER = Object.keys(IMPORT_COLUMNS);
@@ -213,9 +239,10 @@ export function checkImport(text: string): ImportCheck {
       data_source: raw.data_source ?? "", source_url: normalizeUrl(raw.source_url ?? ""),
       verified_on: normalizeDate(raw.verified_on ?? ""), potential: (raw.potential ?? "").toUpperCase(),
       potential_reason: raw.potential_reason ?? "", route: raw.route ?? "",
-      source: raw.source || "terrain", stage: raw.stage || "a_qualifier", do_not_contact: yes(raw.do_not_contact ?? ""),
+      source: raw.source || "terrain", stage: STAGE_ALIASES[raw.stage ?? ""] ?? (raw.stage || "a_qualifier"), do_not_contact: yes(raw.do_not_contact ?? ""),
       objections: raw.objections ?? "", notes: raw.notes ?? "", next_action: raw.next_action ?? "", next_action_on: "",
       demo_url: raw.demo_url ? normalizeUrl(raw.demo_url) : "",
+      message_variant: raw.message_variant ?? "", lost_reason: raw.lost_reason ?? "", is_test: yes(raw.is_test ?? ""),
     };
     const parsed = prospectSchema.safeParse(input);
     const last = normalizeDate(raw.last_interaction_on ?? "");

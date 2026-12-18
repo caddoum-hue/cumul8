@@ -41,15 +41,24 @@ Modèle : `/mnt/project-files/cumul8/prospection/MODELE-IMPORT-CRM.csv`.
 | objections | texte | 1 000 car. max |
 | notes | texte | 2 000 car. max |
 | lien_demo | lien de démonstration | URL https |
-| contact | interlocuteur (facultatif, dernière colonne) | fonction ou prénom, 80 car. max ; jamais de coordonnées personnelles |
 | opposition_prospection | `oui` / `non` | `oui` : statut forcé à `ne_plus_contacter`, téléphone, email et contact effacés |
+| variante_message | facultatif | variante du message utilisée (ex. `DM-A`), 60 car. max |
+| motif_refus | facultatif | clé de la liste ci-dessous, retenue seulement si statut `perdu` |
+| test | facultatif, `oui` / `non` | `oui` : prospect de test, exclu des statistiques |
+| contact | interlocuteur (facultatif, dernière colonne) | fonction ou prénom, 80 car. max ; jamais de coordonnées personnelles |
 
 ### Statuts (pipeline)
 
-`a_qualifier` À qualifier · `a_contacter` À contacter · `contacte` Contacté · `reponse_recue` Réponse reçue ·
-`demo_demandee` Démonstration demandée · `demo_envoyee` Démonstration envoyée · `rendez_vous` Rendez-vous ·
-`essai_active` Essai activé · `premier_client` Premier client enregistré · `actif` Actif ·
-`abonnement_payant` Abonnement payant (posé uniquement par un admin : non importable) · `perdu` Perdu · `ne_plus_contacter` Ne plus contacter.
+`a_qualifier` À qualifier · `a_contacter` À contacter · `contacte` Contacté · `reponse_recue` Réponse reçue · `interesse` Intéressé ·
+`demo_demandee` Maquette demandée · `demo_envoyee` Maquette envoyée · `demo_realisee` Démonstration réalisée ·
+`essai_active` Essai commencé · `premier_client` Premier véritable tampon · `actif` Commerce actif à J+7 ·
+`abonnement_payant` Client payant (non importable) · `perdu` Perdu · `ne_plus_contacter` Ne plus contacter.
+
+Anciennes clés acceptées : `rendez_vous` → `demo_realisee`, `maquette_demandee` → `demo_demandee`, `maquette_envoyee` → `demo_envoyee`.
+
+### Motifs de refus (`motif_refus`)
+
+`prix` · `deja_equipe` · `carte_papier` · `pas_le_temps` · `caisse` · `clients_nutiliseront_pas` · `associe` · `pas_interesse` · `ferme_injoignable` · `autre`.
 
 ## Doublons
 

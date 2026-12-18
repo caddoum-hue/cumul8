@@ -8,6 +8,7 @@ import { applyFilters, distinctValues, readFilters } from "./filters";
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { sb, user, isAdmin } = await requireSales("/sales");
   const f = readFilters(await searchParams);
+  await sb.rpc("sales_sync_linked");
   const [{ data, error }, values, sales] = await Promise.all([
     applyFilters(sb.from("prospects").select(PROSPECT_COLUMNS), f, user.id, isAdmin).order("potential", { ascending: true, nullsFirst: false }).order("updated_at", { ascending: false }).limit(2000),
     distinctValues(sb, user.id, isAdmin),

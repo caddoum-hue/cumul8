@@ -6,13 +6,15 @@ import { ProspectForm } from "../../ProspectForm";
 import { InteractionForm, TaskForm, TaskList, type Task } from "../../ProspectWidgets";
 
 type History = { id: number; action: string; details: Record<string, string>; created_at: string };
+type Est = { id: string; name: string; city: string | null };
 const when = (d: string) => new Date(d).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" });
 
 function describe(h: History): string {
   switch (h.action) {
     case "create": return `Fiche créée (${stageLabel(h.details.stage)})`;
     case "import": return `Importé depuis un fichier CSV (${stageLabel(h.details.stage)})`;
-    case "stage": return `Statut : ${stageLabel(h.details.from)} → ${stageLabel(h.details.to)}`;
+    case "stage": return `Statut : ${stageLabel(h.details.from)} → ${stageLabel(h.details.to)}${h.details.measured ? " (mesuré sur le compte commerçant)" : ""}`;
+    case "link": return h.details.establishment ? "Compte commerçant lié par Admin" : "Compte commerçant détaché par Admin";
     case "interaction": return `${({ visite: "Visite", appel: "Appel", email: "Email", dm: "DM Instagram", rendez_vous: "Rendez-vous", reponse: "Réponse du commerce", autre: "Échange" } as Record<string, string>)[h.details.kind] ?? "Échange"}${h.details.summary ? ` : ${h.details.summary}` : ""}`;
     case "opposition": return "Opposition à la prospection enregistrée";
     case "assign": return "Attribué (demande de démo du site)";
@@ -34,10 +36,13 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     );
   }
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const [{ data: p }, { data: hist }, { data: tasks }] = await Promise.all([
+  // Étapes mesurées (essai, premier tampon, actif J+7, payant) mises à jour d'après le compte commerçant lié.
+  await sb.rpc("sales_sync_linked");
+  const [{ data: p }, { data: hist }, { data: tasks }, { data: ests }] = await Promise.all([
     sb.from("prospects").select(PROSPECT_COLUMNS).eq("id", id).maybeSingle(),
     sb.from("prospect_history").select("id, action, details, created_at").eq("prospect_id", id).order("id", { ascending: false }).limit(100),
     sb.from("prospect_tasks").select("id, kind, title, due_on, done_at, prospect_id").eq("prospect_id", id).order("due_on"),
+    isAdmin ? sb.rpc("admin_unlinked_establishments") : Promise.resolve({ data: [] }),
   ]);
   if (!p) notFound();
   const prospect = p as unknown as Prospect;
@@ -48,7 +53,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <p className="small"><Link href="/sales">← Pipeline</Link></p>
       <div className="entete">
         <h1>{prospect.potential && <span className={`pot pot-${prospect.potential}`}>{prospect.potential}</span>}{prospect.business_name}</h1>
-        <span className="tag">{stageLabel(prospect.stage)}</span>
+        <span className="row">{prospect.is_test && <span className="tag">Test</span>}{prospect.establishment_id && <span className="tag">Compte lié</span>}<span className="tag">{stageLabel(prospect.stage)}</span></span>
       </div>
       <p className="muted small">{[prospect.address, prospect.postal_code, prospect.city].filter(Boolean).join(" ")}{prospect.district ? ` · ${prospect.district}` : ""} · {channelLabel(prospect.source)}
         {prospect.last_interaction_at && ` · dernier échange le ${when(prospect.last_interaction_at)}`}</p>
@@ -72,7 +77,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           {!opposed && <TaskForm prospect={prospect.id} />}
         </section>
       </div>
-      <section className="card"><h2>Fiche</h2><ProspectForm p={prospect} isAdmin={isAdmin} /></section>
+      <section className="card"><h2>Fiche</h2><ProspectForm p={prospect} isAdmin={isAdmin} establishments={(ests ?? []) as Est[]} /></section>
       <section className="card">
         <h2>Historique</h2>
         <ol className="historique">

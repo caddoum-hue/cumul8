@@ -69,6 +69,8 @@ test("CRM : import CSV avec doublons, pipeline filtré, fiche, journal, relance,
   await page.goto("/sales/tableau-de-bord");
   await expect(page.getByRole("cell", { name: "Prospection terrain" })).toBeVisible();
   await expect(page.getByText("Aucune commission estimée.")).toBeVisible();
+  await expect(page.getByText("Taux de réponse")).toBeVisible();
+  await expect(page.getByText("MRR réel (prospects liés)")).toBeVisible();
 
   // Terrain sur téléphone : pas de débordement horizontal, gros boutons.
   const phone = await browser.newContext({ ...devices["iPhone 13"] });
@@ -90,6 +92,6 @@ test("CRM : import CSV avec doublons, pipeline filtré, fiche, journal, relance,
   const res = await page.request.get(`/sales/export?tournee=T-${tag}`);
   expect(res.status()).toBe(200);
   const body = await res.text();
-  expect(body.split("\r\n")[0]).toBe("\uFEFF" + HEADER.replaceAll(",", ";") + ";contact");
+  expect(body.split("\r\n")[0]).toBe("\uFEFF" + HEADER.replaceAll(",", ";") + ";variante_message;motif_refus;test;contact");
   expect(body).toContain(`Barber Test ${tag}`);
 });

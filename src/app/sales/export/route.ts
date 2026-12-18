@@ -17,6 +17,7 @@ export async function GET(request: NextRequest) {
   const rows = ((data ?? []) as Record<string, unknown>[]).map((p) => EXPORT_HEADER.map((h) => {
     const field = IMPORT_COLUMNS[h];
     if (h === "opposition_prospection") return p.opposed_at || p.do_not_contact ? "oui" : "non";
+    if (h === "test") return p.is_test ? "oui" : "non";
     if (h === "derniere_interaction") return p.last_interaction_at ? String(p.last_interaction_at).slice(0, 10) : "";
     if (h === "commercial") return "";
     return field ? (p[field] ?? "") : "";
