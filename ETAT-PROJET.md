@@ -201,7 +201,7 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 - Formulaire « aperçu offert » raccourci : nom du commerce, Instagram ou site, email ou téléphone pro, autorisation logo ; prénom, activité, ville en facultatif.
 - Prototypes /coffee-shop et /barbier (non indexés, hors sitemap) : accroche, démo animée à la carte du métier, idées de récompenses, simulateur présélectionné, FAQ, demande d'aperçu.
 - Pages inscription, connexion, mot de passe oublié et changement de mot de passe refaites (fond de marque, carte centrée, étape, encart offre, œil sur le mot de passe).
-- Reste : l'espace gérant (/manager) n'a pas encore eu la même passe visuelle.
+- Même niveau visuel partout : espaces gérant, Sales et Admin avec bandeau de marque et onglets (Vue d'ensemble, Ma carte, Affiche A5, Scanner), liste d'établissements et formulaire de création refaits, champs et tableaux harmonisés ; invitation d'équipe, récupération de carte et pages légales refaites.
 
 ## Tranche 8 : landing orientée acquisition et simulateur honnête (18/12/2026, branche claude/project-thread-f6kv4q)
 

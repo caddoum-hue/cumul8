@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { TopBar } from "@/components/TopBar";
+import Link from "next/link";
+import { EspaceCorps, EspaceTete } from "@/components/EspaceTete";
 import { FormAction } from "@/components/FormAction";
 import { currentUser } from "@/lib/supabase/server";
 import { euros } from "@/lib/pricing";
@@ -17,10 +18,13 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ j
   if (!user) redirect("/connexion?suite=/admin");
   const { data: access } = await sb.rpc("my_platform_access");
   if (!access?.admin_flag) notFound();
-  const top = <TopBar right={<form action={signOut}><button className="btn secondaire" style={{ minHeight: 36, padding: "4px 12px" }}>Déconnexion</button></form>} />;
+  const top = <EspaceTete libelle="Admin" accueil="/admin" droite={<>
+    <Link href="/manager" className="espace-lien masque-mobile">Mes établissements</Link>
+    <form action={signOut}><button className="btn fantome compact">Déconnexion</button></form>
+  </>} />;
   if (!access.admin) {
     const { data: factors } = await sb.auth.mfa.listFactors();
-    return <>{top}<main className="wrap"><h1>Cumul8 Admin</h1><MfaGate hasFactor={(factors?.totp ?? []).some((f) => f.status === "verified")} /></main></>;
+    return <>{top}<EspaceCorps etroit><h1>Cumul8 Admin</h1><MfaGate hasFactor={(factors?.totp ?? []).some((f) => f.status === "verified")} /></EspaceCorps></>;
   }
   const demande = Number((await searchParams).jours);
   const jours = (PERIODES as readonly number[]).includes(demande) ? demande : 30;
@@ -37,10 +41,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ j
   return (
     <>
       {top}
-      <main className="wrap-wide">
-        <h1>Cumul8 Admin</h1>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(190px, 1fr))", gap: 10 }}>
-          {tiles.map(([l, v]) => <div key={l} className="card" style={{ margin: 0 }}><div className="small muted">{l}</div><div style={{ fontSize: "1.6rem", fontWeight: 800 }}>{v ?? 0}</div></div>)}
+      <EspaceCorps>
+        <div className="entete-page"><div><p className="kicker">Plateforme</p><h1>Cumul8 Admin</h1></div></div>
+        <div className="kpis-grille">
+          {tiles.map(([l, v]) => <div key={l} className="kpi"><div className="small muted">{l}</div><div className="val">{v ?? 0}</div></div>)}
         </div>
         <p className="small muted">Encaissements : uniquement ceux confirmés par un webhook Stripe signé. Facturation fermée pendant le pilote.</p>
         <AcquisitionSection data={acq.data ?? null} jours={jours} erreur={!!acq.error} />
@@ -55,7 +59,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ j
             <input id="email" name="email" type="email" required />
           </FormAction>
         </section>
-      </main>
+      </EspaceCorps>
     </>
   );
 }

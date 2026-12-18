@@ -41,8 +41,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <>
       <div className="entete-page">
         <div>
-          <p className="kicker" style={{ margin: 0 }}>Espace gérant</p>
+          <p className="kicker">Vue d’ensemble</p>
           <h1>{est.name}</h1>
+          {est.city && <p className="entete-sous">{est.city}</p>}
         </div>
         <div className="row">
           <Link className="btn succes" href={`/manager/${id}/scan`}>Ouvrir le scanner</Link>
