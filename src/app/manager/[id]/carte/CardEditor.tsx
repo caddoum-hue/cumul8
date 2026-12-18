@@ -9,7 +9,7 @@ import { saveCardDesign, setCardImage } from "@/app/manager/card-actions";
 import type { DesignData } from "./page";
 
 // Ambiances prêtes à l'emploi : fond, texte, tampons. Le gérant peut ensuite tout ajuster.
-const THEMES: { name: string; bg: string; text: string; stamp: string }[] = [
+export const THEMES: { name: string; bg: string; text: string; stamp: string }[] = [
   { name: "Espresso", bg: "#3B2418", text: "#F6E9DA", stamp: "#E8B07A" },
   { name: "Nuit", bg: "#0B1840", text: "#FFFFFF", stamp: "#FF6542" },
   { name: "Bleu roi", bg: "#034BDB", text: "#FFFFFF", stamp: "#FFFFFF" },
@@ -21,7 +21,7 @@ const THEMES: { name: string; bg: string; text: string; stamp: string }[] = [
 ];
 
 /** Contraste WCAG entre deux couleurs (1 à 21). */
-function contrast(a: string, b: string) {
+export function contrast(a: string, b: string) {
   const L = (hex: string) => {
     const n = parseInt(hex.slice(1), 16);
     const lin = (c: number) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
@@ -101,7 +101,7 @@ function StripPreview({ design, count, threshold, ratio }: { design: Design; cou
   );
 }
 
-function ApplePreview({ design, name, count, threshold, reward }: { design: Design; name: string; count: number; threshold: number; reward: string }) {
+export function ApplePreview({ design, name, count, threshold, reward }: { design: Design; name: string; count: number; threshold: number; reward: string }) {
   const left = threshold - count;
   return (
     <div className="ap" style={{ background: design.bg, color: design.text }}>
@@ -123,7 +123,7 @@ function ApplePreview({ design, name, count, threshold, reward }: { design: Desi
   );
 }
 
-function GooglePreview({ design, name, count, threshold }: { design: Design; name: string; count: number; threshold: number }) {
+export function GooglePreview({ design, name, count, threshold }: { design: Design; name: string; count: number; threshold: number }) {
   return (
     <div className="gp" style={{ background: design.bg, color: textOn(design.bg) }}>
       <div className="gp-haut">
@@ -190,7 +190,7 @@ function ImagePicker({ estId, kind, current, onChange }: { estId: string; kind: 
   );
 }
 
-function ColorField({ id, label, value, auto, onChange, autoLabel }: { id: string; label: string; value: string; auto?: string; autoLabel?: string; onChange: (v: string) => void }) {
+export function ColorField({ id, label, value, auto, onChange, autoLabel }: { id: string; label: string; value: string; auto?: string; autoLabel?: string; onChange: (v: string) => void }) {
   const isAuto = auto !== undefined && value === "";
   return (
     <div className="ce-couleur">
