@@ -36,7 +36,7 @@ export function ParcoursAnime({ qr }: { qr: string }) {
   const count = i <= 1 ? 7 : i === 2 ? 8 : 10;
 
   return (
-    <div className="parcours" data-testid="parcours-anime" onMouseEnter={() => setPause(true)} onMouseLeave={() => setPause(false)}
+    <div className="parcours" data-testid="parcours-anime" data-mesure="demo" onMouseEnter={() => setPause(true)} onMouseLeave={() => setPause(false)}
       onFocus={() => setPause(true)} onBlur={() => setPause(false)}>
       <div className="telephone parcours-tel" aria-hidden="true">
         <div className="ecran">

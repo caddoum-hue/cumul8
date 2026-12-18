@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { TopBar } from "@/components/TopBar";
 import { AuthForm } from "@/components/AuthForm";
+import { SourceFields } from "@/components/SourceFields";
 import { signUp } from "../actions";
 
 export const metadata: Metadata = { title: "Créer un compte gérant", robots: { index: false } };
@@ -13,7 +14,7 @@ export default function Page() {
       <main className="wrap" style={{ maxWidth: 480, paddingTop: 32 }}>
         <h1>Créer votre compte gérant</h1>
         <p className="muted">Essai de 30 jours sans carte bancaire, à partir de l’activation de votre programme. Aucun passage automatique en payant.</p>
-        <AuthForm action={signUp} submit="Créer mon compte"
+        <AuthForm action={signUp} submit="Créer mon compte" extra={<SourceFields />}
           fields={[{ name: "name", label: "Votre prénom", autoComplete: "given-name", required: false },
                    { name: "email", label: "Email professionnel", type: "email", autoComplete: "email" },
                    { name: "password", label: "Mot de passe (10 caractères minimum)", type: "password", autoComplete: "new-password" }]} />

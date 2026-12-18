@@ -676,3 +676,76 @@ button[aria-current] .pe-num { background: var(--tomate); }
 .parcours-tel .pass2 .p-top { gap: 8px; }
 .parcours-tel .pass2 .p-ico { width: 30px; height: 30px; }
 .parcours-tel .pass2 .p-cpt small { font-size: .6rem; }
+/* ------------------------------------------------------------------ */
+/* Démonstrations commerciales (Cumul8 Sales + lien privé /demo)        */
+/* ------------------------------------------------------------------ */
+.dm-modeles { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.dm-modeles button { display: flex; align-items: center; gap: 8px; border: 1.5px solid var(--bord); background: #fff; border-radius: 12px; padding: 10px 12px; font: inherit; font-size: .9rem; font-weight: 600; color: var(--encre); cursor: pointer; text-align: left; }
+.dm-modeles button span { font-size: 1.2rem; }
+.dm-modeles button.actif { border-color: var(--bleu); background: var(--bleu-pale); }
+.dm-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.dm-fictif { align-self: center; margin: 0 0 10px; background: var(--tomate-pale); color: var(--tomate-fonce); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-radius: 999px; padding: 3px 12px; }
+.dm-liste { display: grid; gap: 12px; margin-top: 16px; }
+.dm-ligne { margin: 0; }
+.dm-ligne.dm-nouvelle { outline: 3px solid var(--bleu); outline-offset: 2px; }
+.dm-ligne-haut { display: flex; align-items: center; gap: 12px; }
+.dm-pastille { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; flex: none; }
+.dm-statut { font-size: .78rem; font-weight: 700; border-radius: 999px; padding: 3px 10px; }
+.dm-statut.ok { background: var(--matcha-pale); color: var(--matcha); }
+.dm-statut.off { background: var(--sable); color: var(--gris); }
+.dm-revoquer { display: inline-block; }
+.dm-revoquer summary { list-style: none; }
+.dm-revoquer summary::-webkit-details-marker { display: none; }
+.dm-revoquer form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.dm-page { background: var(--creme); min-height: 100vh; }
+.dm-bandeau { position: sticky; top: 0; z-index: 20; background: var(--encre); color: #fff; font-size: .82rem; line-height: 1.35; text-align: center; padding: 8px 14px; }
+.dm-bandeau strong { color: var(--tomate); letter-spacing: .06em; margin-right: 4px; }
+.dm-entete { display: flex; justify-content: space-between; align-items: center; padding-block: 14px; }
+.dm-hero { max-width: 760px; padding: 18px 0 8px; }
+.dm-hero h1 { font-size: clamp(1.6rem, 4.2vw, 2.6rem); line-height: 1.08; letter-spacing: -0.03em; margin: 4px 0 10px; }
+.dm-sous { font-size: 1.05rem; max-width: 620px; }
+.dm-scene { display: grid; grid-template-columns: minmax(300px, 400px) 1fr; gap: 28px; align-items: start; margin-top: 18px; }
+.dm-col-tel { display: flex; flex-direction: column; align-items: center; }
+.dm-onglets { width: 100%; max-width: 360px; }
+.dm-tel { width: 100%; max-width: 360px; background: #0d0f14; border-radius: 46px; padding: 12px; box-shadow: 0 0 0 2px #2a2f3a inset, var(--ombre-forte); }
+.dm-tel-ecran { position: relative; background: radial-gradient(120% 70% at 50% 0%, #2a3350, #0d0f14 70%); border-radius: 36px; padding: 10px 14px 18px; min-height: 600px; overflow: hidden; }
+.dm-tel-barre { display: flex; justify-content: space-between; align-items: center; color: #fff; font-size: .78rem; font-weight: 600; padding: 4px 10px 14px; }
+.dm-encoche { width: 96px; height: 26px; background: #000; border-radius: 999px; }
+.dm-tel-carte > * { width: 100%; }
+.dm-tel-legende { text-align: center; color: rgba(255,255,255,.6); font-size: .76rem; margin: 14px 0 0; }
+.dm-notif { position: absolute; left: 10px; right: 10px; top: 46px; z-index: 3; display: flex; gap: 10px; align-items: flex-start; background: rgba(245,246,250,.94); backdrop-filter: blur(12px); color: #111; border-radius: 18px; padding: 10px 12px; font-size: .82rem; line-height: 1.3; box-shadow: 0 10px 30px rgba(0,0,0,.35); animation: dm-notif .35s cubic-bezier(.2,1.2,.4,1) both; }
+.dm-notif-ico { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; flex: none; }
+@keyframes dm-notif { from { transform: translateY(-30px); opacity: 0; } to { transform: none; opacity: 1; } }
+.dm-vendeur { margin-top: 0; min-height: 250px; }
+.dm-vendeur h2 { margin: 4px 0 8px; }
+.dm-compteur { font-size: 1.05rem; }
+.dm-viseur { position: relative; width: 150px; height: 150px; margin: 12px auto; border-radius: 18px; border: 3px solid var(--bleu); overflow: hidden; background: var(--sable); }
+.dm-viseur span { position: absolute; left: 0; right: 0; height: 3px; background: var(--tomate); animation: dm-scan .9s ease-in-out infinite alternate; }
+@keyframes dm-scan { from { top: 8%; } to { top: 90%; } }
+.dm-cadeau { text-align: center; }
+.dm-cadeau img { animation: tampon .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.dm-points { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 10px; }
+.dm-points li { display: flex; gap: 10px; align-items: flex-start; }
+.dm-points svg { flex: none; color: var(--bleu); margin-top: 2px; }
+.dm-puce { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--bleu-pale); color: var(--bleu); font-size: .75rem; font-weight: 700; flex: none; }
+.dm-atouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px; }
+.dm-atouts .card { margin: 0; }
+.dm-atouts h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.dm-essai { display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center; margin-top: 22px; background: var(--bleu); color: #fff; border: 0; }
+.dm-essai h2 { color: #fff; margin-top: 0; }
+.dm-essai .muted { color: rgba(255,255,255,.82); }
+.dm-essai-actions { display: flex; flex-direction: column; gap: 10px; }
+.dm-essai .btn { background: var(--tomate); }
+.dm-essai .btn.secondaire { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
+.dm-pied { text-align: center; padding: 24px 0 40px; }
+@media (max-width: 860px) {
+  .dm-scene { grid-template-columns: 1fr; }
+  .dm-atouts { grid-template-columns: 1fr; }
+  .dm-essai { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .dm-deux { grid-template-columns: 1fr; }
+  .dm-tel { border-radius: 38px; padding: 9px; }
+  .dm-tel-ecran { border-radius: 30px; min-height: 0; padding: 8px 10px 14px; }
+  .dm-entete .btn { display: none; }
+}
