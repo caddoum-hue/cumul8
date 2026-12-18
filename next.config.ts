@@ -8,8 +8,8 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 
-// Pages privées et cartes : jamais en cache public, jamais indexées.
-const privatePaths = ["/manager/:path*", "/admin", "/sales", "/e/:slug/carte", "/e/:slug/recuperer", "/carte", "/invitation", "/compte/:path*"];
+// Pages privées, cartes et démos commerciales : jamais en cache public, jamais indexées.
+const privatePaths = ["/manager/:path*", "/admin", "/sales", "/sales/:path*", "/demo/:path*", "/e/:slug/carte", "/e/:slug/recuperer", "/carte", "/invitation", "/compte/:path*"];
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
