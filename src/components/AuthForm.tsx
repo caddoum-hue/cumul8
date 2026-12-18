@@ -5,12 +5,13 @@ import type { FormState } from "@/app/(auth)/actions";
 type Field = { name: string; label: string; type?: string; autoComplete?: string; required?: boolean };
 
 export function AuthForm({
-  action, fields, submit, hidden,
+  action, fields, submit, hidden, extra,
 }: {
   action: (s: FormState, f: FormData) => Promise<FormState>;
   fields: Field[];
   submit: string;
   hidden?: Record<string, string>;
+  extra?: React.ReactNode;
 }) {
   const [state, formAction, pending] = useActionState(action, undefined);
   return (
@@ -22,6 +23,7 @@ export function AuthForm({
           <input id={f.name} name={f.name} type={f.type ?? "text"} autoComplete={f.autoComplete} required={f.required ?? true} />
         </div>
       ))}
+      {extra}
       <div role="status" aria-live="polite">
         {state?.error && <p className="alert err">{state.error}</p>}
         {state?.ok && <p className="alert ok">{state.ok}</p>}

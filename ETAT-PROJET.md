@@ -195,6 +195,13 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 - Appliquer la migration `20261216120000_card_design.sql` en production (éditeur SQL Supabase, puis inscrire la version). Sans elle, le site marche comme avant mais la page « Personnaliser ma carte » répond 404.
 - Vérifier sur un vrai iPhone : logo, bandeau de tampons, mise à jour après changement de couleur.
 
+## Tranche 7 : mesure des sources d'acquisition (18/12/2026, PR en attente)
+- Comptage **anonyme sans cookie** (compteurs quotidiens étape × canal en base, aucun identifiant) : visite, démo, simulateur, début d'inscription, demande de démo.
+- Question facultative à l'inscription « Comment avez-vous connu Cumul8 ? », pré-remplie par le lien suivi, avec code commercial ou partenaire.
+- **/admin → Sources d'acquisition** : entonnoir par canal jusqu'au 1er cadeau et à l'abonnement payant. Aucune donnée historique : départ à zéro.
+- Liens UTM + QR codes par canal : `/mnt/project-files/cumul8/tracking/`, script `scripts/liens-suivis.mjs`. Guide : `docs/MESURE-ACQUISITION.md`. Politique de confidentialité mise à jour.
+- **À faire par Kader** : appliquer la migration `20261216170000_acquisition.sql` en prod, puis fusionner.
+
 ## Verdicts au 13/12/2026
 - **Démo commerciale** : prête en local ; prête en ligne dès le déploiement.
 - **Pilote réel** : **bloqué** tant que ne sont pas faits : test de restauration de sauvegarde, test sur iPhone et Android réels (SMTP vérifié le 14/12). Isolation des commerces, authentification et intégrité des tampons sont vérifiées par les tests.

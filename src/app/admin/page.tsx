@@ -7,11 +7,12 @@ import { euros } from "@/lib/pricing";
 import { MfaGate } from "./MfaGate";
 import { DemoRequests, EstablishmentsTable, SalesTable } from "./AdminWidgets";
 import { grantSales } from "./actions";
+import { AcquisitionSection, PERIODES } from "./Acquisition";
 import { signOut } from "@/app/(auth)/actions";
 
 export const metadata: Metadata = { title: "Cumul8 Admin", robots: { index: false, follow: false } };
 
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ jours?: string }> }) {
   const { sb, user } = await currentUser();
   if (!user) redirect("/connexion?suite=/admin");
   const { data: access } = await sb.rpc("my_platform_access");
@@ -21,8 +22,11 @@ export default async function Page() {
     const { data: factors } = await sb.auth.mfa.listFactors();
     return <>{top}<main className="wrap"><h1>Cumul8 Admin</h1><MfaGate hasFactor={(factors?.totp ?? []).some((f) => f.status === "verified")} /></main></>;
   }
-  const [ov, ests, reqs, sales] = await Promise.all([
+  const demande = Number((await searchParams).jours);
+  const jours = (PERIODES as readonly number[]).includes(demande) ? demande : 30;
+  const [ov, ests, reqs, sales, acq] = await Promise.all([
     sb.rpc("admin_overview"), sb.rpc("admin_list_establishments"), sb.rpc("admin_list_demo_requests"), sb.rpc("admin_list_sales"),
+    sb.rpc("admin_acquisition", { p_days: jours }),
   ]);
   const o = ov.data ?? {};
   const tiles: [string, string | number][] = [
@@ -39,6 +43,7 @@ export default async function Page() {
           {tiles.map(([l, v]) => <div key={l} className="card" style={{ margin: 0 }}><div className="small muted">{l}</div><div style={{ fontSize: "1.6rem", fontWeight: 800 }}>{v ?? 0}</div></div>)}
         </div>
         <p className="small muted">Encaissements : uniquement ceux confirmés par un webhook Stripe signé. Facturation fermée pendant le pilote.</p>
+        <AcquisitionSection data={acq.data ?? null} jours={jours} erreur={!!acq.error} />
         <section className="card"><h2>Commerces</h2><EstablishmentsTable rows={ests.data ?? []} /></section>
         <section className="card"><h2>Demandes de démo</h2><DemoRequests rows={reqs.data ?? []} sales={sales.data ?? []} /></section>
         <section className="card">
