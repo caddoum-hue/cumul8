@@ -23,7 +23,7 @@ export default function Page() {
       </ul>
 
       <h2>1. Objet et champ d’application</h2>
-      <p>Cumul8 est un logiciel en ligne (SaaS) qui permet à un commerce de proposer à ses clients une carte de fidélité à tampons sur téléphone, accessible par QR code, sans application à installer, avec un espace de gestion pour le gérant et son équipe (le « Service »).</p>
+      <p>Cumul8 est un logiciel en ligne (SaaS) qui permet à un commerce de proposer à ses clients une carte de fidélité à tampons sur téléphone, accessible par QR code, sans application à installer, avec un espace de gestion pour le gérant et son équipe. Lorsque le client final ajoute sa carte à Apple Wallet ou Google Wallet, le Service permet aussi au gérant de lui envoyer des messages (promotion, rappel automatique du cadeau, relance facultative des clients absents), dans les limites suivantes : une promotion par jour et trois par semaine par établissement, un seul rappel par cadeau, une seule relance par période d’absence, et aucun message automatique à une carte qui en a reçu un depuis moins de trois jours. Une carte restée dans le navigateur ne reçoit pas de notification (l’ensemble, le « Service »).</p>
       <p>Le Service est réservé aux professionnels. Les CGV s’appliquent à toute création de compte, à tout essai et à tout abonnement, à l’exclusion de tout autre document du Client, sauf accord écrit contraire. Elles sont accessibles à tout moment en bas de chaque page du site {EDITEUR.site}.</p>
 
       <h2>2. Création du compte et acceptation</h2>

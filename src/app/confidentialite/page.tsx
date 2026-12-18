@@ -17,6 +17,7 @@ const TRAITEMENTS: [string, string, string, string][] = [
   ["Mesure d’audience du site", "Compteurs quotidiens anonymes : nombre de visites de la page d’accueil, d’utilisations de la démo et du simulateur, de débuts d’inscription et de demandes de démo, par canal d’arrivée (par exemple Instagram, TikTok, email, moteur de recherche). Aucune adresse IP, aucun identifiant, aucune page d’origine précise", "Intérêt légitime : mesurer l’audience du site, sans suivi individuel", "Compteurs conservés 25 mois au plus"],
   ["Demande de démo", "Nom du commerce, votre nom, email ou téléphone professionnel, activité", "Intérêt légitime : vous recontacter à votre demande", "3 ans après le dernier échange"],
   ["Carte de fidélité des clients finaux", "Identifiant aléatoire de la carte, tampons et cadeaux avec leur date. Aucun nom, téléphone ni date de naissance", "Exécution du contrat, pour le compte du commerçant", "Durée de l’abonnement du commerçant, puis 90 jours"],
+  ["Carte ajoutée à Apple Wallet ou Google Wallet (si le client le choisit)", "Identifiant technique de l’appareil et jeton de notification fournis par Apple, identifiant de l’objet carte chez Google, messages envoyés à la carte (promo, rappel du cadeau, relance) et leur date. Aucun nom ni téléphone", "Exécution du contrat, pour le compte du commerçant", "Tant que la carte reste dans le Wallet, puis au plus tard 90 jours après la fin de l’abonnement du commerçant"],
   ["Abonnement et paiement", "Formule, échéances, factures, statut du paiement. Les données de carte bancaire sont traitées par Stripe, jamais par Cumul8", "Exécution du contrat et obligation légale", "10 ans pour les pièces comptables"],
   ["Sécurité du service", "Adresse IP et données techniques de connexion", "Intérêt légitime : prévenir la fraude et les abus", "12 mois au plus"],
 ];
@@ -25,6 +26,8 @@ const PRESTATAIRES: [string, string, string][] = [
   ["Supabase", "Base de données et authentification", "Union européenne (Paris)"],
   ["Vercel", "Hébergement du site et de l’application", "Serveurs d’application à Paris ; société établie aux États-Unis, transferts encadrés"],
   ["Stripe", "Paiement des abonnements et facturation", "Union européenne (Stripe Payments Europe, Irlande) ; transferts encadrés"],
+  ["Apple (Apple Wallet)", "Affichage de la carte et envoi des notifications sur iPhone, pour les clients qui ajoutent la carte à Apple Wallet", "Société établie aux États-Unis ; transferts encadrés"],
+  ["Google (Google Wallet)", "Affichage de la carte et envoi des notifications sur Android, pour les clients qui ajoutent la carte à Google Wallet", "Société établie aux États-Unis ; transferts encadrés"],
   ["Resend", "Envoi des emails de service (confirmation de compte, mot de passe)", "Société établie aux États-Unis ; transferts encadrés"],
 ];
 

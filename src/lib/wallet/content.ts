@@ -117,7 +117,7 @@ export function applePassJson(
         { key: "gifts_back", label: "Cadeaux disponibles", value: s.giftsText },
         { key: "ref", label: "Référence de carte", value: d.card_ref },
         { key: "site", label: "Établissement", value: `${o.siteUrl}/e/${e.slug}`, dataDetectorTypes: ["PKDataDetectorTypeLink"] },
-        { key: "privacy", label: "Données", value: "Cette carte ne contient aucune donnée personnelle. Service Cumul8." },
+        { key: "privacy", label: "Données", value: "Aucun nom ni téléphone sur cette carte. Service Cumul8." },
       ],
     },
   };
