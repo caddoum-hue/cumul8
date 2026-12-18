@@ -1,0 +1,38 @@
+/* Cumul8 Sales : CRM de prospection (mobile d'abord pour le terrain). */
+.crm-nav { border-bottom: 1px solid var(--bord); background: #fff; position: sticky; top: 61px; z-index: 20; }
+.crm-nav .wrap-wide { display: flex; gap: 4px; overflow-x: auto; padding-block: 6px; scrollbar-width: none; }
+.crm-nav a { white-space: nowrap; text-decoration: none; color: var(--encre); font-weight: 550; font-size: .92rem; padding: 8px 12px; border-radius: 999px; }
+.crm-nav a:hover { background: var(--bleu-pale); color: var(--bleu); }
+.crm h1 { font-size: 1.7rem; margin: 18px 0 6px; }
+.crm .entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.crm .filtres { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; align-items: end; }
+.crm .filtres label { font-size: .78rem; margin: 0 0 2px; }
+.crm .filtres input, .crm .filtres select { padding: 8px 10px; font-size: 15px; border-radius: 10px; }
+.crm .grille { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 14px; }
+.crm .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+.crm .kpi .val { font-size: 1.6rem; }
+.crm .table-scroll { overflow-x: auto; }
+.crm .pipeline { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); gap: 10px; overflow-x: auto; padding-bottom: 8px; }
+.crm .colonne { background: var(--sable); border-radius: 16px; padding: 10px; min-height: 80px; }
+.crm .colonne h2 { font-size: .9rem; margin: 2px 4px 8px; display: flex; justify-content: space-between; }
+.crm .fiche { display: block; background: #fff; border: 1px solid var(--bord); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; text-decoration: none; color: var(--encre); }
+.crm .fiche:hover { border-color: var(--bleu); color: var(--encre); }
+.crm .fiche strong { display: block; font-size: .95rem; }
+.crm .fiche .small { color: var(--gris); }
+.crm .pot { display: inline-block; min-width: 22px; text-align: center; border-radius: 6px; font-size: .75rem; font-weight: 700; padding: 1px 6px; margin-right: 6px; }
+.crm .pot-A { background: var(--tomate); color: #fff; }
+.crm .pot-B { background: var(--bleu-pale); color: var(--bleu); }
+.crm .pot-C { background: var(--bord); color: var(--gris); }
+.crm .retard { color: var(--err); font-weight: 600; }
+.crm .opposition { background: var(--err-pale); color: var(--err); border-radius: 12px; padding: 10px 14px; font-weight: 550; }
+.crm .historique { list-style: none; padding: 0; margin: 0; }
+.crm .historique li { border-left: 2px solid var(--bord-fort); padding: 0 0 12px 14px; position: relative; }
+.crm .historique li::before { content: ""; position: absolute; left: -6px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: var(--bleu); }
+.crm .actions-terrain { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin: 10px 0; }
+.crm .actions-terrain .btn { min-height: 48px; padding: 8px 10px; font-size: .95rem; }
+.crm .compact-btn { min-height: 34px; padding: 2px 12px; font-size: .9rem; }
+@media (max-width: 700px) {
+  .crm .pipeline { grid-auto-flow: row; grid-auto-columns: auto; }
+  .crm .colonne.vide { display: none; }
+  .crm-nav { top: 57px; }
+}

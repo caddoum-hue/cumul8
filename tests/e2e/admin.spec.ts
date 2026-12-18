@@ -40,10 +40,11 @@ test("Admin : invisible sans drapeau, MFA obligatoire, puis attribution d'un com
   await login(sp, sales.email, sales.password);
   await sp.getByRole("link", { name: "Espace Sales" }).click();
   await expect(sp).toHaveURL(/sales$/);
-  await sp.getByLabel("Établissement").first().fill("Snack Terrain");
-  await sp.getByRole("button", { name: "Ajouter le prospect" }).click();
-  await expect(sp.getByText("Enregistré.")).toBeVisible();
-  await sp.reload();
-  await expect(sp.getByText("Snack Terrain")).toBeVisible();
+  await sp.getByRole("link", { name: "Nouveau prospect" }).click();
+  await sp.getByLabel("Nom du commerce *").fill(`Snack Terrain ${Date.now()}`);
+  await sp.getByRole("button", { name: "Créer le prospect" }).click();
+  await expect(sp).toHaveURL(/sales\/prospect\/[0-9a-f-]{36}$/);
+  await sp.goto("/sales");
+  await expect(sp.getByText(/Snack Terrain/)).toBeVisible();
   void rpc;
 });
