@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { supabaseServer } from "@/lib/supabase/server";
 import { SITE_URL } from "@/lib/env";
+import { estCanal, nettoyerCampagne, nettoyerCode } from "@/lib/mesure";
 
 export type FormState = { error?: string; ok?: string } | undefined;
 
@@ -15,11 +16,16 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
     email: form.get("email"), password: form.get("password"), name: form.get("name") ?? "",
   });
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Informations invalides." };
+  // Canal d'acquisition déclaré (facultatif) : copié dans le profil par la base, valeurs revérifiées là-bas.
+  const canal = form.get("acq_canal");
+  const acq = estCanal(canal)
+    ? { acq_canal: canal, acq_code: nettoyerCode(form.get("acq_code")), acq_campagne: nettoyerCampagne(form.get("acq_campagne")) }
+    : {};
   const sb = await supabaseServer();
   const { error } = await sb.auth.signUp({
     email: parsed.data.email,
     password: parsed.data.password,
-    options: { emailRedirectTo: `${SITE_URL}/auth/confirm?suite=/manager`, data: { display_name: parsed.data.name } },
+    options: { emailRedirectTo: `${SITE_URL}/auth/confirm?suite=/manager`, data: { display_name: parsed.data.name, ...acq } },
   });
   // Réponse identique que l'adresse existe ou non (pas d'énumération de comptes).
   if (error && !/registered|exists/i.test(error.message)) return { error: "Inscription impossible pour le moment. Réessayez." };
