@@ -618,6 +618,6 @@ label.case input { width: 22px; height: 22px; margin: 0; box-shadow: none; }
 @media (max-width: 520px) {
   .dm-deux { grid-template-columns: 1fr; }
   .dm-tel { border-radius: 38px; padding: 9px; }
-  .dm-tel-ecran { border-radius: 30px; min-height: 540px; padding: 8px 10px 14px; }
+  .dm-tel-ecran { border-radius: 30px; min-height: 0; padding: 8px 10px 14px; }
   .dm-entete .btn { display: none; }
 }
