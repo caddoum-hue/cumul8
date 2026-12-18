@@ -58,7 +58,7 @@ export function DemoExperience({ d, design, metier }: { d: DemoData; design: Des
   return (
     <div className="dm-page">
       <div className="dm-bandeau" role="note" data-testid="demo-fictive">
-        <strong>DÉMO FICTIVE</strong> préparée pour {d.business_name} · aucun tampon ni cadeau réel
+        <strong>APERÇU · DÉMO FICTIVE</strong> préparée pour {d.business_name} · aucun tampon ni cadeau réel
       </div>
 
       <header className="dm-entete wrap-wide">

@@ -206,7 +206,7 @@ export function DemoForm({ demo, id, prospects, prospectId }: { demo?: DemoData;
       </form>
 
       <aside className="ce-apercu" aria-label="Aperçu de la démo">
-        <p className="dm-fictif small">Démo fictive</p>
+        <p className="dm-fictif small">Aperçu · démo fictive</p>
         <div className="ce-onglets" role="tablist">
           {([["apple", "iPhone"], ["google", "Android"], ["web", "Carte web"]] as const).map(([k, l]) => (
             <button key={k} type="button" role="tab" aria-selected={vue === k} className={vue === k ? "actif" : ""} onClick={() => setVue(k)}>{l}</button>
