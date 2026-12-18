@@ -150,7 +150,6 @@ declare
   v_oppose boolean := coalesce((p_data->>'do_not_contact')::boolean, false);
   v_rank smallint;
   dup record;
-  t text := 'trim';
 begin
   if not (private.is_sales() or is_adm) then raise exception 'forbidden' using errcode = '42501'; end if;
   if p_id is not null then
@@ -211,6 +210,11 @@ begin
     updated_at = now()
   where id = pid;
 
+  -- Clés calculées sur les valeurs saisies, avant effacement éventuel (opposition).
+  insert into private.prospect_keys (prospect_id, kind, value)
+  select pid, k.kind, k.value from private.prospect_key_list(p_data->>'business_name', p_data->>'postal_code', p_data->>'city',
+    p_data->>'phone', p_data->>'email', p_data->>'website', p_data->>'instagram') k
+  on conflict do nothing;
   if p_id is not null and cur.stage <> v_stage then
     insert into public.prospect_history (prospect_id, actor_user_id, action, details)
     values (pid, uid, 'stage', jsonb_build_object('from', cur.stage, 'to', v_stage));
@@ -378,6 +382,11 @@ begin
         coalesce(private.stage_rank(v_stage), 0), case when private.stage_rank(v_stage) >= 7 then now() end,
         uid, uid, batch)
       returning id into pid;
+      -- Clés calculées sur les valeurs du fichier : un commerce opposé reste reconnaissable à son téléphone ou son email.
+      insert into private.prospect_keys (prospect_id, kind, value)
+      select pid, k.kind, k.value from private.prospect_key_list(r->>'business_name', r->>'postal_code', r->>'city',
+        r->>'phone', r->>'email', r->>'website', r->>'instagram') k
+      on conflict do nothing;
       if p_dry_run then
         -- Contrôle complet sans rien garder : l'insertion est annulée par l'exception attrapée ci-dessous.
         raise exception 'dry_run_ok' using errcode = 'P0001';
