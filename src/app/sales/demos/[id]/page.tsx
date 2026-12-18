@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { TopBar } from "@/components/TopBar";
 import type { DemoData } from "@/lib/demo/modeles";
 import { requireSales, myProspects } from "../access";
 import { DemoForm } from "../DemoForm";
@@ -17,12 +16,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   const prospects = await myProspects(sb, user.id);
   return (
     <>
-      <TopBar right={<Link href="/sales/demos" className="btn secondaire" style={{ minHeight: 36, padding: "4px 12px" }}>← Démos</Link>} />
-      <main className="wrap-wide">
+      <p className="small"><Link href="/sales/demos">← Démos</Link></p>
+      <>
         <h1>Modifier la démo</h1>
         <p className="muted">Le lien reste le même : le prospect voit la nouvelle version en rouvrant la page.</p>
         <DemoForm demo={data as DemoData} id={id} prospects={prospects} prospectId={data.prospect_id} />
-      </main>
+      </>
     </>
   );
 }

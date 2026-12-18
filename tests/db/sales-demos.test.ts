@@ -72,7 +72,7 @@ describe("Démonstrations commerciales", () => {
   });
 
   it("prospect rattaché : uniquement un prospect du commercial", async () => {
-    const pid = await rpc<string>(sales1.client, "sales_upsert_prospect", { p_id: null, p_business: "Barber 31", p_sector: "barbier", p_city: "Toulouse", p_contact_name: "", p_contact: "", p_source: "terrain", p_do_not_contact: false, p_stage: "a_contacter", p_notes: "", p_next_action: "", p_next_action_on: null });
+    const pid = await rpc<string>(sales1.client, "sales_save_prospect", { p_id: null, p_data: { business_name: `Barber 31 ${Date.now()}`, sector: "barbershop", city: "Toulouse", source: "terrain", stage: "a_contacter" } });
     const d = await rpc<{ id: string }>(sales1.client, "sales_demo_save", demo({ p_prospect: pid }));
     expect((await sql("select prospect_id from public.sales_demos where id = $1", [d.id]))[0]).toMatchObject({ prospect_id: pid });
     expect(await rpcError(sales2.client, "sales_demo_save", demo({ p_prospect: pid }))).toMatch(/not_found/);

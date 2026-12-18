@@ -54,13 +54,14 @@ describe("Admin et Sales", () => {
   });
 
   it("commerciaux : chacun ne voit que ses prospects ; « abonnement payant » réservé à Admin ; attribution verrouillée", async () => {
-    const base = { sector: "fast_food", city: "Toulouse", contact_name: "Gérant", email: "contact@snack-a.fr", source: "terrain", next_action: "Rappeler", next_action_on: "2026-12-15" };
-    const id = await rpc<string>(sales1.client, "sales_save_prospect", { p_id: null, p_data: { ...base, business_name: "Snack A", stage: "a_contacter" } });
+    const nom = `Snack A ${Date.now()}`;
+    const base = { sector: "fast_food", city: "Toulouse", contact_name: "Gérant", email: `contact-${Date.now()}@snack-a.fr`, source: "terrain", next_action: "Rappeler", next_action_on: "2026-12-15" };
+    const id = await rpc<string>(sales1.client, "sales_save_prospect", { p_id: null, p_data: { ...base, business_name: nom, stage: "a_contacter" } });
     const { data: seen2 } = await sales2.client.from("prospects").select("id").eq("id", id);
     expect(seen2).toHaveLength(0);
     expect(await rpcError(sales2.client, "sales_save_prospect", { p_id: id, p_data: { ...base, business_name: "Volé", stage: "contacte" } })).toMatch(/not_found/);
-    expect(await rpcError(sales1.client, "sales_save_prospect", { p_id: id, p_data: { ...base, business_name: "Snack A", stage: "abonnement_payant" } })).toMatch(/forbidden/);
-    await rpc(sales1.client, "sales_save_prospect", { p_id: id, p_data: { ...base, business_name: "Snack A", stage: "essai_active" } });
+    expect(await rpcError(sales1.client, "sales_save_prospect", { p_id: id, p_data: { ...base, business_name: nom, stage: "abonnement_payant" } })).toMatch(/forbidden/);
+    await rpc(sales1.client, "sales_save_prospect", { p_id: id, p_data: { ...base, business_name: nom, stage: "essai_active" } });
     const p = await sql<{ attribution_locked_at: string | null }>("select attribution_locked_at from public.prospects where id=$1", [id]);
     expect(p[0].attribution_locked_at).not.toBeNull();
     expect(await rpcError(sales1.client, "admin_reassign_prospect", { p_prospect: id, p_sales: sales1.id, p_reason: "x" })).toMatch(/forbidden/);
@@ -68,7 +69,7 @@ describe("Admin et Sales", () => {
     const hist = await sql("select action from public.prospect_history where prospect_id=$1 order by id", [id]);
     expect(hist.map((h: any) => h.action)).toEqual(["create", "stage", "reassign"]);
     // Refus de contact : les coordonnées sont effacées.
-    await rpc(sales2.client, "sales_save_prospect", { p_id: id, p_data: { ...base, business_name: "Snack A", stage: "perdu", do_not_contact: true } });
+    await rpc(sales2.client, "sales_save_prospect", { p_id: id, p_data: { ...base, business_name: nom, stage: "perdu", do_not_contact: true } });
     const after = (await sql<any>("select email, contact_name, stage from public.prospects where id=$1", [id]))[0];
     expect(after).toEqual({ email: null, contact_name: null, stage: "ne_plus_contacter" });
   });

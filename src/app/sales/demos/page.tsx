@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { TopBar } from "@/components/TopBar";
 import { StampIcon } from "@/components/StampIcon";
 import { SITE_URL } from "@/lib/env";
 import { modele } from "@/lib/demo/modeles";
@@ -30,8 +29,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
   const demos = (data ?? []) as unknown as Row[];
   return (
     <>
-      <TopBar right={<Link href="/sales" className="btn secondaire" style={{ minHeight: 36, padding: "4px 12px" }}>← Sales</Link>} />
-      <main className="wrap-wide">
+      <>
         <div className="entete-page">
           <div>
             <h1>Démonstrations</h1>
@@ -88,7 +86,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
             );
           })}
         </div>
-      </main>
+      </>
     </>
   );
 }

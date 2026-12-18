@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { TopBar } from "@/components/TopBar";
 import { requireSales, myProspects } from "../access";
 import { DemoForm } from "../DemoForm";
 
@@ -12,12 +11,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ p
   const prospects = await myProspects(sb, user.id);
   return (
     <>
-      <TopBar right={<Link href="/sales/demos" className="btn secondaire" style={{ minHeight: 36, padding: "4px 12px" }}>← Démos</Link>} />
-      <main className="wrap-wide">
+      <p className="small"><Link href="/sales/demos">← Démos</Link></p>
+      <>
         <h1>Nouvelle démo</h1>
         <p className="muted">La démo est fictive et clairement présentée comme telle. Aucun compte commerçant n’est créé sans l’accord du prospect.</p>
         <DemoForm prospects={prospects} prospectId={prospects.some((p) => p.id === prospect) ? prospect : null} />
-      </main>
+      </>
     </>
   );
 }
