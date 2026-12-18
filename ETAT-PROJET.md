@@ -195,6 +195,14 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 - Appliquer la migration `20261216120000_card_design.sql` en production (éditeur SQL Supabase, puis inscrire la version). Sans elle, le site marche comme avant mais la page « Personnaliser ma carte » répond 404.
 - Vérifier sur un vrai iPhone : logo, bandeau de tampons, mise à jour après changement de couleur.
 
+## Tranche 9 : accroche B, pages métier, pages compte premium (18/12/2026, PR, non fusionnée)
+
+- Test A/B « accroche-1 » sur la 1re section de l'accueil : A = accroche actuelle, B = « Vos clients sont déjà venus. Donnez-leur une raison de revenir. » (CTA « Voir ma carte gratuitement » + « Essayer pendant 30 jours »). Tirage 50/50 avant affichage, gardé pour l'onglet (stockage de session, aucun cookie), forçable avec `?v=a` ou `?v=b`. Compteurs anonymes par version (table `private.site_variant_counts`), tableau et verdict statistique (test z, 100 visites mini par version) dans /admin. Migration `20261218190000_ab_test.sql` à appliquer en prod avec l'accord de Kader.
+- Formulaire « aperçu offert » raccourci : nom du commerce, Instagram ou site, email ou téléphone pro, autorisation logo ; prénom, activité, ville en facultatif.
+- Prototypes /coffee-shop et /barbier (non indexés, hors sitemap) : accroche, démo animée à la carte du métier, idées de récompenses, simulateur présélectionné, FAQ, demande d'aperçu.
+- Pages inscription, connexion, mot de passe oublié et changement de mot de passe refaites (fond de marque, carte centrée, étape, encart offre, œil sur le mot de passe).
+- Reste : l'espace gérant (/manager) n'a pas encore eu la même passe visuelle.
+
 ## Tranche 8 : landing orientée acquisition et simulateur honnête (18/12/2026, branche claude/project-thread-f6kv4q)
 
 ### Ce qui change

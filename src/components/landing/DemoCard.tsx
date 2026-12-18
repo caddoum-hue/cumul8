@@ -10,10 +10,10 @@ const PRESETS = {
 } as const;
 type Key = keyof typeof PRESETS;
 
-export function DemoCard() {
-  const [k, setK] = useState<Key>("cafe");
+export function DemoCard({ initial = "cafe" }: { initial?: Key }) {
+  const [k, setK] = useState<Key>(initial);
   const p = PRESETS[k];
-  const [stamps, setStamps] = useState<number>(p.start);
+  const [stamps, setStamps] = useState<number>(PRESETS[initial].start);
   const [rewards, setRewards] = useState(0);
   const [msg, setMsg] = useState<string | null>(null);
 

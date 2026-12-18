@@ -7,7 +7,7 @@ import { euros } from "@/lib/pricing";
 import { MfaGate } from "./MfaGate";
 import { DemoRequests, EstablishmentsTable, SalesTable } from "./AdminWidgets";
 import { grantSales } from "./actions";
-import { AcquisitionSection, PERIODES } from "./Acquisition";
+import { AcquisitionSection, PERIODES, VariantesSection } from "./Acquisition";
 import { signOut } from "@/app/(auth)/actions";
 
 export const metadata: Metadata = { title: "Cumul8 Admin", robots: { index: false, follow: false } };
@@ -24,9 +24,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ j
   }
   const demande = Number((await searchParams).jours);
   const jours = (PERIODES as readonly number[]).includes(demande) ? demande : 30;
-  const [ov, ests, reqs, sales, acq] = await Promise.all([
+  const [ov, ests, reqs, sales, acq, ab] = await Promise.all([
     sb.rpc("admin_overview"), sb.rpc("admin_list_establishments"), sb.rpc("admin_list_demo_requests"), sb.rpc("admin_list_sales"),
-    sb.rpc("admin_acquisition", { p_days: jours }),
+    sb.rpc("admin_acquisition", { p_days: jours }), sb.rpc("admin_variantes", { p_days: jours }),
   ]);
   const o = ov.data ?? {};
   const tiles: [string, string | number][] = [
@@ -44,6 +44,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ j
         </div>
         <p className="small muted">Encaissements : uniquement ceux confirmés par un webhook Stripe signé. Facturation fermée pendant le pilote.</p>
         <AcquisitionSection data={acq.data ?? null} jours={jours} erreur={!!acq.error} />
+        <VariantesSection rows={ab.data ?? null} erreur={!!ab.error} />
         <section className="card"><h2>Commerces</h2><EstablishmentsTable rows={ests.data ?? []} /></section>
         <section className="card"><h2>Demandes de démo</h2><DemoRequests rows={reqs.data ?? []} sales={sales.data ?? []} /></section>
         <section className="card">
