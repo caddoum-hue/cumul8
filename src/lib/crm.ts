@@ -164,11 +164,12 @@ export function parseCsv(text: string): string[][] {
 export const IMPORT_COLUMNS: Record<string, keyof ProspectInput | "last_interaction_on" | null> = {
   nom_commerce: "business_name", secteur: "sector", ville: "city", quartier: "district", adresse: "address",
   code_postal: "postal_code", latitude: "latitude", longitude: "longitude", site_internet: "website",
-  instagram: "instagram", telephone_pro: "phone", email_pro: "email", contact: "contact_name",
+  instagram: "instagram", telephone_pro: "phone", email_pro: "email",
   source_nom: "data_source", source_url: "source_url", date_verification: "verified_on", potentiel: "potential",
   justification_potentiel: "potential_reason", tournee: "route", canal_acquisition: "source", statut: "stage",
   commercial: null, derniere_interaction: "last_interaction_on", prochaine_action: "next_action",
   objections: "objections", notes: "notes", lien_demo: "demo_url", opposition_prospection: "do_not_contact",
+  contact: "contact_name", // facultatif : fonction ou prénom de l'interlocuteur (jamais de coordonnées personnelles)
 };
 export const EXPORT_HEADER = Object.keys(IMPORT_COLUMNS);
 export const MAX_IMPORT_ROWS = 1000;
@@ -200,7 +201,8 @@ export function checkImport(text: string): ImportCheck {
     const raw: Record<string, string> = {};
     header.forEach((h, j) => {
       const field = IMPORT_COLUMNS[h];
-      if (field) raw[field] = (cells[j] ?? "").trim();
+      // Les exports Cumul8 protègent « +33… » ou « -1.4 » par une apostrophe (anti-formule) : on la retire.
+      if (field) raw[field] = (cells[j] ?? "").trim().replace(/^'(?=[=+\-@])/, "");
     });
     const input = {
       business_name: raw.business_name ?? "", sector: raw.sector ?? "", city: raw.city ?? "", district: raw.district ?? "",

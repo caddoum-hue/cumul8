@@ -41,6 +41,7 @@ Modèle : `/mnt/project-files/cumul8/prospection/MODELE-IMPORT-CRM.csv`.
 | objections | texte | 1 000 car. max |
 | notes | texte | 2 000 car. max |
 | lien_demo | lien de démonstration | URL https |
+| contact | interlocuteur (facultatif, dernière colonne) | fonction ou prénom, 80 car. max ; jamais de coordonnées personnelles |
 | opposition_prospection | `oui` / `non` | `oui` : statut forcé à `ne_plus_contacter`, téléphone, email et contact effacés |
 
 ### Statuts (pipeline)
