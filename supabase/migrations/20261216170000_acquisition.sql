@@ -14,6 +14,7 @@ create table private.site_daily_counts (
   n int not null default 0 check (n >= 0),
   primary key (day, event, canal)
 );
+alter table private.site_daily_counts enable row level security; -- lu et écrit seulement par les fonctions ci-dessous
 
 -- Seule porte d'écriture. Plafond global par étape pour limiter le gonflage artificiel des chiffres
 -- (aucune donnée sur l'appelant n'est utilisée ni conservée).
