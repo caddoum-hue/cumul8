@@ -14,7 +14,9 @@ Créer en deux minutes une carte de fidélité aux couleurs d'un prospect, et lu
 5. **Créer** → la démo apparaît dans la liste avec :
    - **Copier le lien** : à envoyer au commerçant (`/demo/<jeton>`).
    - **Ouvrir** : la montrer sur son téléphone en rendez-vous (ces ouvertures ne sont pas comptées).
-   - **Visuel PNG** (1080 × 1350) : à envoyer en message ou DM.
+   - **Partager (Instagram…)** : partage natif du téléphone avec l'image jointe (Instagram, Messenger…).
+   - **WhatsApp** / **Email** : message prérempli (vouvoiement, présenté comme un aperçu) avec le lien.
+   - **Image 1080×1350** (publication, DM, email) et **Story 1080×1920** (story Instagram, statut WhatsApp).
    - **Affiche A5** : exemple imprimable, marqué « EXEMPLE », dont le QR ouvre la démo.
    - **Prolonger 90 jours**, **Modifier**, **Révoquer** (définitif).
 6. La liste indique combien de fois le prospect a ouvert le lien, et quand.
