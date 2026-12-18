@@ -59,7 +59,7 @@ export const METIERS: Metier[] = [
   { id: "fleuriste", nom: "Fleuriste", emoji: "💐", unite: "bouquet", unites: "bouquets", cadeau: "un petit bouquet offert",
     galere: "Vos clients reviennent pour les grandes occasions. La carte leur donne une raison de passer entre deux, plutôt qu’au supermarché.",
     clientsJour: 40, habitues: 35, jours: 24, P: 28, M: 14, S: 6, C: 6, visitesAn: 10 },
-  { id: "caviste", nom: "Caviste", emoji: "🍷", unite: "achat", unites: "achats", cadeau: "une bouteille offerte",
+  { id: "caviste", nom: "Caviste", emoji: "🍷", unite: "achat", unites: "achats", cadeau: "un accessoire offert",
     galere: "Vos clients viennent pour vos conseils… et achètent parfois au supermarché. La carte récompense ceux qui reviennent chez vous.",
     clientsJour: 40, habitues: 45, jours: 24, P: 25, M: 8, S: 8, C: 5, visitesAn: 15 },
   { id: "epicerie", nom: "Épicerie / primeur", emoji: "🧺", unite: "panier", unites: "paniers", cadeau: "un produit offert",
