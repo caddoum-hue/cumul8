@@ -2,6 +2,7 @@ import Link from "next/link";
 import { TopBar } from "./TopBar";
 import { Logo } from "./Logo";
 import { EDITEUR, MAJ_LEGALE, aCompleter } from "@/lib/legal";
+import { RESEAUX } from "@/lib/reseaux";
 
 // Affiche une donnée de l'éditeur ; surlignée tant qu'elle reste à compléter.
 export function V({ k }: { k: keyof typeof EDITEUR }) {
@@ -19,6 +20,7 @@ export function SiteFooter() {
           <Link href="/mentions-legales">Mentions légales</Link>
           <Link href="/confidentialite">Confidentialité</Link>
           <a href={`mailto:${EDITEUR.email}`}>{EDITEUR.email}</a>
+          {RESEAUX.map((r) => <a key={r.nom} href={r.url} target="_blank" rel="noopener noreferrer">{r.nom}</a>)}
         </nav>
         <span>© {new Date().getFullYear()} Cumul8</span>
       </div>

@@ -195,6 +195,27 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 - Appliquer la migration `20261216120000_card_design.sql` en production (éditeur SQL Supabase, puis inscrire la version). Sans elle, le site marche comme avant mais la page « Personnaliser ma carte » répond 404.
 - Vérifier sur un vrai iPhone : logo, bandeau de tampons, mise à jour après changement de couleur.
 
+## Tranche 7 : landing orientée acquisition et simulateur honnête (18/12/2026, branche claude/project-thread-f6kv4q)
+
+### Ce qui change
+- Premier écran : texte à gauche, téléphone à droite qui joue en boucle le parcours client (scan du QR, carte ouverte, tampon validé, cadeau, relance Wallet). Respecte « réduire les animations ». Boutons « Créer ma carte » et « Demander une démo » dès le haut.
+- Section « Récompenses, rappels et relances » remontée juste après le premier écran.
+- 3 vidéos (versions sans voix, 540 × 960, ~0,7 Mo chacune, chargées au clic seulement) + liens Instagram et TikTok @getcumul8 (section vidéos et pied de page).
+- Formulaire « Recevoir un aperçu gratuit » à côté de la demande de démo, sans migration : même table `demo_requests`, activité préfixée « Aperçu · », détails (ville, Instagram/site, accord logo) dans `message` (pas encore affiché dans Admin).
+- Toulouse : « Équipe basée à Toulouse, partout en France » (premier écran, FAQ, rendez-vous). Remplace la règle du 13/12 « jamais Toulouse », sur demande de Kader du 16/12.
+- Formulations : « Aucune donnée personnelle » → « Aucun nom ni téléphone requis pour créer sa carte » (landing, carte client, dos du pass Wallet) ; « Zéro triche » → « Validation sécurisée par votre équipe » ; comparatif et textes métier adoucis.
+- Cohérence : les limites de messages réelles (1 promo/jour et 3/semaine par établissement, un rappel par cadeau, une relance par absence, relance désactivée par défaut) sont écrites pareil sur la landing et dans les CGV ; la politique de confidentialité ajoute les données Wallet et les prestataires Apple et Google.
+- Simulateur (`src/lib/simulation.ts`) : taux d'adoption modifiable (30 % par défaut, hypothèse affichée), trois scénarios côte à côte 0/3/5 %, chiffre d'affaires affiché pour information seulement, résultat net en marge (marge − cadeaux − abonnement), pertes en rouge, point d'équilibre en % de passages. Valeurs métier présentées comme exemples, plus comme moyennes. Erreur corrigée : le barbier « de 3 à 5 semaines = 5 passages perdus » (faux) devient « de 3 à 4 semaines = 4 passages ».
+
+### Preuves
+- Unitaires 49/49, navigateur 12/12 (dont nouveau `tests/e2e/emails.spec.ts` : mot de passe oublié via Mailpit local), captures mobiles sans débordement, typage, lint, build OK.
+- Aucun débordement horizontal de 320 à 1440 px. Mobile 4G simulée : LCP ~1,2 s, 363 Ko au chargement.
+- Captures : /mnt/project-files/cumul8/captures/landing-v4/.
+
+### Limites
+- getcumul8.com et les profils Instagram/TikTok ne sont pas joignables depuis l'environnement de travail : liens vérifiés dans le code, pas en ligne.
+- Emails testés sur Supabase local (Mailpit) ; les modèles Resend de production ne sont pas retestés (déjà testés le 14/12).
+
 ## Verdicts au 13/12/2026
 - **Démo commerciale** : prête en local ; prête en ligne dès le déploiement.
 - **Pilote réel** : **bloqué** tant que ne sont pas faits : test de restauration de sauvegarde, test sur iPhone et Android réels (SMTP vérifié le 14/12). Isolation des commerces, authentification et intégrité des tampons sont vérifiées par les tests.

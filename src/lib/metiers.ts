@@ -1,8 +1,8 @@
 // Profils de commerce du simulateur (landing et Sales).
 // Le simulateur parle de fidélisation : faire revenir les habitués plus souvent, ne pas les laisser
 // partir chez le voisin qui a une carte, et transformer un client de passage en habitué.
-// Valeurs volontairement prudentes, en euros HT : des points de départ que le commerçant ajuste.
-// Source citée quand elle existe : Observatoire FIDUCIAL de la coiffure 2025 (ticket 42 €, 6,4 visites par client et par an).
+// Les valeurs ci-dessous sont des EXEMPLES DE DÉPART choisis par Cumul8, pas des moyennes sectorielles sourcées :
+// le site les présente comme tels et le commerçant les remplace par ses propres chiffres.
 
 export type Metier = {
   id: string;
@@ -30,28 +30,28 @@ export const METIERS: Metier[] = [
     galere: "Vous voyez vos habitués tous les jours. Le jour où une autre boulangerie ouvre dans la rue, qu’est-ce qui les retient chez vous ?",
     clientsJour: 350, habitues: 60, jours: 26, P: 6, M: 2.5, S: 10, C: 0.6, visitesAn: 200 },
   { id: "snack", nom: "Snack / kebab", emoji: "🥙", unite: "menu", unites: "menus", cadeau: "un menu offert",
-    galere: "Trois snacks dans la rue, les mêmes prix. Celui qui a une carte de fidélité garde les habitués des deux autres.",
+    galere: "Trois snacks dans la rue, les mêmes prix. Une carte de fidélité peut faire pencher les habitués de votre côté.",
     clientsJour: 120, habitues: 40, jours: 26, P: 11, M: 4.5, S: 10, C: 3, visitesAn: 50 },
   { id: "pizzeria", nom: "Pizzeria", emoji: "🍕", unite: "pizza", unites: "pizzas", cadeau: "une pizza offerte",
     galere: "Le client qui commande chez vous un vendredi sur deux peut le faire tous les vendredis s’il voit sa pizza offerte approcher.",
     clientsJour: 70, habitues: 40, jours: 26, P: 14, M: 6, S: 10, C: 4, visitesAn: 25 },
   { id: "restaurant", nom: "Restaurant", emoji: "🍽️", unite: "couvert", unites: "couverts", cadeau: "un dessert offert",
-    galere: "Le midi, vos clients tournent entre plusieurs adresses du quartier. La carte fait pencher la balance vers vous.",
+    galere: "Le midi, vos clients tournent entre plusieurs adresses du quartier. La carte peut faire pencher la balance vers vous.",
     clientsJour: 80, habitues: 35, jours: 24, P: 22, M: 9, S: 10, C: 2, visitesAn: 20 },
   { id: "foodtruck", nom: "Food truck", emoji: "🚚", unite: "repas", unites: "repas", cadeau: "un repas offert",
     galere: "Vous changez d’emplacement selon les jours. La carte donne à vos habitués une raison de vous suivre.",
     clientsJour: 70, habitues: 40, jours: 20, P: 11, M: 5, S: 10, C: 3, visitesAn: 30 },
   { id: "bubbletea", nom: "Bubble tea / glacier", emoji: "🧋", unite: "boisson", unites: "boissons", cadeau: "une boisson offerte",
-    galere: "Une clientèle qui adore tester la nouvelle adresse. Une carte qui avance à chaque boisson transforme l’envie en habitude.",
+    galere: "Une clientèle qui adore tester la nouvelle adresse. Une carte qui avance à chaque boisson aide à transformer l’envie en habitude.",
     clientsJour: 100, habitues: 40, jours: 26, P: 6, M: 4, S: 10, C: 1.5, visitesAn: 40 },
   { id: "coiffeur", nom: "Coiffeur", emoji: "💇", unite: "coupe", unites: "coupes", cadeau: "un soin offert",
-    galere: "Une cliente qui passe de 6 à 9 semaines entre deux coupes, c’est un tiers de chiffre en moins. Et un jour, elle teste le salon d’à côté.",
+    galere: "Une cliente qui passe de 6 à 9 semaines entre deux coupes, c’est un tiers de passages en moins. Et un jour, elle teste le salon d’à côté.",
     clientsJour: 15, habitues: 70, jours: 22, P: 42, M: 28, S: 5, C: 6, visitesAn: 6 },
   { id: "barbier", nom: "Barbier", emoji: "💈", unite: "coupe", unites: "coupes", cadeau: "une taille de barbe offerte",
-    galere: "Un client qui espace ses coupes de 3 à 5 semaines, c’est 5 passages perdus par an. Et des barbers, il y en a à chaque coin de rue.",
+    galere: "Un client qui passe d’une coupe toutes les 3 semaines à une toutes les 4, c’est 4 passages perdus par an. Et des barbers, il y en a à chaque coin de rue.",
     clientsJour: 20, habitues: 70, jours: 24, P: 22, M: 18, S: 6, C: 6, visitesAn: 12 },
   { id: "onglerie", nom: "Onglerie", emoji: "💅", unite: "prestation", unites: "prestations", cadeau: "un nail art offert",
-    galere: "Le remplissage, c’est toutes les 3 semaines. Une cliente qui laisse traîner finit souvent chez l’onglerie qui fait une promo.",
+    galere: "Le remplissage, c’est toutes les 3 semaines. Une cliente qui laisse traîner peut finir chez l’onglerie qui fait une promo.",
     clientsJour: 10, habitues: 75, jours: 22, P: 40, M: 28, S: 6, C: 8, visitesAn: 12 },
   { id: "institut", nom: "Institut de beauté", emoji: "🌸", unite: "soin", unites: "soins", cadeau: "un soin découverte offert",
     galere: "Une cliente satisfaite qui oublie de reprendre rendez-vous, c’est la perte la plus discrète d’un institut.",
@@ -69,37 +69,8 @@ export const METIERS: Metier[] = [
     galere: "Un client de pressing peut rester des années, tant que le pressing qui ouvre à côté ne l’attire pas avec une promo.",
     clientsJour: 40, habitues: 70, jours: 24, P: 18, M: 11, S: 10, C: 4, visitesAn: 15 },
   { id: "autre", nom: "Autre commerce", emoji: "🏪", unite: "passage", unites: "passages", cadeau: "un cadeau",
-    galere: "Vos habitués sont votre fonds de commerce. Les faire revenir un peu plus souvent, c’est le chiffre le plus facile à gagner.",
+    galere: "Vos habitués sont votre fonds de commerce. Les faire revenir un peu plus souvent, c’est souvent le levier le plus simple.",
     clientsJour: 50, habitues: 50, jours: 24, P: 15, M: 7, S: 10, C: 3, visitesAn: 20 },
 ];
 
 export const METIER_PAR_DEFAUT = METIERS[0];
-
-/** Part des cadeaux réellement utilisés. Étude de référence (carte de lavage auto, Nunes et Drèze 2006) :
- * 19 à 34 % des clients vont jusqu'au cadeau en 9 mois. 50 % reste donc une hypothèse prudente. */
-export const UTILISATION_CADEAUX = 50;
-
-/** Hypothèse prudente de Cumul8 : les habitués reviennent 1 fois de plus toutes les 20 visites. */
-export const HAUSSE_PRUDENTE = 5;
-
-export type Hypotheses = { clientsJour: number; habitues: number; jours: number; hausse: number };
-
-/** Passages mensuels des habitués (N) et passages en plus (X) pour le calculateur. */
-export function passages(h: Hypotheses): { N: number; X: number } {
-  const N = Math.round(h.clientsJour * (h.habitues / 100) * h.jours);
-  return { N, X: Math.round((N * h.hausse) / 100) };
-}
-
-/** Rythme lisible d'un nombre de passages par mois : « 2 par jour », « 3 par semaine ». */
-export function rythme(parMois: number, jours: number): { n: number; par: "jour" | "semaine" | "mois" } {
-  const parJour = parMois / jours;
-  if (parJour >= 1) return { n: Math.ceil(parJour), par: "jour" };
-  const parSemaine = parMois / (52 / 12);
-  if (parSemaine >= 1) return { n: Math.ceil(parSemaine), par: "semaine" };
-  return { n: Math.max(1, Math.ceil(parMois)), par: "mois" };
-}
-
-/** Habitués à garder pour payer un an d'abonnement, d'après la marge qu'ils laissent en un an. */
-export function habituesPourPayer(m: Pick<Metier, "visitesAn" | "M">, abonnementMensuel: number): number {
-  return Math.max(1, Math.ceil((abonnementMensuel * 12) / (m.visitesAn * m.M)));
-}

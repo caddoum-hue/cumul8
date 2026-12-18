@@ -120,7 +120,7 @@ export function CardScreen({ slug, initial, qr, accessSecret, wallet }: { slug: 
           <button className="btn secondaire" style={{ width: "100%" }} onClick={() => setShowSave(true)}>Sauvegarder mon lien privé</button>
         )}
       </section>
-      <div className="propulse"><span className="row" style={{ gap: 6 }}>Propulsé par <Logo size="sm" /></span><span>Aucune donnée personnelle sur cette carte</span></div>
+      <div className="propulse"><span className="row" style={{ gap: 6 }}>Propulsé par <Logo size="sm" /></span><span>Aucun nom ni téléphone demandé</span></div>
     </main>
     </div>
   );

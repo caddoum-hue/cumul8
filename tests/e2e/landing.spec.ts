@@ -19,43 +19,70 @@ test("landing : démo interactive, calculateur, demande de démo, SEO", async ({
   await expect(demo.getByTestId("demo-progress")).toHaveText("6 / 8");
   await demo.getByRole("button", { name: "Barbier" }).click();
   await expect(demo).toContainText("Barbier Exemple");
-  // Simulateur par métier : coffee shop par défaut (120 clients/jour, 50 % d'habitués, 26 jours, ticket 6 €,
-  // marge 4 €, 10 tampons, cadeau à 1,50 € utilisé une fois sur deux), hypothèse prudente de Cumul8 (+5 % de passages).
+  // Parcours client animé dans le premier écran, liens réseaux, vidéos.
+  await expect(page.getByTestId("parcours-anime")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Demander une démo/ }).first()).toHaveAttribute("href", "#rendez-vous");
+  await expect(page.getByRole("link", { name: /sur Instagram/ })).toHaveAttribute("href", "https://www.instagram.com/getcumul8/");
+  await expect(page.getByRole("link", { name: /sur TikTok/ })).toHaveAttribute("href", "https://www.tiktok.com/@getcumul8");
+  await expect(page.locator("#videos video")).toHaveCount(3);
+  await expect(page.getByText("Zéro triche")).toHaveCount(0);
+  await expect(page.getByText("Aucun nom ni téléphone requis pour créer sa carte")).toBeVisible();
+  for (const src of await page.locator("#videos video").evaluateAll((v) => v.map((e) => (e as HTMLVideoElement).getAttribute("src")))) {
+    expect((await request.get(src!)).status()).toBe(200);
+  }
+
+  // Simulateur : coffee shop par défaut (120 clients/jour, 50 % d'habitués, 26 jours, 30 % d'adoption, ticket 6 €,
+  // marge 4 €, 10 tampons, cadeau à 1,50 € utilisé une fois sur deux) : 468 passages de porteurs de carte par mois.
   const calc = page.getByTestId("calculator");
   await expect(calc.getByRole("button", { name: /Coffee shop/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(calc.getByTestId("calc-ca")).toHaveText("468,00 €");
-  await expect(calc.getByTestId("calc-cadeaux")).toHaveText("122,85 €");
-  await expect(calc.getByTestId("calc-gain")).toHaveText("169,25 €");
-  await expect(calc.getByTestId("calc-seuil")).toHaveText("2");
-  await expect(calc).toContainText("Cumul8 est payé dès 2 cafés de plus par jour");
-  await expect(calc.getByTestId("calc-habitue")).toContainText("Un habitué qui part, c’est 900 €");
-  await expect(calc.getByRole("link", { name: /Lancer ma carte de fidélité/ })).toHaveAttribute("href", "/inscription");
-  await expect(calc.getByTestId("calc-projection")).toContainText("1 fois de plus toutes les 20 visites");
-  await expect(calc.getByTestId("calc-rassure")).toContainText("sans carte bancaire");
-  await expect(calc.getByRole("button", { name: /souvent/ })).toHaveCount(0); // plus de pari demandé au commerçant
-  await calc.getByLabel("Clients par jour").fill("0");
-  await expect(calc.getByTestId("calc-gain")).toHaveText("-19,90 €");
-  await expect(calc).toContainText("Perte estimée");
-  // Changer de métier remet des valeurs et un vocabulaire adaptés ; les hypothèses restent ajustables.
+  await expect(calc.getByTestId("calc-exemple")).toContainText("pas une moyenne du secteur");
+  await expect(calc.getByTestId("calc-resultat-0")).toContainText("−55 €");
+  await expect(calc.getByTestId("calc-resultat-0")).toContainText("perte");
+  await expect(calc.getByTestId("calc-ca-3")).toHaveText("84 €");
+  await expect(calc.getByTestId("calc-marge-3")).toHaveText("+56 €");
+  await expect(calc.getByTestId("calc-resultat-5")).toContainText("+37 €");
+  await expect(calc.getByTestId("calc-ca-5")).toHaveText("140 €");
+  await expect(calc.getByTestId("calc-seuil")).toContainText("3 % de passages en plus");
+  await expect(calc.getByRole("link", { name: /Tester avec mes vrais clients/ })).toHaveAttribute("href", "/inscription");
+  // Le taux d'adoption est modifiable : personne ne prend la carte → seul l'abonnement reste.
+  await calc.getByLabel(/Habitués qui prennent la carte/).fill("0");
+  await expect(calc.getByTestId("calc-resultat-5")).toContainText("−20 €");
+  await expect(calc.getByTestId("calc-seuil")).toContainText("coûte autant ou plus");
+  await calc.getByLabel(/Habitués qui prennent la carte/).fill("30");
+  // Changer de métier remet des valeurs d'exemple et un vocabulaire adaptés.
   await calc.getByRole("button", { name: /Barbier/ }).click();
   await expect(calc.getByLabel("Clients par jour")).toHaveValue("20");
-  await expect(calc.getByTestId("calc-gain")).toHaveText("109,60 €");
   await expect(calc).toContainText("taille de barbe offerte");
-  await calc.getByText("Ajuster nos hypothèses").click();
-  await calc.getByLabel(/Passages en plus des habitués/).fill("10");
-  await expect(calc.getByTestId("calc-gain")).toHaveText("407,10 €");
+  await calc.getByText("Ajuster les autres hypothèses").click();
   await calc.getByLabel(/Tampons pour obtenir/).fill("0");
   await expect(calc).toContainText("Corrigez les champs signalés");
 
   // Demande de démo enregistrée (non attribuée).
+  const formDemo = page.getByTestId("form-demo");
   const business = `Snack test ${Date.now()}`;
-  await page.getByLabel("Nom du commerce").fill(business);
-  await page.getByLabel("Votre nom").fill("Test");
-  await page.getByLabel(/Email ou téléphone/).fill("contact@exemple.fr");
-  await page.getByRole("button", { name: /Demander une démo/ }).click();
+  await formDemo.getByLabel("Nom du commerce").fill(business);
+  await formDemo.getByLabel("Votre nom").fill("Test");
+  await formDemo.getByLabel(/Email ou téléphone/).fill("contact@exemple.fr");
+  await formDemo.getByRole("button", { name: /Demander une démo/ }).click();
   await expect(page.getByText(/demande est enregistrée/)).toBeVisible();
-  const rows = await sql("select status from public.demo_requests where business_name=$1", [business]);
-  expect(rows).toEqual([{ status: "new" }]);
+  const rows = await sql("select status, sector, message from public.demo_requests where business_name=$1", [business]);
+  expect(rows).toEqual([{ status: "new", sector: null, message: null }]);
+
+  // Aperçu personnalisé gratuit : même table, repérable dans Admin par l'activité « Aperçu · … ».
+  const ap = page.getByTestId("form-apercu");
+  const boutique = `Barber test ${Date.now()}`;
+  await ap.getByLabel("Nom du commerce").fill(boutique);
+  await ap.getByLabel("Votre nom").fill("Test");
+  await ap.getByLabel(/Email ou téléphone/).fill("contact@exemple.fr");
+  await ap.getByLabel("Activité").fill("barbershop");
+  await ap.getByLabel(/Ville/).fill("Toulouse");
+  await ap.getByLabel(/J’autorise Cumul8/).check();
+  await ap.getByRole("button", { name: /aperçu gratuit/ }).click();
+  await expect(page.getByText(/On prépare l’aperçu/)).toBeVisible();
+  const ar = await sql("select sector, message from public.demo_requests where business_name=$1", [boutique]);
+  expect(ar[0].sector).toBe("Aperçu · barbershop");
+  expect(ar[0].message).toContain("Ville : Toulouse");
+  expect(ar[0].message).toContain("utilisation autorisée");
 
   // SEO : robots exclut les pages privées et les cartes ; en-têtes privés sur les cartes.
   const robots = await (await request.get("/robots.txt")).text();

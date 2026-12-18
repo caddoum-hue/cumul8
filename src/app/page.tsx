@@ -5,6 +5,8 @@ import { Mascotte } from "@/components/Logo";
 import { DemoCard } from "@/components/landing/DemoCard";
 import { Calculator } from "@/components/landing/Calculator";
 import { DemoRequestForm } from "@/components/landing/DemoRequestForm";
+import { ParcoursAnime } from "@/components/landing/ParcoursAnime";
+import { RESEAUX } from "@/lib/reseaux";
 import { Pass } from "@/components/Pass";
 import { qrSvg } from "@/lib/qr";
 import { METIERS } from "@/lib/metiers";
@@ -15,7 +17,7 @@ import { TVA_MENTION } from "@/lib/legal";
 
 export const metadata: Metadata = {
   title: { absolute: "Cumul8 · La carte de fidélité digitale des commerces indépendants" },
-  description: "Vos clients scannent un QR code et gardent leur carte de fidélité sur leur téléphone. Votre équipe ajoute un tampon à chaque achat. Essai 30 jours sans carte bancaire.",
+  description: "Vos clients scannent un QR code et gardent leur carte de fidélité sur leur téléphone. Votre équipe valide chaque tampon, Cumul8 rappelle le cadeau et relance les absents. Essai 30 jours sans carte bancaire.",
   alternates: { canonical: "/" },
   openGraph: {
     type: "website", locale: "fr_FR", siteName: "Cumul8",
@@ -30,13 +32,14 @@ const yearly = euros(PRICES.yearlyCents);
 const FAQ: [string, string][] = [
   ["Quel matériel faut-il ?", "Un smartphone ou une tablette avec un appareil photo pour l’équipe, et l’affiche imprimée au comptoir. Pas de caisse à brancher, pas de terminal à acheter."],
   ["Faut-il une connexion internet ?", "Oui, au comptoir, pour enregistrer chaque tampon. Sans réseau, l’écran indique clairement que rien n’a été enregistré et le vendeur peut réessayer sans risque de double tampon."],
-  ["Puis-je envoyer des messages à mes clients ?", "Oui, aux clients qui ont ajouté leur carte à Apple Wallet ou Google Wallet : une promo ou une nouveauté quand vous voulez, plus un rappel automatique du cadeau à récupérer et une relance des clients absents. Ils reçoivent une notification sur leur téléphone. Pour ne pas les lasser, c’est 1 message par jour et 3 par semaine au maximum."],
+  ["Puis-je envoyer des messages à mes clients ?", "Oui, aux clients qui ont ajouté leur carte à Apple Wallet ou Google Wallet : une promo ou une nouveauté quand vous voulez, un rappel automatique du cadeau à récupérer et, si vous l’activez, une relance des clients absents. Ils reçoivent une notification sur leur téléphone. Une carte restée dans le navigateur ne reçoit pas de notification. Pour ne pas les lasser : 1 promo par jour et 3 par semaine au maximum, un seul rappel par cadeau, une seule relance par absence."],
   ["Mon client doit-il installer une application ?", "Non. Il scanne le QR code de l’affiche avec l’appareil photo et sa carte s’ouvre dans le navigateur. Il peut l’ajouter à son écran d’accueil."],
   ["Et si le client perd sa carte ou change de téléphone ?", "À la création, la carte fournit un code de récupération et un lien privé. Avec l’un des deux, le client retrouve ses tampons ; l’ancien accès est alors désactivé. Sans ces éléments, une carte effacée du navigateur ne peut pas être retrouvée."],
   ["Qui fixe les conditions du cadeau ?", "Vous : l’achat qui donne un tampon, le nombre de tampons et le cadeau, avec vos conditions affichées sur la carte. Pour être équitable avec vos clients, seuil et cadeau ne changent plus après le premier tampon."],
   ["Comment se passe la fin de l’essai ?", `L’essai dure ${PRICES.trialDays} jours à partir de l’activation, sans carte bancaire. Rien n’est facturé automatiquement : vous choisissez de souscrire ou non. Sans souscription, plus de nouveaux tampons, mais les cadeaux déjà gagnés restent utilisables et vous gardez l’accès à vos données.`],
   ["Puis-je résilier ?", `L’abonnement mensuel est sans engagement de durée. La formule annuelle (${yearly} par an) est payée d’avance. Détails dans nos conditions générales de vente.`],
-  ["Quelles données sont collectées ?", "La carte ne contient aucune donnée personnelle : pas de nom, pas de téléphone, pas de date de naissance. Vous pouvez exporter les données de votre établissement à tout moment."],
+  ["Quelles données sont collectées ?", "Aucun nom, téléphone ni date de naissance n’est demandé pour créer sa carte : elle repose sur un identifiant aléatoire, avec ses tampons et ses cadeaux. Si le client ajoute sa carte à Apple Wallet ou Google Wallet, nous gardons aussi l’identifiant technique nécessaire pour lui envoyer vos messages. Le détail est dans notre politique de confidentialité, et vous pouvez exporter les données de votre établissement à tout moment."],
+  ["Vous êtes où ?", "Cumul8 est conçu et opéré à Toulouse, et fonctionne pour les commerces de toute la France : tout se fait en ligne. Autour de Toulouse, on peut aussi passer vous montrer Cumul8 au comptoir."],
 ];
 
 const MESSAGES: { kind: string; titre: string; txt: string; notif: string; quand: string }[] = [
@@ -44,16 +47,14 @@ const MESSAGES: { kind: string; titre: string; txt: string; notif: string; quand
     notif: "Votre cadeau vous attend : un café offert. Passez le récupérer !", quand: "il y a 2 h" },
   { kind: "Message du jour", titre: "La promo du jour", txt: "Une nouveauté, une offre, un horaire exceptionnel : écrivez-le, vos clients le reçoivent sur leur téléphone.",
     notif: "Aujourd’hui seulement : le 2e café à moitié prix ☕", quand: "maintenant" },
-  { kind: "Relance", titre: "Le client qui s’éloigne", txt: "Sans passage depuis 30 jours (vous choisissez) ? Une relance part toute seule, avant qu’il ne prenne ses habitudes ailleurs.",
+  { kind: "Relance", titre: "Le client qui s’éloigne", txt: "Sans passage depuis 30 jours (vous choisissez) ? Activez la relance : elle part toute seule, avant qu’il ne prenne ses habitudes ailleurs.",
     notif: "Ça fait un moment ! Plus que 2 tampons avant votre cadeau. À bientôt ?", quand: "hier" },
 ];
 
-const EVENTAIL = [
-  { name: "Atelier Barbe", sector: "barber", color: "#24364F", count: 4, threshold: 6, reward: "Coupe à moitié prix", ref: "AB4K21" },
-  { name: "Snack Le Comptoir", sector: "snack", color: "#C2410C", count: 5, threshold: 8, reward: "Un dessert offert", ref: "SC7Q02" },
-  { name: "Café Moka", sector: "cafe", color: "#5B3A29", count: 7, threshold: 10, reward: "Le 11e café offert", ref: "CM2F88" },
-  { name: "Boulangerie Lune", sector: "boulangerie", color: "#E3A63B", count: 6, threshold: 10, reward: "Une viennoiserie", ref: "BL9T40" },
-  { name: "Trattoria Nonna", sector: "restaurant", color: "#2F6B4F", count: 3, threshold: 8, reward: "Un tiramisu offert", ref: "TN3H17" },
+const VIDEOS = [
+  { src: "dernier-tampon", titre: "Le dernier tampon" },
+  { src: "client-qui-ne-revient-pas", titre: "Le client qui ne revient pas" },
+  { src: "fin-de-la-carte-papier", titre: "La fin de la carte papier" },
 ];
 
 const Ico = ({ d }: { d: string }) => (
@@ -63,11 +64,11 @@ const ATOUTS: [string, string, string][] = [
   ["M3 17l6-6 4 4 8-8M15 7h6v6", "Ils voient leur progression", "La carte se met à jour en direct au comptoir. Chaque passage rapproche du cadeau, et ça se voit."],
   ["M4 19V9M10 19V5M16 19v-7M22 19H2", "Vous mesurez le retour", "Cartes revenues un autre jour, taux de deuxième visite à 30 jours : des chiffres simples, sans jargon."],
   ["M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0", "Vous les faites revenir", "Promo du jour, rappel du cadeau oublié, relance des absents : un message sur leur téléphone, via leur Wallet."],
-  ["M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3ZM9 12l2 2 4-4", "Zéro triche", "Chaque tampon est validé par votre équipe. Le QR code de l’affiche ne donne jamais de tampon."],
+  ["M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3ZM9 12l2 2 4-4", "Validation sécurisée par votre équipe", "Chaque tampon est validé au comptoir par votre équipe. Scanner l’affiche ouvre la carte, sans ajouter de tampon."],
 ];
 const COMPARATIF: [string, boolean, boolean][] = [
-  ["Toujours sur le client", false, true],
-  ["Impossible à falsifier ou à tamponner en double", false, true],
+  ["Dans le téléphone du client, pas au fond d’un tiroir", false, true],
+  ["Tampons validés par l’équipe, protégés contre le double tampon", false, true],
   ["Progression visible en temps réel", false, true],
   ["Statistiques de retour des clients", false, true],
   ["Promos et relances sur le téléphone du client", false, true],
@@ -80,51 +81,79 @@ export default async function Home() {
   return (
     <>
       <TopBar sombre right={<>
-        <a href="#comment" className="masque-mobile">Comment ça marche</a>
-        <a href="#metiers" className="masque-mobile">Métiers</a>
+        <a href="#comment" className="masque-mobile masque-tablette">Comment ça marche</a>
+        <a href="#messages" className="masque-mobile">Relances</a>
         <a href="#essayer" className="masque-mobile">Démo</a>
-        <a href="#messages" className="masque-mobile">Messages</a>
         <a href="#simulateur" className="masque-mobile">Simulateur</a>
         <a href="#tarifs" className="masque-mobile">Tarifs</a>
-        <a href="#faq" className="masque-mobile">Questions</a>
+        <a href="#rendez-vous" className="masque-mobile masque-tablette">Rendez-vous</a>
         <Link href="/connexion">Se connecter</Link>
         <Link className="btn clair masque-mobile" href="/inscription">Essayer 30 jours</Link>
       </>} />
       <main>
         <section className="hero-sombre">
-          <div className="wrap-wide hero2">
-            <span className="pastille"><b>{PRICES.trialDays} jours offerts</b> Sans carte bancaire, sans engagement</span>
-            <h1>La carte de fidélité qui fait revenir vos <em>habitués.</em></h1>
-            <p className="lead">
-              Dans le téléphone de vos clients, sans appli à installer. Prête en quelques minutes : ils scannent le QR code au comptoir, votre équipe tamponne, vous choisissez le cadeau.
-            </p>
-            <div className="row">
-              <Link className="btn clair" href="/inscription">Créer ma carte <span className="fleche">→</span></Link>
-              <a className="btn fantome" href="#essayer">Essayer la démo</a>
+          <div className="wrap-wide hero3">
+            <div className="hero3-txt">
+              <span className="pastille"><b>{PRICES.trialDays} jours offerts</b> Sans carte bancaire, sans engagement</span>
+              <h1>La carte de fidélité qui fait revenir vos <em>habitués.</em></h1>
+              <p className="lead">
+                Une carte à tampons dans le téléphone de vos clients, sans appli. Votre équipe valide chaque passage, Cumul8 rappelle le cadeau et relance ceux qui ne reviennent plus.
+              </p>
+              <div className="row">
+                <Link className="btn clair" href="/inscription">Créer ma carte <span className="fleche">→</span></Link>
+                <a className="btn fantome" href="#rendez-vous">Demander une démo</a>
+              </div>
+              <p className="sous">Sans carte bancaire · {monthly}/mois après l’essai si vous continuez</p>
+              <p className="hero3-local"><a href="#apercu">Aperçu de votre carte offert</a> · Équipe basée à Toulouse, partout en France</p>
             </div>
-            <p className="sous">Sans carte bancaire · {monthly}/mois après l’essai si vous continuez</p>
-            <div className="eventail" aria-hidden="true">
-              <Mascotte pose="salut" size={220} className="mascotte-hero" />
-              {EVENTAIL.map((c, i) => (
-                <Pass key={c.name} className={`e${i}`} name={c.name} sector={c.sector} color={c.color} count={c.count} threshold={c.threshold}
-                  reward={c.reward} cardRef={c.ref} animate={false}>
-                  <div className="p-qr"><div dangerouslySetInnerHTML={{ __html: qrHero }} style={{ width: 120 }} /><span className="mono">{c.ref}</span></div>
-                </Pass>
+            <ParcoursAnime qr={qrHero} />
+          </div>
+        </section>
+
+        <div className="wrap-wide bande-confiance">
+          {["Aucune appli à installer", "Aucun matériel à acheter", "Aucun nom ni téléphone requis pour créer sa carte", `Essai ${PRICES.trialDays} jours sans carte bancaire`].map((t) => (
+            <span key={t}><Ico d="M20 6 9 17l-5-5" />{t}</span>
+          ))}
+        </div>
+
+        <section className="wrap-wide section" id="messages">
+          <div className="messages-landing">
+            <div>
+              <span className="kicker">Récompenses, rappels et relances</span>
+              <div className="section-titre" style={{ marginBottom: 24 }}>
+                <h2>Le cadeau les motive. <em>Les rappels les font revenir.</em></h2>
+                <p>Chaque passage rapproche du cadeau que vous avez choisi. Et quand la carte est ajoutée à Apple Wallet ou Google Wallet, Cumul8 envoie pour vous le rappel du cadeau oublié et la relance des absents, en notification, à votre nom.</p>
+              </div>
+              <div className="messages-liste">
+                {MESSAGES.map((m) => (
+                  <div key={m.kind} className="message-item">
+                    <span className="tag accent">{m.kind}</span>
+                    <h3>{m.titre}</h3>
+                    <p>{m.txt}</p>
+                  </div>
+                ))}
+              </div>
+              <p className="small muted" style={{ marginTop: 18 }}>Tout se règle en deux minutes dans votre espace. Promos limitées à 1 par jour et 3 par semaine, un seul rappel par cadeau, une seule relance par absence : vos clients restent contents de vous lire. Les notifications concernent les cartes ajoutées à Apple Wallet ou Google Wallet.</p>
+            </div>
+            <div className="ecran-verrou" aria-label="Exemple de notifications sur un téléphone">
+              <div className="ev-heure"><span>mardi 16 décembre</span><strong>10:02</strong></div>
+              {MESSAGES.map((m) => (
+                <div key={m.kind} className="ev-notif">
+                  <div className="ev-icone" aria-hidden="true">M</div>
+                  <div style={{ minWidth: 0 }}>
+                    <div className="ev-tete"><strong>Café Moka</strong><span>{m.quand}</span></div>
+                    <div className="ev-texte">{m.notif}</div>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
         </section>
 
-        <div className="wrap-wide bande-confiance">
-          {["Aucune appli à installer", "Aucun matériel à acheter", "Aucune donnée personnelle", `Essai ${PRICES.trialDays} jours sans carte bancaire`].map((t) => (
-            <span key={t}><Ico d="M20 6 9 17l-5-5" />{t}</span>
-          ))}
-        </div>
-
         <section className="wrap-wide section" id="comment">
           <div className="section-titre">
             <span className="kicker">Comment ça marche</span>
-            <h2>Trois gestes. <em>Zéro friction.</em></h2>
+            <h2>Trois gestes. <em>Rien à installer.</em></h2>
             <p>Pas de caisse à brancher, pas d’appli à télécharger. Une affiche au comptoir et le téléphone de votre équipe suffisent.</p>
           </div>
           <div className="grille-3">
@@ -154,6 +183,27 @@ export default async function Home() {
               </div>
               <div className="txt"><span className="num">03</span><h3>Scannez en caisse</h3><p>Depuis le téléphone de l’équipe : un scan, une confirmation. Le cadeau se débloque tout seul.</p></div>
             </div>
+          </div>
+        </section>
+
+        <section className="wrap-wide section" id="videos" style={{ paddingTop: 0 }}>
+          <div className="section-titre centre">
+            <span className="kicker">En vidéo</span>
+            <h2>Cumul8 en 30 secondes. <em>Sans le son, ça marche aussi.</em></h2>
+            <p>Les commerces des vidéos sont fictifs. Retrouvez-en d’autres sur nos comptes.</p>
+          </div>
+          <div className="videos-grille">
+            {VIDEOS.map((vd) => (
+              <figure key={vd.src} className="video-carte">
+                <video src={`/videos/${vd.src}.mp4`} poster={`/videos/${vd.src}.jpg`} controls muted playsInline preload="none" width={540} height={960} aria-label={vd.titre} />
+                <figcaption>{vd.titre}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="reseaux-liens">
+            {RESEAUX.map((r) => (
+              <a key={r.nom} className="btn secondaire" href={r.url} target="_blank" rel="noopener noreferrer">Suivre {r.compte} sur {r.nom}</a>
+            ))}
           </div>
         </section>
 
@@ -194,46 +244,12 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="wrap-wide section" id="messages" style={{ paddingTop: 0 }}>
-          <div className="messages-landing">
-            <div>
-              <span className="kicker">Messages à vos clients</span>
-              <div className="section-titre" style={{ marginBottom: 24 }}>
-                <h2>Ils ne passent pas ? <em>Rappelez-vous à eux.</em></h2>
-                <p>Ajoutée à Apple Wallet ou Google Wallet, votre carte vous laisse écrire à vos clients. Le message arrive en notification sur leur téléphone, à votre nom.</p>
-              </div>
-              <div className="messages-liste">
-                {MESSAGES.map((m) => (
-                  <div key={m.kind} className="message-item">
-                    <span className="tag accent">{m.kind}</span>
-                    <h3>{m.titre}</h3>
-                    <p>{m.txt}</p>
-                  </div>
-                ))}
-              </div>
-              <p className="small muted" style={{ marginTop: 18 }}>Tout se règle en deux minutes dans votre espace. 1 message par jour et 3 par semaine au maximum : vos clients restent contents de vous lire.</p>
-            </div>
-            <div className="ecran-verrou" aria-label="Exemple de notifications sur un téléphone">
-              <div className="ev-heure"><span>mardi 16 décembre</span><strong>10:02</strong></div>
-              {MESSAGES.map((m) => (
-                <div key={m.kind} className="ev-notif">
-                  <div className="ev-icone" aria-hidden="true">M</div>
-                  <div style={{ minWidth: 0 }}>
-                    <div className="ev-tete"><strong>Café Moka</strong><span>{m.quand}</span></div>
-                    <div className="ev-texte">{m.notif}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
         <section className="wrap-wide">
           <div className="bandeau-sombre section bandeau-simu">
             <div className="section-titre">
               <span className="kicker" style={{ color: "#FF9A80" }}>Simulateur</span>
-              <h2>Ce que vos habitués valent, <em style={{ color: "#8FA3D9" }}>dans votre métier.</em></h2>
-              <p>Garder ses clients et les faire revenir un peu plus souvent : c’est le chiffre le plus facile à gagner. Choisissez votre commerce, on part de chiffres prudents.</p>
+              <h2>Ce que la carte peut vous coûter ou rapporter, <em style={{ color: "#8FA3D9" }}>dans votre métier.</em></h2>
+              <p>Choisissez votre commerce, mettez vos chiffres et comparez trois scénarios : sans effet, 3 % ou 5 % de passages en plus. Les pertes s’affichent aussi clairement que les gains.</p>
             </div>
             <div style={{ color: "var(--encre)" }} id="simulateur"><Calculator /></div>
           </div>
@@ -303,14 +319,25 @@ export default async function Home() {
           </div>
         </section>
 
-        <section className="wrap section" id="rendez-vous" style={{ paddingTop: 0 }}>
+        <section className="wrap-wide section" id="rendez-vous" style={{ paddingTop: 0 }}>
           <div className="section-titre centre">
             <Mascotte pose="salut" size={110} style={{ margin: "0 auto 6px", display: "block" }} />
-            <span className="kicker">Démo en visio</span>
-            <h2>On vous montre tout. <em>En direct.</em></h2>
-            <p>Laissez vos coordonnées : on vous recontacte pour une démo en visio, à l’heure qui vous arrange.</p>
+            <span className="kicker">Démo ou aperçu gratuit</span>
+            <h2>On vous montre tout. <em>Avec votre carte.</em></h2>
+            <p>Une démo en visio à l’heure qui vous arrange, ou un aperçu gratuit de votre carte à vos couleurs, envoyé sous 48 h ouvrées. Équipe basée à Toulouse : autour de Toulouse, on peut aussi passer au comptoir.</p>
           </div>
-          <DemoRequestForm />
+          <div className="grille-2 formulaires">
+            <div id="apercu">
+              <h3>Recevoir un aperçu gratuit</h3>
+              <p className="muted small">Votre nom, vos couleurs, votre cadeau : vous voyez votre carte sur un téléphone avant de décider. Sans engagement.</p>
+              <DemoRequestForm kind="apercu" />
+            </div>
+            <div>
+              <h3>Demander une démo en visio</h3>
+              <p className="muted small">20 minutes pour faire le tour : la carte, le scan au comptoir, les relances et votre tableau de bord.</p>
+              <DemoRequestForm />
+            </div>
+          </div>
         </section>
 
         <section className="wrap-wide" style={{ paddingBottom: 72 }}>
