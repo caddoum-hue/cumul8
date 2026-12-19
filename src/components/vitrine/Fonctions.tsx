@@ -3,6 +3,7 @@ import { Pass } from "@/components/Pass";
 import { StampIcon } from "@/components/StampIcon";
 import { carteExemple, designExemple } from "@/lib/vitrine/cartes";
 import { Ico } from "./Icones";
+import { NOUVEAUTES } from "@/lib/vitrine/offre";
 
 const mini = carteExemple("matcha");
 
@@ -14,15 +15,15 @@ export const FONCTIONS: { id: string; cat: string; titre: string; txt: string; a
     vis: <div className="mv-progres"><div className="l"><span>6 / 8 tampons</span><span>Cadeau</span></div><div className="barre"><i /></div></div> },
   { id: "wallet", cat: "Créer", titre: "Apple Wallet et Google Wallet", txt: "La carte se range dans le téléphone, sans appli.", ancre: "creer",
     vis: <div className="mv-pile"><span className="mv-pill">Ajouter à Apple Wallet</span><span className="mv-pill g">Ajouter à Google Wallet</span></div> },
-  { id: "notifications", cat: "Faire revenir", titre: "Messages à vos clients", txt: "Une offre, une nouveauté, un horaire : sur leur écran.", ancre: "faire-revenir",
+  { id: "notifications", cat: "Faire revenir", titre: "Messages à vos clients", txt: NOUVEAUTES.groupes ? "À tous, ou à un groupe : nouveaux, réguliers, absents…" : "Une offre, une nouveauté, un horaire : sur leur écran.", ancre: "faire-revenir",
     vis: <div className="mv-bulle"><i /><span><b>Grain d’Or</b><br />Aujourd’hui, un cookie offert avec votre latte.</span></div> },
-  { id: "relances", cat: "Faire revenir", titre: "Relances automatiques", txt: "Cadeau oublié, client absent : le rappel part tout seul.", ancre: "faire-revenir",
-    vis: <div className="mv-bascule"><div>Rappel du cadeau<em /></div><div>Relance après 30 jours<em /></div></div> },
+  { id: "relances", cat: "Faire revenir", titre: "Relances automatiques", txt: NOUVEAUTES.bienvenue ? "Bienvenue, cadeau oublié, client absent : ça part tout seul." : "Cadeau oublié, client absent : le rappel part tout seul.", ancre: "faire-revenir",
+    vis: <div className="mv-bascule">{NOUVEAUTES.bienvenue && <div>Bienvenue<em /></div>}<div>Rappel du cadeau<em /></div><div>Relance après 30 jours<em /></div></div> },
   { id: "affiche", cat: "Créer", titre: "QR code et affiche", txt: "Une affiche A5 prête à imprimer pour le comptoir.", ancre: "creer",
     vis: <div className="v-mini-affiche" style={{ width: 104, padding: "10px 9px" }}><small>Carte de fidélité</small><b style={{ fontSize: ".78rem" }}>Midori</b><div style={{ display: "grid", placeItems: "center", height: 70, borderRadius: 8, background: "#EEF2FA", color: "#0B1B3F" }}><StampIcon kind="the" size={30} /></div><p>Scannez, c’est votre carte.</p></div> },
   { id: "scanner", cat: "Récompenser", titre: "Scanner au comptoir", txt: "Le téléphone de votre équipe suffit. Un scan, un tampon.", ancre: "recompenser",
     vis: <div className="mv-viseur"><span style={{ color: "#60A5FA" }}><StampIcon kind="cafe" size={40} /></span><span className="mv-toast">+1 tampon</span></div> },
-  { id: "tableau", cat: "Suivre", titre: "Tableau de bord", txt: "Cartes créées, retours, cadeaux : l’essentiel, sans jargon.", ancre: "suivre",
+  { id: "tableau", cat: "Suivre", titre: "Tableau de bord", txt: NOUVEAUTES.suiviRetours ? "Retours, cadeaux, effet de vos messages : l’essentiel, sans jargon." : "Cartes créées, retours, cadeaux : l’essentiel, sans jargon.", ancre: "suivre",
     vis: <div className="mv-barres" aria-hidden="true">{[34, 52, 40, 66, 58, 80].map((h, i) => <i key={i} style={{ height: `${h}%` }} />)}</div> },
 ];
 

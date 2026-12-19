@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PRICES, euros, yearlySavingCents } from "@/lib/pricing";
 import { TVA_MENTION } from "@/lib/legal";
 import { Ico } from "./Icones";
+import { NOUVEAUTES } from "@/lib/vitrine/offre";
 
 // Seule source des prix : src/lib/pricing.ts (aucun montant écrit en dur ici).
 const parMois = euros(Math.floor(PRICES.yearlyCents / 12)); // 199 € / 12 = 16,58 €
@@ -12,7 +13,7 @@ const moisOfferts = Math.round(yearlySavingCents / PRICES.monthlyCents); // 2
 export const INCLUS: [string, string][] = [
   ["Votre carte à vos couleurs", "Logo, photo, couleurs, tampons et récompense."],
   ["Apple Wallet et Google Wallet", "Ou simplement dans le navigateur, sans appli."],
-  ["Messages et relances", "Offre du jour, rappel du cadeau, relance des absents."],
+  ["Messages et relances", NOUVEAUTES.groupes ? "Offres à tous ou à un groupe, relances automatiques." : "Offre du jour, rappel du cadeau, relance des absents."],
   ["Scanner au comptoir", "Sur le téléphone de toute votre équipe."],
   ["Affiche A5 avec QR code", "Prête à imprimer, générée pour vous."],
   ["Tableau de bord et exports", "Retours clients, cadeaux, historique en CSV."],

@@ -6,6 +6,7 @@ import { Ico } from "@/components/vitrine/Icones";
 import { Notif, Telephone } from "@/components/vitrine/Notif";
 import { carteExemple, designExemple } from "@/lib/vitrine/cartes";
 import { PRICES } from "@/lib/pricing";
+import { NOUVEAUTES as N } from "@/lib/vitrine/offre";
 
 const DESCRIPTION = "Carte de fidélité à vos couleurs, Apple Wallet et Google Wallet, scanner au comptoir, cadeaux, messages et relances automatiques, statistiques et exports : toutes les fonctionnalités de Cumul8.";
 
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 function Capture({ src, alt, w, h, large }: { src: string; alt: string; w: number; h: number; large?: boolean }) {
   return (
     <figure style={{ margin: 0, width: "100%", display: "grid", justifyItems: "center" }}>
-      <div className={`v-capture${large ? " large" : ""}`}><Image src={src} alt={alt} width={w} height={h} sizes="(max-width: 860px) 90vw, 300px" /></div>
+      <div className={`v-capture${large ? " large" : ""}${h / w > 1.4 ? " coupe" : ""}`}><Image src={src} alt={alt} width={w} height={h} sizes="(max-width: 860px) 90vw, 300px" /></div>
       <figcaption className="v-capture-leg">Écran réel de Cumul8 (compte de test)</figcaption>
     </figure>
   );
@@ -90,7 +91,7 @@ export default function Fonctionnalites() {
             <div>
               <h3>Dans le Wallet. Sans appli.</h3>
               <p>Votre client scanne le QR code du comptoir : sa carte s’ouvre dans le navigateur. Il peut l’ajouter à Apple Wallet ou Google Wallet, déjà présents sur son téléphone.</p>
-              <Liste items={["Aucun compte, aucun mot de passe pour le client", "Aucun nom ni téléphone demandé pour créer la carte", "Un code de récupération en cas de changement de téléphone"]} />
+              <Liste items={["Aucun compte, aucun mot de passe pour le client", N.anniversaire ? "Aucun nom ni téléphone obligatoire : prénom et anniversaire restent facultatifs" : "Aucun nom ni téléphone demandé pour créer la carte", "Un code de récupération en cas de changement de téléphone"]} />
             </div>
             <div className="v-bloc-vis"><Capture src="/vitrine/carte-client.webp" alt="Carte client Cumul8 dans le navigateur" w={600} h={1026} /></div>
           </div>
@@ -134,7 +135,7 @@ export default function Fonctionnalites() {
             <div>
               <h3>Une offre, une nouveauté ? Dites-le.</h3>
               <p>Écrivez votre message, vérifiez l’aperçu, envoyez. Il arrive en notification chez les clients qui ont ajouté votre carte à Apple Wallet ou Google Wallet.</p>
-              <Liste items={["140 caractères, aperçu avant envoi", "Une offre par jour et trois par semaine au maximum, pour ne pas lasser", "Aucun coût par message"]} />
+              <Liste items={[N.groupes ? "À tous, ou à un groupe : nouveaux, réguliers, absents, proches du cadeau, cadeau à récupérer" : "140 caractères, aperçu avant envoi", "Une offre par jour et trois par semaine au maximum, pour ne pas lasser", "Aucun coût par message"]} />
             </div>
             <div className="v-bloc-vis">
               <Telephone heure="11:30" label="Exemple de notification d’un commerce fictif">
@@ -146,10 +147,50 @@ export default function Fonctionnalites() {
             <div>
               <h3>Les rappels partent tout seuls.</h3>
               <p>Un cadeau gagné mais pas récupéré ? Un client qui ne passe plus ? Réglez le délai une fois, Cumul8 envoie le message au bon moment.</p>
-              <Liste items={["Rappel du cadeau : activé par défaut, 7 jours après", "Relance des absents : après 30 jours, ou le délai de votre choix", "Un seul rappel par cadeau, une seule relance par absence"]} />
+              <Liste items={[...(N.bienvenue ? ["Bienvenue : le lendemain de l’ajout de la carte au Wallet"] : []), ...(N.plusQuUnTampon ? ["« Plus qu’un tampon » : juste après l’avant-dernier tampon"] : []), "Rappel du cadeau : activé par défaut, 7 jours après", "Relance des absents : après 30 jours, ou le délai de votre choix", "Un seul rappel par cadeau, une seule relance par absence"]} />
             </div>
             <div className="v-bloc-vis"><Capture src="/vitrine/messages.webp" alt="Réglages des messages automatiques dans Cumul8" w={820} h={362} large /></div>
           </div>
+          {N.anniversaire && (
+            <div className="v-bloc">
+              <div>
+                <h3>Pensez à leur anniversaire.</h3>
+                <p>Vos clients peuvent indiquer leur prénom et leur date d’anniversaire, s’ils le souhaitent. Activez le message d’anniversaire : il annonce le cadeau que vous avez choisi.</p>
+                <Liste items={["Prénom et date facultatifs, jamais obligatoires", "Jour et mois seulement, sans l’année", "Vous choisissez le cadeau et le texte"]} />
+              </div>
+              <div className="v-bloc-vis">
+                <Telephone heure="10:00" label="Exemple de message d’anniversaire d’un commerce fictif">
+                  <Notif carte={brunch} texte="Joyeux anniversaire Léa ! Un jus pressé vous attend chez nous cette semaine." />
+                </Telephone>
+              </div>
+            </div>
+          )}
+          {N.proximite && (
+            <div className="v-bloc">
+              <div>
+                <h3>Quand ils passent devant chez vous.</h3>
+                <p>Indiquez l’adresse de votre boutique : quand un client passe à proximité, son téléphone peut afficher votre carte sur l’écran verrouillé, avec votre message.</p>
+                <Liste items={["Sa position n’est jamais envoyée à Cumul8 ni à vous", "Jusqu’à 10 adresses par carte", "C’est le téléphone qui décide de l’afficher : rien n’est garanti"]} />
+              </div>
+              <div className="v-bloc-vis">
+                <Telephone heure="8:12" label="Exemple de carte affichée à proximité, commerce fictif">
+                  <Notif carte={coffee} texte="Vous êtes juste à côté : votre café offert vous attend." />
+                </Telephone>
+              </div>
+            </div>
+          )}
+          {N.avisGoogle && (
+            <div className="v-bloc inverse">
+              <div>
+                <h3>Vos avis Google, à portée de main.</h3>
+                <p>Ajoutez le lien de votre fiche Google : un bouton « Laisser un avis Google » apparaît sur la carte de vos clients et au dos de leur carte Wallet.</p>
+                <Liste items={["Un simple lien, sans jeu ni récompense, comme le demandent les règles de Google", "Tous vos clients le voient, satisfaits ou non"]} />
+              </div>
+              <div className="v-bloc-vis">
+                <div className="v-avis"><span className="etoiles" aria-hidden="true">★★★★★</span><b>Laisser un avis Google</b><small>Sur la carte de fidélité de votre client</small></div>
+              </div>
+            </div>
+          )}
           <p className="v-note" style={{ maxWidth: 760 }}>Les notifications concernent les cartes ajoutées à Apple Wallet ou Google Wallet. Leur affichage dépend des réglages du téléphone de chaque client. Une carte gardée dans le navigateur ne reçoit pas de notification.</p>
         </div>
       </section>
@@ -161,7 +202,7 @@ export default function Fonctionnalites() {
             <div>
               <h3>Voyez qui revient.</h3>
               <p>Cartes créées, premières visites, clients revenus un autre jour, tampons, cadeaux gagnés et utilisés, taux de deuxième visite à 30 jours. Sur la période de votre choix.</p>
-              <Liste items={["Des chiffres observés, pas des estimations", "Export CSV des cartes et des mouvements", "Gestion de l’équipe : invitations et accès révocables"]} />
+              <Liste items={["Des chiffres observés, pas des estimations", ...(N.suiviRetours ? ["Après chaque message : combien de clients sont revenus dans les 7 jours"] : []), "Export CSV des cartes et des mouvements", "Gestion de l’équipe : invitations et accès révocables"]} />
             </div>
             <div className="v-bloc-vis"><Capture src="/vitrine/statistiques.webp" alt="Tableau de bord Cumul8" w={600} h={1333} /></div>
           </div>

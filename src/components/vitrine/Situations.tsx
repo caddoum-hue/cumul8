@@ -2,9 +2,10 @@
 import { useState } from "react";
 import { carteExemple } from "@/lib/vitrine/cartes";
 import { Notif, Telephone } from "./Notif";
+import { NOUVEAUTES } from "@/lib/vitrine/offre";
 
 const SITUATIONS = [
-  { q: "Un mardi un peu trop calme ?", r: "Envoyez une offre du jour à vos habitués, en deux minutes.", carte: "coffee",
+  { q: "Un mardi un peu trop calme ?", r: NOUVEAUTES.groupes ? "Envoyez une offre du jour à tous vos habitués, ou seulement aux plus réguliers." : "Envoyez une offre du jour à vos habitués, en deux minutes.", carte: "coffee",
     notif: "Aujourd’hui, un cookie offert avec votre latte.", heure: "10:02" },
   { q: "Une cliente pas revenue depuis 30 jours ?", r: "La relance automatique part toute seule, une fois, au délai que vous avez choisi.", carte: "institut",
     notif: "Cela fait un moment ! Votre prochain rendez-vous vous rapproche de votre récompense.", heure: "10:00" },
@@ -12,6 +13,8 @@ const SITUATIONS = [
     notif: "Notre nouveau smash burger est disponible dès aujourd’hui.", heure: "11:30" },
   { q: "Un cadeau oublié ?", r: "Cumul8 rappelle à votre client que sa récompense l’attend.", carte: "coffee",
     notif: "Votre café offert vous attend toujours !", heure: "10:00" },
+  ...(NOUVEAUTES.anniversaire ? [{ q: "C’est bientôt son anniversaire ?", r: "Si votre client a donné sa date, Cumul8 lui souhaite pour vous, avec le cadeau que vous avez choisi.", carte: "brunch",
+    notif: "Joyeux anniversaire Léa ! Un jus pressé vous attend chez nous cette semaine.", heure: "10:00" }] : []),
 ];
 
 export function Situations() {

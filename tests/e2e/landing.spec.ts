@@ -1,63 +1,80 @@
 import { test, expect } from "@playwright/test";
 import { key, newCard, newEstablishment, newUser, rpc, sql } from "../db/helpers";
 
-test("landing : démo interactive, calculateur, demande de démo, SEO", async ({ page, request }) => {
+test("site vitrine : accueil, carrousel, tarif, démo, sans simulateur, SEO", async ({ page, request }) => {
   await page.goto("/?v=a");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("La carte de fidélité qui fait revenir vos habitués.");
-  await expect(page.getByText("Sans carte bancaire · 19,90 €/mois après l’essai si vous continuez")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Transformez chaque visite en envie de revenir.");
+  await expect(page.getByText("Ensuite 19,90 € par mois, sans engagement, si vous continuez.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Créer ma carte gratuitement/ }).first()).toHaveAttribute("href", "/inscription");
+  // Plus de simulateur ni de projection financière sur le site public.
+  await expect(page.getByTestId("calculator")).toHaveCount(0);
+  await expect(page.getByText(/simulateur/i)).toHaveCount(0);
+  await expect(page.locator("#simulateur")).toHaveCount(0);
 
-  // Carte de démo : 6/8 → deux achats → cadeau → utilisation → recommencer.
+  // Carrousel de cartes d'exemple : flèches et clavier.
+  const info = page.locator(".v-carrousel-info b");
+  const avant = await info.textContent();
+  await page.getByRole("button", { name: "Carte suivante" }).click();
+  await expect(info).not.toHaveText(avant!);
+  await expect(page.getByText("Commerces fictifs, cartes réalisées avec l’éditeur de Cumul8.")).toBeVisible();
+
+  // Tarif : une seule source de vérité (src/lib/pricing.ts).
+  const tarif = page.locator("#tarifs");
+  await expect(tarif.locator(".v-montant b")).toHaveText("19,90 €");
+  await tarif.getByRole("button", { name: /Annuel/ }).click();
+  await expect(tarif.locator(".v-montant b")).toHaveText("199,00 €");
+  await expect(tarif.locator(".detail")).toContainText("16,58 €");
+  await expect(tarif.locator(".detail")).toContainText("39,80 €");
+
+  // Démo : 2/5 → trois passages → cadeau → utilisation → recommencer.
   const demo = page.getByTestId("demo-card");
-  await expect(demo.getByTestId("demo-progress")).toHaveText("6 / 8");
-  await demo.getByRole("button", { name: "Simuler un achat" }).click();
-  await demo.getByRole("button", { name: "Simuler un achat" }).click();
-  await expect(demo).toContainText("Cadeau débloqué");
-  await expect(demo.getByTestId("demo-progress")).toHaveText("0 / 8");
+  await expect(demo.getByTestId("demo-progress")).toHaveText("2 / 5");
+  for (let i = 0; i < 3; i++) await demo.getByRole("button", { name: "Simuler un passage" }).click();
+  await expect(demo).toContainText("Cadeau disponible");
+  await expect(demo.getByTestId("demo-progress")).toHaveText("0 / 5");
   await demo.getByRole("button", { name: "Utiliser le cadeau" }).click();
-  await expect(demo.getByRole("button", { name: "Utiliser le cadeau" })).toHaveCount(0);
+  await expect(demo.getByRole("button", { name: "Utiliser le cadeau" })).toBeDisabled();
   await demo.getByRole("button", { name: "Recommencer" }).click();
-  await expect(demo.getByTestId("demo-progress")).toHaveText("6 / 8");
-  await demo.getByRole("button", { name: "Barbier" }).click();
-  await expect(demo).toContainText("Barbier Exemple");
-  // Parcours client animé dans le premier écran, liens réseaux, vidéos.
-  await expect(page.getByTestId("parcours-anime")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Demander une démo/ }).first()).toHaveAttribute("href", "#rendez-vous");
-  await expect(page.getByRole("link", { name: /sur Instagram/ })).toHaveAttribute("href", "https://www.instagram.com/getcumul8/");
-  await expect(page.getByRole("link", { name: /sur TikTok/ })).toHaveAttribute("href", "https://www.tiktok.com/@getcumul8");
+  await expect(demo.getByTestId("demo-progress")).toHaveText("2 / 5");
+  await demo.getByRole("button", { name: "Barber" }).click();
+  await expect(demo).toContainText("Maison Lame");
+
+  // Réseaux sociaux dans le pied de page.
+  await expect(page.locator("footer").getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/getcumul8/");
+  await expect(page.locator("footer").getByRole("link", { name: "TikTok" })).toHaveAttribute("href", "https://www.tiktok.com/@getcumul8");
+
+  // Anciens liens partagés : #apercu mène au formulaire d'aperçu, en gardant les UTM.
+  await page.goto("/?utm_source=instagram&utm_medium=dm#apercu");
+  await expect(page).toHaveURL(/\/contact\?utm_source=instagram&utm_medium=dm#apercu$/);
+  for (const [de, vers] of [["/simulateur", "/"], ["/guides", "/guide"], ["/prix", "/tarifs"]]) {
+    const r = await request.get(de, { maxRedirects: 0 });
+    expect(r.status()).toBe(308);
+    expect(r.headers().location).toBe(vers);
+  }
+
+  // Pages vitrine et vidéos.
+  for (const url of ["/fonctionnalites", "/guide", "/tarifs", "/demo", "/contact"]) expect((await request.get(url)).status()).toBe(200);
+  await page.goto("/demo");
   await expect(page.locator("#videos video")).toHaveCount(3);
-  await expect(page.getByText("Zéro triche")).toHaveCount(0);
-  await expect(page.getByText("Aucun nom ni téléphone requis pour créer sa carte")).toBeVisible();
   for (const src of await page.locator("#videos video").evaluateAll((v) => v.map((e) => (e as HTMLVideoElement).getAttribute("src")))) {
     expect((await request.get(src!)).status()).toBe(200);
   }
 
-  // Simulateur : coffee shop par défaut (120 clients/jour, 50 % d'habitués, 26 jours, 30 % d'adoption, ticket 6 €,
-  // marge 4 €, 10 tampons, cadeau à 1,50 € utilisé une fois sur deux) : 468 passages de porteurs de carte par mois.
-  const calc = page.getByTestId("calculator");
-  await expect(calc.getByRole("button", { name: /Coffee shop/ })).toHaveAttribute("aria-pressed", "true");
-  await expect(calc.getByTestId("calc-exemple")).toContainText("pas une moyenne du secteur");
-  await expect(calc.getByTestId("calc-resultat-0")).toContainText("−55 €");
-  await expect(calc.getByTestId("calc-resultat-0")).toContainText("perte");
-  await expect(calc.getByTestId("calc-ca-3")).toHaveText("84 €");
-  await expect(calc.getByTestId("calc-marge-3")).toHaveText("+56 €");
-  await expect(calc.getByTestId("calc-resultat-5")).toContainText("+37 €");
-  await expect(calc.getByTestId("calc-ca-5")).toHaveText("140 €");
-  await expect(calc.getByTestId("calc-seuil")).toContainText("3 % de passages en plus");
-  await expect(calc.getByRole("link", { name: /Tester avec mes vrais clients/ })).toHaveAttribute("href", "/inscription");
-  // Le taux d'adoption est modifiable : personne ne prend la carte → seul l'abonnement reste.
-  await calc.getByLabel(/Habitués qui prennent la carte/).fill("0");
-  await expect(calc.getByTestId("calc-resultat-5")).toContainText("−20 €");
-  await expect(calc.getByTestId("calc-seuil")).toContainText("coûte autant ou plus");
-  await calc.getByLabel(/Habitués qui prennent la carte/).fill("30");
-  // Changer de métier remet des valeurs d'exemple et un vocabulaire adaptés.
-  await calc.getByRole("button", { name: /Barbier/ }).click();
-  await expect(calc.getByLabel("Clients par jour")).toHaveValue("20");
-  await expect(calc).toContainText("taille de barbe offerte");
-  await calc.getByText("Ajuster les autres hypothèses").click();
-  await calc.getByLabel(/Tampons pour obtenir/).fill("0");
-  await expect(calc).toContainText("Corrigez les champs signalés");
+  // SEO : robots exclut les pages privées et les cartes ; en-têtes privés sur les cartes et les démos commerciales.
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Disallow: /manager");
+  expect(robots).toContain("Disallow: /e/");
+  const carte = await request.get("/carte");
+  expect(carte.headers()["x-robots-tag"]).toContain("noindex");
+  expect(carte.headers()["cache-control"]).toContain("no-store");
+  expect((await request.get("/demo/inconnu")).headers()["x-robots-tag"]).toContain("noindex");
+  expect((await request.get("/demo")).headers()["x-robots-tag"]).toBeUndefined();
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const p of ["/fonctionnalites", "/guide", "/tarifs"]) expect(sitemap).toContain(p);
+});
 
-  // Demande de démo enregistrée (non attribuée).
+test("contact : demande de démo et aperçu gratuit enregistrés", async ({ page }) => {
+  await page.goto("/contact");
   const formDemo = page.getByTestId("form-demo");
   const business = `Snack test ${Date.now()}`;
   await formDemo.getByLabel("Nom du commerce").fill(business);
@@ -83,42 +100,31 @@ test("landing : démo interactive, calculateur, demande de démo, SEO", async ({
   await expect(page.getByText(/On prépare l’aperçu/)).toBeVisible();
   const ar = await sql("select contact_name, sector, kind, city, link, logo_ok from public.demo_requests where business_name=$1", [boutique]);
   expect(ar[0]).toEqual({ contact_name: "Non précisé", sector: null, kind: "apercu", city: "Toulouse", link: "@barbertest", logo_ok: true });
-
-  // SEO : robots exclut les pages privées et les cartes ; en-têtes privés sur les cartes.
-  const robots = await (await request.get("/robots.txt")).text();
-  expect(robots).toContain("Disallow: /manager");
-  expect(robots).toContain("Disallow: /e/");
-  const carte = await request.get("/carte");
-  expect(carte.headers()["x-robots-tag"]).toContain("noindex");
-  expect(carte.headers()["cache-control"]).toContain("no-store");
 });
 
 test("test A/B de l'accroche : variante forcée par le lien, gardée dans l'onglet, sans cookie", async ({ page, context }) => {
   await page.goto("/?v=b");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vos clients sont déjà venus. Donnez-leur une raison de revenir.");
-  await expect(page.getByRole("link", { name: /Voir ma carte gratuitement/ })).toHaveAttribute("href", "#apercu");
-  await expect(page.getByRole("link", { name: /Essayer pendant 30 jours/ })).toHaveAttribute("href", "/inscription");
-  await expect(page.getByTestId("parcours-anime")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Faites de vos clients des habitués.");
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Vos clients sont déjà venus/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Faites de vos clients des habitués.");
   await page.goto("/?v=a");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("La carte de fidélité qui fait revenir vos habitués.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Transformez chaque visite en envie de revenir.");
   expect(await context.cookies()).toEqual([]);
 });
 
-test("pages métier : coffee shop et barbier", async ({ page }) => {
-  for (const [url, titre, recompense, metier] of [
-    ["/coffee-shop", /Ils passent tous les matins/, "Le 11e café offert", /Coffee shop/],
-    ["/barbier", /Une coupe toutes les 3 semaines/, "Taille de barbe offerte", /Barbier/],
+test("pages métier : coffee shop et barbier, sans simulateur", async ({ page }) => {
+  for (const [url, titre, recompense, secteur] of [
+    ["/coffee-shop", /Ils passent tous les matins/, "Le 11e café offert", "coffee%20shop"],
+    ["/barbier", /Une coupe toutes les 3 semaines/, "Taille de barbe offerte", "barbier"],
   ] as const) {
     await page.goto(url);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(titre);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-    await expect(page.locator("#recompenses")).toContainText(recompense);
-    await expect(page.getByTestId("calculator").getByRole("button", { name: metier })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("main")).toContainText(recompense);
+    await expect(page.getByTestId("calculator")).toHaveCount(0);
     await expect(page.getByTestId("demo-card")).toBeVisible();
-    await expect(page.getByTestId("form-apercu")).toBeVisible();
-    await expect(page.locator("#questions details")).toHaveCount(5);
+    await expect(page.getByRole("link", { name: "Voir ma carte en aperçu" })).toHaveAttribute("href", `/contact?secteur=${secteur}#apercu`);
+    await expect(page.locator(".v-faq details")).toHaveCount(5);
   }
 });
 

@@ -13,6 +13,7 @@ import { qrSvg } from "@/lib/qr";
 import { SITE_URL } from "@/lib/env";
 import { PRICES, euros } from "@/lib/pricing";
 import { TEST_ACCROCHE } from "@/lib/mesure";
+import { NOUVEAUTES } from "@/lib/vitrine/offre";
 
 const TITRE = "Cumul8 · La carte de fidélité digitale des commerces indépendants";
 const DESCRIPTION = "Créez votre carte de fidélité digitale, récompensez vos habitués et gardez le contact avec eux sur leur téléphone. Sans appli pour vos clients. 30 jours gratuits, sans carte bancaire.";
@@ -36,7 +37,7 @@ const FAQ: [string, string][] = [
   ["Mes clients doivent-ils télécharger une application ?", "Non. Ils scannent le QR code de votre comptoir avec l’appareil photo : la carte s’ouvre dans le navigateur. Ils peuvent ensuite l’ajouter à Apple Wallet ou Google Wallet, déjà présents sur leur téléphone."],
   ["Puis-je garder mon système de récompenses ?", "Oui. Vous choisissez ce qui donne un tampon, le nombre de tampons et le cadeau : le 11e café offert, une coupe à moitié prix, une viennoiserie… Le cadeau peut évoluer ensuite ; le nombre de tampons reste fixe une fois le premier tampon donné, par équité envers vos clients."],
   ["Comment valider un passage ?", "Votre client montre sa carte, votre équipe la scanne avec un téléphone ou une tablette et confirme. Le tampon s’ajoute, le cadeau se débloque tout seul quand la carte est pleine. Scanner l’affiche n’ajoute jamais de tampon."],
-  ["Comment fonctionnent les notifications ?", "Elles partent vers les clients qui ont ajouté votre carte à Apple Wallet ou Google Wallet : offre du jour, rappel du cadeau oublié, relance des absents. Leur affichage dépend des réglages de chaque téléphone. Pour ne pas lasser : une offre par jour et trois par semaine au maximum."],
+  ["Comment fonctionnent les notifications ?", `Elles partent vers les clients qui ont ajouté votre carte à Apple Wallet ou Google Wallet : ${NOUVEAUTES.groupes ? "une offre à tous ou à un groupe de clients" : "offre du jour"}, ${NOUVEAUTES.bienvenue ? "message de bienvenue, " : ""}rappel du cadeau oublié, relance des absents. Leur affichage dépend des réglages de chaque téléphone. Pour ne pas lasser : une offre par jour et trois par semaine au maximum.`],
   ["Ai-je besoin de matériel supplémentaire ?", "Non. Un smartphone ou une tablette avec appareil photo pour votre équipe, et l’affiche A5 générée par Cumul8, imprimée sur votre imprimante. Pas de terminal ni de caisse à brancher."],
   [`Que se passe-t-il après les ${PRICES.trialDays} jours gratuits ?`, `Rien n’est facturé automatiquement : vous choisissez de souscrire (${euros(PRICES.monthlyCents)} par mois ou ${euros(PRICES.yearlyCents)} par an) ou non. Sans souscription, vos clients ne reçoivent plus de nouveaux tampons, mais les cadeaux déjà gagnés restent utilisables et vous gardez l’accès à vos données.`],
 ];
