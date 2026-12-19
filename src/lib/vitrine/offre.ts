@@ -13,6 +13,6 @@ export const NOUVEAUTES = {
   avisGoogle: true,
   /** Prénom et date d'anniversaire facultatifs, message d'anniversaire activable par le commerçant. */
   anniversaire: true,
-  /** Carte affichée sur l'écran verrouillé près du commerce (champ locations des pass Wallet). À activer quand c'est livré et testé. */
-  proximite: false,
+  /** Carte affichée sur l'écran verrouillé près du commerce (champ locations des pass Wallet). Livré et testé (PR 27) : 1 adresse par établissement, jamais garanti. */
+  proximite: true,
 } as const;

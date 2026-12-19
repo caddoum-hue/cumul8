@@ -147,7 +147,7 @@ export default function Fonctionnalites() {
             <div>
               <h3>Les rappels partent tout seuls.</h3>
               <p>Un cadeau gagné mais pas récupéré ? Un client qui ne passe plus ? Réglez le délai une fois, Cumul8 envoie le message au bon moment.</p>
-              <Liste items={[...(N.bienvenue ? ["Bienvenue : le lendemain de l’ajout de la carte au Wallet"] : []), ...(N.plusQuUnTampon ? ["« Plus qu’un tampon » : juste après l’avant-dernier tampon"] : []), "Rappel du cadeau : activé par défaut, 7 jours après", "Relance des absents : après 30 jours, ou le délai de votre choix", "Un seul rappel par cadeau, une seule relance par absence"]} />
+              <Liste items={[...(N.bienvenue ? ["Bienvenue : le lendemain matin de l’ajout de la carte au Wallet, une seule fois"] : []), ...(N.plusQuUnTampon ? ["« Plus qu’un tampon » : juste après l’avant-dernier tampon (cartes de 3 tampons ou plus)"] : []), "Rappel du cadeau : activé par défaut, 7 jours après", "Relance des absents : après 30 jours, ou le délai de votre choix", "Un seul rappel par cadeau, une seule relance par absence"]} />
             </div>
             <div className="v-bloc-vis"><Capture src="/vitrine/messages.webp" alt="Réglages des messages automatiques dans Cumul8" w={820} h={362} large /></div>
           </div>
@@ -156,7 +156,7 @@ export default function Fonctionnalites() {
               <div>
                 <h3>Pensez à leur anniversaire.</h3>
                 <p>Vos clients peuvent indiquer leur prénom et leur date d’anniversaire, s’ils le souhaitent. Activez le message d’anniversaire : il annonce le cadeau que vous avez choisi.</p>
-                <Liste items={["Prénom et date facultatifs, jamais obligatoires", "Jour et mois seulement, sans l’année", "Vous choisissez le cadeau et le texte"]} />
+                <Liste items={["Désactivé par défaut : vous l’activez et choisissez le cadeau annoncé", "Prénom et date facultatifs, saisis par le client et supprimables à tout moment", "Jour et mois seulement, jamais l’année", "Ces informations restent privées : même vous ne les voyez pas"]} />
               </div>
               <div className="v-bloc-vis">
                 <Telephone heure="10:00" label="Exemple de message d’anniversaire d’un commerce fictif">
@@ -169,8 +169,8 @@ export default function Fonctionnalites() {
             <div className="v-bloc">
               <div>
                 <h3>Quand ils passent devant chez vous.</h3>
-                <p>Indiquez l’adresse de votre boutique : quand un client passe à proximité, son téléphone peut afficher votre carte sur l’écran verrouillé, avec votre message.</p>
-                <Liste items={["Sa position n’est jamais envoyée à Cumul8 ni à vous", "Jusqu’à 10 adresses par carte", "C’est le téléphone qui décide de l’afficher : rien n’est garanti"]} />
+                <p>Indiquez l’adresse de votre établissement : la carte peut s’afficher sur l’écran verrouillé quand votre client passe devant.</p>
+                <Liste items={["Une adresse par établissement", "Cumul8 ne connaît jamais la position de vos clients", "Le client doit avoir activé la localisation ; c’est son téléphone qui décide de l’afficher, rien n’est garanti", "Sur Android, Google choisit la distance et le texte affiché"]} />
               </div>
               <div className="v-bloc-vis">
                 <Telephone heure="8:12" label="Exemple de carte affichée à proximité, commerce fictif">
@@ -183,7 +183,7 @@ export default function Fonctionnalites() {
             <div className="v-bloc inverse">
               <div>
                 <h3>Vos avis Google, à portée de main.</h3>
-                <p>Ajoutez le lien de votre fiche Google : un bouton « Laisser un avis Google » apparaît sur la carte de vos clients et au dos de leur carte Wallet.</p>
+                <p>Ajoutez le lien de votre fiche Google : un bouton « Laisser un avis Google » apparaît sur la carte de vos clients après leur premier passage, et un lien au dos de leur carte Wallet.</p>
                 <Liste items={["Un simple lien, sans jeu ni récompense, comme le demandent les règles de Google", "Tous vos clients le voient, satisfaits ou non"]} />
               </div>
               <div className="v-bloc-vis">

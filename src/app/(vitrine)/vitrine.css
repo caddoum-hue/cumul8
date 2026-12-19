@@ -477,3 +477,7 @@ html[data-hv="b"] .vt .hv-a { display: none; }
 /* Grilles : un enfant ne doit jamais élargir sa colonne (rangées défilantes à l'intérieur) */
 .v-demo > *, .v-situations > *, .v-demo-duo > *, .v-bloc > *, .v-pas > *, .v-faq > *, .v-guide > * { min-width: 0; }
 @media (max-width: 900px) { .v-situations .v-tel { width: 240px; } }
+/* Téléphones dans les blocs Fonctionnalités : jamais plus larges que leur cadre sur mobile. */
+.v-bloc-vis { grid-template-columns: minmax(0, 1fr); }
+.v-bloc-vis .v-tel { width: min(280px, 100%); }
+@media (max-width: 860px) { .vt .v-bloc { padding: 20px; } .vt .v-bloc-vis:has(.v-tel) { padding: 14px 10px; } }
