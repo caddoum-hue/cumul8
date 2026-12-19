@@ -8,7 +8,7 @@ export async function Billing({ estId, returned }: { estId: string; returned: bo
   const sb = await supabaseServer();
   const { data: sub } = await sb.from("billing_subscriptions").select("plan, stripe_status, current_period_end, cancel_at_period_end").eq("establishment_id", estId).maybeSingle();
   return (
-    <section className="card">
+    <section className="card" id="abonnement">
       <h2>Abonnement</h2>
       {returned && <p className="alert info">Paiement en cours de vérification. L’abonnement s’affiche ici dès la confirmation de Stripe.</p>}
       {sub ? (

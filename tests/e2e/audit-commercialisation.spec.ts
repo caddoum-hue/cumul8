@@ -1,4 +1,4 @@
-import { test, expect, devices, type Page, type Browser } from "@playwright/test";
+import { test, expect, devices, type Page } from "@playwright/test";
 import { mkdirSync, writeFileSync, appendFileSync } from "node:fs";
 import path from "node:path";
 import { anon, newAdmin, newCard, newEstablishment, newUser, rpc, rpcError, sql, key } from "../db/helpers";

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll } from "vitest";
-import { anon, newAdmin, newCard, newEstablishment, newUser, rpc, rpcError, sql } from "./helpers";
+import { anon, newAdmin, newCard, newEstablishment, newUser, rpc, rpcError, sql, uid } from "./helpers";
 
 describe("Admin et Sales", () => {
   let admin: Awaited<ReturnType<typeof newAdmin>>;
@@ -75,14 +75,16 @@ describe("Admin et Sales", () => {
   });
 
   it("demande de démo entrante : visible par Admin seulement, distribuée à un commercial", async () => {
-    await rpc(anon(), "submit_demo_request", { p_business: "Café entrant", p_name: "Paul", p_contact: "paul@exemple.fr", p_sector: "cafe", p_message: null });
+    // Nom et email uniques : une demande qui correspond à un prospect existant complète sa fiche au lieu d'en créer une.
+    const t = uid();
+    await rpc(anon(), "submit_demo_request", { p_business: `Café entrant ${t}`, p_name: "Paul", p_contact: `paul-${t}@exemple.fr`, p_sector: "cafe", p_message: null });
     const { data: bySales } = await sales1.client.from("demo_requests").select("*");
     expect(bySales ?? []).toHaveLength(0);
     const reqs = await rpc<any[]>(admin.client, "admin_list_demo_requests");
-    const req = reqs.find((r) => r.business_name === "Café entrant");
+    const req = reqs.find((r) => r.business_name === `Café entrant ${t}`);
     const pid = await rpc<string>(admin.client, "admin_assign_demo_request", { p_request: req.id, p_sales: sales1.id });
     const { data: mine } = await sales1.client.from("prospects").select("business_name, source").eq("id", pid);
-    expect(mine).toEqual([{ business_name: "Café entrant", source: "site" }]);
+    expect(mine).toEqual([{ business_name: `Café entrant ${t}`, source: "site" }]);
     expect(await rpcError(admin.client, "admin_assign_demo_request", { p_request: req.id, p_sales: sales2.id })).toMatch(/not_found/);
   });
 

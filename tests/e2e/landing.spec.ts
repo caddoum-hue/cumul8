@@ -68,7 +68,7 @@ test("landing : démo interactive, calculateur, demande de démo, SEO", async ({
   const rows = await sql("select status, sector, message from public.demo_requests where business_name=$1", [business]);
   expect(rows).toEqual([{ status: "new", sector: null, message: null }]);
 
-  // Aperçu personnalisé gratuit : même table, repérable dans Admin par l'activité « Aperçu · … ».
+  // Aperçu personnalisé gratuit : même table, type et détails dans des colonnes dédiées.
   const ap = page.getByTestId("form-apercu");
   const boutique = `Barber test ${Date.now()}`;
   await ap.getByLabel("Nom du commerce").fill(boutique);
@@ -79,10 +79,8 @@ test("landing : démo interactive, calculateur, demande de démo, SEO", async ({
   await ap.getByLabel(/J’autorise Cumul8/).check();
   await ap.getByRole("button", { name: /aperçu gratuit/ }).click();
   await expect(page.getByText(/On prépare l’aperçu/)).toBeVisible();
-  const ar = await sql("select sector, message from public.demo_requests where business_name=$1", [boutique]);
-  expect(ar[0].sector).toBe("Aperçu · barbershop");
-  expect(ar[0].message).toContain("Ville : Toulouse");
-  expect(ar[0].message).toContain("utilisation autorisée");
+  const ar = await sql("select sector, kind, city, logo_ok from public.demo_requests where business_name=$1", [boutique]);
+  expect(ar[0]).toEqual({ sector: "barbershop", kind: "apercu", city: "Toulouse", logo_ok: true });
 
   // SEO : robots exclut les pages privées et les cartes ; en-têtes privés sur les cartes.
   const robots = await (await request.get("/robots.txt")).text();
