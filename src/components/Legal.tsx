@@ -32,11 +32,15 @@ export function LegalPage({ titre, children }: { titre: string; children: React.
   return (
     <>
       <TopBar right={<Link href="/">Accueil</Link>} />
-      <main className="wrap legal">
-        <h1>{titre}</h1>
-        <p className="muted small">Dernière mise à jour : {MAJ_LEGALE}</p>
-        {children}
-      </main>
+      <div className="legal-tete">
+        <div className="wrap">
+          <h1>{titre}</h1>
+          <p className="small">Dernière mise à jour : {MAJ_LEGALE}</p>
+        </div>
+      </div>
+      <div className="wrap">
+        <main className="legal legal-corps">{children}</main>
+      </div>
       <SiteFooter />
     </>
   );

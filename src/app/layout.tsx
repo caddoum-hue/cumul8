@@ -14,7 +14,7 @@ export const viewport: Viewport = { themeColor: "#FBF8F3", width: "device-width"
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr">
+    <html lang="fr" suppressHydrationWarning>
       <body>{children}<Mesure /></body>
     </html>
   );

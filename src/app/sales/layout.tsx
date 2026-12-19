@@ -1,24 +1,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { TopBar } from "@/components/TopBar";
+import { EspaceCorps, EspaceTete } from "@/components/EspaceTete";
+import { Onglets, type Onglet } from "@/components/Onglets";
 import { signOut } from "@/app/(auth)/actions";
 import "./sales.css";
 
 export const metadata: Metadata = { title: "Cumul8 Sales", robots: { index: false, follow: false } };
 
-const NAV: [string, string][] = [
-  ["/sales", "Pipeline"], ["/sales/relances", "Relances"], ["/sales/terrain", "Terrain"], ["/sales/demos", "Démos"],
-  ["/sales/simulateur", "Simulateur"], ["/sales/import", "Import"], ["/sales/tableau-de-bord", "Tableau de bord"],
+const NAV: Onglet[] = [
+  { href: "/sales", label: "Pipeline", exact: true, aussi: ["/sales/prospect"] }, { href: "/sales/relances", label: "Relances" },
+  { href: "/sales/terrain", label: "Terrain" }, { href: "/sales/demos", label: "Démos" },
+  { href: "/sales/simulateur", label: "Simulateur" }, { href: "/sales/import", label: "Import" },
+  { href: "/sales/tableau-de-bord", label: "Tableau de bord" },
 ];
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <TopBar dense right={<form action={signOut}><button className="btn secondaire compact">Déconnexion</button></form>} />
-      <nav className="crm-nav no-print" aria-label="Cumul8 Sales">
-        <div className="wrap-wide">{NAV.map(([href, label]) => <Link key={href} href={href}>{label}</Link>)}</div>
-      </nav>
-      <main className="wrap-wide crm" style={{ paddingBottom: 48 }}>{children}</main>
+      <EspaceTete libelle="Sales" accueil="/sales" onglets={<Onglets label="Cumul8 Sales" items={NAV} />} droite={<>
+        <Link href="/manager" className="espace-lien masque-mobile">Mes établissements</Link>
+        <form action={signOut}><button className="btn fantome compact">Déconnexion</button></form>
+      </>} />
+      <EspaceCorps className="crm">{children}</EspaceCorps>
     </>
   );
 }
