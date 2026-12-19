@@ -6,6 +6,7 @@ import { modele } from "@/lib/demo/modeles";
 import { requireSales } from "./access";
 import { setDemoStatus } from "./actions";
 import { CopyLink } from "./CopyLink";
+import { ShareDemo } from "@/app/demo/[token]/ShareDemo";
 
 export const metadata: Metadata = { title: "Démos · Cumul8 Sales", robots: { index: false, follow: false } };
 
@@ -60,12 +61,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ o
                   Créée le {date(d.created_at)} · {d.views === 0 ? "pas encore ouverte" : `ouverte ${d.views} fois, la dernière le ${date(d.last_viewed_at!)}`}
                   {active ? ` · expire le ${date(d.expires_at)}` : ""}
                 </p>
-                {active && <p className="code small" style={{ wordBreak: "break-all", margin: "0 0 8px" }} data-testid="demo-lien">{url}</p>}
+                {active && <p className="small mono" style={{ wordBreak: "break-all", margin: "0 0 8px" }} data-testid="demo-lien">{url}</p>}
+                {active && <ShareDemo token={d.token} name={d.business_name} url={url} compact />}
                 <div className="row">
                   {active && <>
                     <CopyLink url={url} />
                     <a className="btn secondaire compact" href={`/demo/${d.token}?apercu=1`} target="_blank" rel="noreferrer">Ouvrir</a>
-                    <a className="btn secondaire compact" href={`/demo/${d.token}/visuel.png`} download={`demo-${d.token.slice(0, 6)}.png`}>Visuel PNG</a>
                     <a className="btn secondaire compact" href={`/demo/${d.token}/affiche`} target="_blank" rel="noreferrer">Affiche A5</a>
                   </>}
                   {!d.revoked_at && <Link className="btn secondaire compact" href={`/sales/demos/${d.id}`}>Modifier</Link>}

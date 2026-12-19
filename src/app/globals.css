@@ -749,3 +749,5 @@ button[aria-current] .pe-num { background: var(--tomate); }
   .dm-tel-ecran { border-radius: 30px; min-height: 0; padding: 8px 10px 14px; }
   .dm-entete .btn { display: none; }
 }
+.dm-partage { margin: 0 0 10px; padding: 10px 12px; background: var(--sable); border-radius: 14px; }
+.dm-partage .row { gap: 6px; }
