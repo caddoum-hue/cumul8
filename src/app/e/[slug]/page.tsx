@@ -49,7 +49,7 @@ export default async function Page({ params }: Props) {
         {e.accepting || hasCard ? (
           <CreateCardButton slug={slug} color={e.brand_color} hasCard={hasCard} />
         ) : (
-          <p className="alert info">Le programme de fidélité n’est pas encore ouvert. Revenez bientôt.</p>
+          <p className="alert info">La création de cartes est momentanément en pause pour ce commerce. Renseignez-vous au comptoir.</p>
         )}
         <div className="row small muted" style={{ justifyContent: "center", gap: "6px 16px", marginTop: 16 }}>
           <span>✓ Sans application</span><span>✓ Sans mot de passe</span><span>✓ Tampon ajouté au comptoir</span>

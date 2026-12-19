@@ -9,6 +9,8 @@ import { SITE_URL } from "@/lib/env";
 import type { StaffCard } from "@/lib/types";
 import { ACCESS_SECRET_RE, SCAN_TOKEN_RE, normalizeShortCode } from "@/lib/validation";
 import { syncAllPending, syncPending } from "@/lib/wallet/service";
+import { sendEmail } from "@/lib/email/send";
+import { staffInvitation } from "@/lib/email/templates";
 
 /** Après un tampon, un cadeau ou une correction : met à jour les pass Wallet sans faire attendre le comptoir. */
 /** Après un changement de réglages : les pass de l'établissement ont été marqués par la base. */
@@ -115,8 +117,20 @@ export async function inviteStaff(_: { error?: string; ok?: string; link?: strin
   const r = await call<string>("create_invitation", { p_est: p.data.est, p_email: p.data.email });
   if (!r.ok) return { error: r.error };
   revalidatePath(`/manager/${p.data.est}`);
-  // Pas d'envoi d'email tant que le SMTP n'est pas configuré : le gérant transmet le lien lui-même.
-  return { ok: "Invitation créée (valable 7 jours, usage unique). Transmettez ce lien à votre employé :", link: `${SITE_URL}/invitation#t=${r.data}` };
+  const link = `${SITE_URL}/invitation#t=${r.data}`;
+  // L'invitation part aussi par email (si Resend est configuré) ; le lien reste affiché en secours.
+  const sb = await supabaseServer();
+  const [{ data: est }, { data: auth }] = await Promise.all([
+    sb.from("establishments").select("name").eq("id", p.data.est).maybeSingle(), sb.auth.getUser(),
+  ]);
+  const { data: me } = auth.user ? await sb.from("profiles").select("display_name").eq("id", auth.user.id).maybeSingle() : { data: null };
+  const sent = await sendEmail(staffInvitation({ to: p.data.email, business: est?.name ?? "votre commerce", inviter: me?.display_name, link }));
+  return {
+    ok: sent
+      ? `Invitation envoyée par email à ${p.data.email} (valable 7 jours, usage unique). Vous pouvez aussi lui transmettre ce lien :`
+      : "Invitation créée (valable 7 jours, usage unique). Transmettez ce lien à votre employé :",
+    link,
+  };
 }
 
 export async function revokeMember(estId: string, userId: string): Promise<ActionResult> {

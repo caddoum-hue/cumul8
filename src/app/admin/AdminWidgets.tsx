@@ -36,7 +36,7 @@ export function EstablishmentsTable({ rows }: { rows: Est[] }) {
   );
 }
 
-type Req = { id: string; business_name: string; contact_name: string; contact: string; sector: string | null; status: string; created_at: string };
+type Req = { id: string; business_name: string; contact_name: string; contact: string; sector: string | null; status: string; created_at: string; kind?: "demo" | "apercu"; city?: string | null; link?: string | null; logo_ok?: boolean };
 type Sales = { user_id: string; email: string; revoked_at: string | null; prospects: number };
 export function DemoRequests({ rows, sales }: { rows: Req[]; sales: Sales[] }) {
   const [pending, start] = useTransition();
@@ -51,12 +51,14 @@ export function DemoRequests({ rows, sales }: { rows: Req[]; sales: Sales[] }) {
         <thead><tr><th>Date</th><th>Commerce</th><th>Contact</th><th>Statut</th><th>Attribuer à</th></tr></thead>
         <tbody>{rows.map((r) => (
           <tr key={r.id}>
-            <td>{fmt(r.created_at)}</td><td>{r.business_name} <span className="small muted">{r.sector}</span></td>
+            <td>{fmt(r.created_at)}</td><td>{r.business_name} <span className="small muted">{r.sector}</span>
+              {r.kind === "apercu" && <span className="tag accent">Aperçu{r.logo_ok ? " · logo OK" : " · sans logo"}</span>}
+              {(r.city || r.link) && <div className="small muted">{[r.city, r.link].filter(Boolean).join(" · ")}</div>}</td>
             <td className="small">{r.contact_name} · {r.contact}</td><td>{r.status === "new" ? "Nouvelle" : "Attribuée"}</td>
             <td>{r.status === "new" && (active.length ? (
               <select aria-label={`Attribuer ${r.business_name}`} defaultValue="" disabled={pending} onChange={(e) => {
                 const v = e.target.value; if (!v) return;
-                start(async () => { const x = await assignDemoRequest(r.id, v); setMsg(x.ok ? "Prospect créé et attribué." : x.error); router.refresh(); });
+                start(async () => { const x = await assignDemoRequest(r.id, v); setMsg(x.ok ? "Demande envoyée dans le CRM (fiche créée, ou complétée si le commerce y était déjà)." : x.error); router.refresh(); });
               }}>
                 <option value="">Choisir…</option>
                 {active.map((s) => <option key={s.user_id} value={s.user_id}>{s.email}</option>)}

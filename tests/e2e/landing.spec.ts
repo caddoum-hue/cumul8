@@ -81,12 +81,8 @@ test("landing : démo interactive, calculateur, demande de démo, SEO", async ({
   await ap.getByLabel("Ville").fill("Toulouse");
   await ap.getByRole("button", { name: /aperçu gratuit/ }).click();
   await expect(page.getByText(/On prépare l’aperçu/)).toBeVisible();
-  const ar = await sql("select contact_name, sector, message from public.demo_requests where business_name=$1", [boutique]);
-  expect(ar[0].contact_name).toBe("Non précisé");
-  expect(ar[0].sector).toBe("Aperçu · à préciser");
-  expect(ar[0].message).toContain("Instagram ou site : @barbertest");
-  expect(ar[0].message).toContain("Ville : Toulouse");
-  expect(ar[0].message).toContain("utilisation autorisée");
+  const ar = await sql("select contact_name, sector, kind, city, link, logo_ok from public.demo_requests where business_name=$1", [boutique]);
+  expect(ar[0]).toEqual({ contact_name: "Non précisé", sector: null, kind: "apercu", city: "Toulouse", link: "@barbertest", logo_ok: true });
 
   // SEO : robots exclut les pages privées et les cartes ; en-têtes privés sur les cartes.
   const robots = await (await request.get("/robots.txt")).text();
