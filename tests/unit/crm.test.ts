@@ -6,8 +6,8 @@ import { toCsv } from "@/lib/csv";
 const HEADER = "nom_commerce,secteur,ville,quartier,adresse,code_postal,latitude,longitude,site_internet,instagram,telephone_pro,email_pro,source_nom,source_url,date_verification,potentiel,justification_potentiel,tournee,canal_acquisition,statut,commercial,derniere_interaction,prochaine_action,objections,notes,lien_demo,opposition_prospection";
 
 describe("CRM : lecture CSV", () => {
-  it("13 statuts dans l'ordre du pipeline", () => {
-    expect(STAGES.map(([k]) => k)).toEqual(["a_qualifier", "a_contacter", "contacte", "reponse_recue", "demo_demandee", "demo_envoyee", "rendez_vous", "essai_active", "premier_client", "actif", "abonnement_payant", "perdu", "ne_plus_contacter"]);
+  it("14 statuts dans l'ordre du pipeline", () => {
+    expect(STAGES.map(([k]) => k)).toEqual(["a_qualifier", "a_contacter", "contacte", "reponse_recue", "interesse", "demo_demandee", "demo_envoyee", "demo_realisee", "essai_active", "premier_client", "actif", "abonnement_payant", "perdu", "ne_plus_contacter"]);
   });
 
   it("guillemets, virgules et retours à la ligne dans une cellule ; BOM ; point-virgule détecté", () => {

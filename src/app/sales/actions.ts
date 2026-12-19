@@ -16,6 +16,7 @@ function message(e: { message: string } | null) {
   const code = errorCode(e?.message);
   if (code === "unknown" && e?.message.includes("prospect_duplicate")) return "Ce commerce est déjà dans le CRM (même nom et code postal, téléphone, email, site ou Instagram).";
   if (e?.message.includes("prospect_opposed")) return "Ce commerce a demandé à ne plus être contacté.";
+  if (e?.message.includes("already_linked")) return "Ce compte commerçant est déjà lié à un autre prospect.";
   if (e?.message.includes("rule_validated")) return "Une règle validée ne se modifie plus : archivez-la et créez-en une nouvelle.";
   return frenchError(code);
 }
@@ -33,11 +34,16 @@ export async function saveProspect(_: State, form: FormData): Promise<State> {
     potential_reason: f("potential_reason"), route: f("route"), source: f("source") || "terrain",
     stage: f("stage") || "a_qualifier", do_not_contact: form.get("do_not_contact") === "on", objections: f("objections"),
     notes: f("notes"), next_action: f("next_action"), next_action_on: f("next_action_on"), demo_url: f("demo_url") ? normalizeUrl(f("demo_url")) : "",
+    message_variant: f("message_variant"), lost_reason: f("lost_reason"), is_test: form.get("is_test") === "on",
   });
   if (!parsed.success) return { error: `Vérifiez : ${parsed.error.issues.map((i) => i.message).join(", ")}.` };
   if (id && !uuid.safeParse(id).success) return { error: frenchError("invalid_input") };
   const sb = await supabaseServer();
-  const { data, error } = await sb.rpc("sales_save_prospect", { p_id: id || null, p_data: parsed.data });
+  const est = f("establishment_id");
+  if (est && !uuid.safeParse(est).success) return { error: frenchError("invalid_input") };
+  // Le lien vers un compte commerçant n'est pris en compte que pour Admin (revérifié en base).
+  const p_data = form.has("establishment_id") ? { ...parsed.data, establishment_id: est } : parsed.data;
+  const { data, error } = await sb.rpc("sales_save_prospect", { p_id: id || null, p_data });
   if (error) return { error: message(error) };
   revalidatePath("/sales", "layout");
   if (!id) redirect(`/sales/prospect/${data}`);
@@ -46,14 +52,14 @@ export async function saveProspect(_: State, form: FormData): Promise<State> {
 
 const interactionSchema = z.object({
   prospect: uuid, kind: z.enum(["appel", "email", "dm", "visite", "rendez_vous", "reponse", "autre"]),
-  summary: z.string().trim().max(1000), stage: z.union([z.literal(""), z.enum(STAGE_KEYS)]),
+  summary: z.string().trim().max(1000), stage: z.union([z.literal(""), z.enum(STAGE_KEYS)]), variant: z.string().trim().max(60).optional(),
 });
 /** Journal : visite, appel, DM... avec changement d'étape facultatif. */
 export async function logInteraction(_: State, form: FormData): Promise<State> {
   const p = interactionSchema.safeParse(Object.fromEntries(form));
   if (!p.success) return { error: frenchError("invalid_input") };
   const sb = await supabaseServer();
-  const { error } = await sb.rpc("sales_log_interaction", { p_prospect: p.data.prospect, p_kind: p.data.kind, p_summary: p.data.summary, p_stage: p.data.stage });
+  const { error } = await sb.rpc("sales_log_interaction", { p_prospect: p.data.prospect, p_kind: p.data.kind, p_summary: p.data.summary, p_stage: p.data.stage, p_variant: p.data.variant ?? "" });
   if (error) return { error: message(error) };
   const due = String(form.get("relance_on") ?? "");
   if (isoDate.safeParse(due).success) {
