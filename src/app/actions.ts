@@ -40,7 +40,7 @@ export async function submitDemoRequest(_: { ok?: string; error?: string } | und
     ({ error } = await sb.rpc("submit_demo_request", { p_business: d.business, p_name: nom, p_contact: d.contact, p_sector: sector, p_message: message }));
   }
   if (error) return { error: frenchError(errorCode(error.message)) };
-  const mail: DemoRequestMail = { kind: d.kind, business: d.business, name: nom, contact: d.contact, sector: d.sector, city: d.city, link: d.link, logoOk: d.logoOk };
+  const mail: DemoRequestMail = { kind: d.kind, business: d.business, name: d.name.length >= 2 ? d.name : "", contact: d.contact, sector: d.sector, city: d.city, link: d.link, logoOk: d.logoOk };
   // Alerte interne et accusé de réception après la réponse : un email lent ou en échec ne bloque pas le formulaire.
   after(async () => {
     await sendEmail(demoAlert(mail, ALERT_EMAIL));

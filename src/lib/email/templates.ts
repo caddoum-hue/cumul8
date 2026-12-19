@@ -44,7 +44,7 @@ export type DemoRequestMail = {
 export function demoAlert(r: DemoRequestMail, to: string): Email {
   const what = r.kind === "apercu" ? "Aperçu gratuit" : "Démo en visio";
   const rows: [string, string][] = [
-    ["Demande", what], ["Commerce", r.business], ["Contact", `${r.name} · ${r.contact}`],
+    ["Demande", what], ["Commerce", r.business], ["Contact", r.name ? `${r.name} · ${r.contact}` : r.contact],
     ["Activité", r.sector || "non précisée"], ["Ville", r.city || "non précisée"], ["Instagram ou site", r.link || "non précisé"],
   ];
   if (r.kind === "apercu") rows.push(["Logo", r.logoOk ? "utilisation autorisée" : "non autorisé (aperçu sans logo)"]);
@@ -69,9 +69,9 @@ export function demoAck(r: DemoRequestMail): Email {
   const apercu = r.kind === "apercu";
   const title = apercu ? "On prépare l’aperçu de votre carte" : "Votre demande de démo est bien reçue";
   const body = apercu
-    ? p(`Bonjour ${esc(r.name)},`) + p(`Merci pour votre demande. On prépare un aperçu de la carte de fidélité de <strong>${esc(r.business)}</strong>, à vos couleurs, et on vous l’envoie sous 48 h ouvrées.`)
+    ? p(`Bonjour${r.name ? ` ${esc(r.name)}` : ""},`) + p(`Merci pour votre demande. On prépare un aperçu de la carte de fidélité de <strong>${esc(r.business)}</strong>, à vos couleurs, et on vous l’envoie sous 48 h ouvrées.`)
       + p("C’est une maquette : aucun compte n’est créé et rien n’est publié sans votre accord.")
-    : p(`Bonjour ${esc(r.name)},`) + p(`Merci pour votre demande de démo pour <strong>${esc(r.business)}</strong>. On vous recontacte très vite pour fixer un créneau de 20 minutes en visio.`);
+    : p(`Bonjour${r.name ? ` ${esc(r.name)}` : ""},`) + p(`Merci pour votre demande de démo pour <strong>${esc(r.business)}</strong>. On vous recontacte très vite pour fixer un créneau de 20 minutes en visio.`);
   return {
     to: r.contact, tag: apercu ? "accuse-apercu" : "accuse-demo", subject: `${title} · Cumul8`,
     html: layout({
@@ -79,7 +79,7 @@ export function demoAck(r: DemoRequestMail): Email {
       body: body + p("Une question d’ici là ? Répondez simplement à cet email."),
       footnote: "Vous recevez cet email parce que vous avez rempli un formulaire sur getcumul8.com. Aucune prospection automatique : nous ne vous écrirons que pour répondre à votre demande.",
     }),
-    text: `${title}\n\nBonjour ${r.name},\n\n${apercu ? `On prépare un aperçu de la carte de ${r.business} et on vous l'envoie sous 48 h ouvrées. Aucun compte n'est créé sans votre accord.` : `On vous recontacte très vite pour fixer une démo de 20 minutes pour ${r.business}.`}\n\nUne question ? Répondez à cet email.\n\nCumul8 · getcumul8.com`,
+    text: `${title}\n\nBonjour${r.name ? ` ${r.name}` : ""},\n\n${apercu ? `On prépare un aperçu de la carte de ${r.business} et on vous l'envoie sous 48 h ouvrées. Aucun compte n'est créé sans votre accord.` : `On vous recontacte très vite pour fixer une démo de 20 minutes pour ${r.business}.`}\n\nUne question ? Répondez à cet email.\n\nCumul8 · getcumul8.com`,
   };
 }
 

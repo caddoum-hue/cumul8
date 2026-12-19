@@ -14,6 +14,11 @@ describe("emails", () => {
     expect(m.html).toContain("&lt;script&gt;");
     expect(m.replyTo).toBe("ines@cafe.fr");
     expect(demoAck(req).to).toBe("ines@cafe.fr");
+    // Formulaire court sans prénom : « Bonjour, » tout court.
+    const anonyme = demoAck({ ...req, name: "" });
+    expect(anonyme.html).toContain("Bonjour,");
+    expect(anonyme.text).toContain("Bonjour,");
+    expect(demoAlert({ ...req, name: "" }, "a@b.fr").html).toContain("font-weight:600;\">ines@cafe.fr</td>");
   });
 
   it("rappels de fin d'essai : lien vers l'abonnement, prix, pas de prélèvement automatique", () => {
