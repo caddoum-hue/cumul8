@@ -13,11 +13,13 @@ const LIENS = [
 
 export function Entete() {
   const chemin = usePathname();
-  const [ouvert, setOuvert] = useState(false);
-  useEffect(() => { setOuvert(false); }, [chemin]);
+  // Le menu mobile se referme tout seul en changeant de page : il n'est ouvert que pour la page où on l'a ouvert.
+  const [ouvertSur, setOuvertSur] = useState<string | null>(null);
+  const ouvert = ouvertSur === chemin;
+  const setOuvert = (o: boolean) => setOuvertSur(o ? chemin : null);
   useEffect(() => {
     if (!ouvert) return;
-    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOuvert(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOuvertSur(null); };
     document.addEventListener("keydown", esc);
     return () => document.removeEventListener("keydown", esc);
   }, [ouvert]);
@@ -36,12 +38,12 @@ export function Entete() {
             <Link className="connexion" href="/connexion">Se connecter</Link>
             <Link className="v-btn principal petit" href="/inscription" data-mesure="cta_essai">Créer ma carte</Link>
             <button type="button" className="v-burger" aria-expanded={ouvert} aria-controls="menu-mobile" aria-label={ouvert ? "Fermer le menu" : "Ouvrir le menu"}
-              onClick={() => setOuvert((o) => !o)}>
+              onClick={() => setOuvert(!ouvert)}>
               <Ico n={ouvert ? "fermer" : "menu"} size={22} />
             </button>
           </div>
         </div>
-        <nav id="menu-mobile" className="v-menu-mobile" hidden={!ouvert} aria-label="Menu">
+        <nav id="menu-mobile" className="v-menu-mobile" hidden={!ouvert} aria-label="Menu" onClick={(e) => { if ((e.target as Element).closest("a")) setOuvert(false); }}>
           <Link href="/" aria-current={courant("/")}>Accueil</Link>
           {LIENS.map((l) => <Link key={l.href} href={l.href} aria-current={courant(l.href)}>{l.label}</Link>)}
           <Link href="/demo" aria-current={courant("/demo")}>Démo</Link>

@@ -1,0 +1,186 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { Pass } from "@/components/Pass";
+import { Ico } from "@/components/vitrine/Icones";
+import { Notif, Telephone } from "@/components/vitrine/Notif";
+import { carteExemple, designExemple } from "@/lib/vitrine/cartes";
+import { PRICES } from "@/lib/pricing";
+
+const DESCRIPTION = "Carte de fidélité à vos couleurs, Apple Wallet et Google Wallet, scanner au comptoir, cadeaux, messages et relances automatiques, statistiques et exports : toutes les fonctionnalités de Cumul8.";
+
+export const metadata: Metadata = {
+  title: "Fonctionnalités de la carte de fidélité digitale",
+  description: DESCRIPTION,
+  alternates: { canonical: "/fonctionnalites" },
+  openGraph: { type: "website", locale: "fr_FR", siteName: "Cumul8", url: "/fonctionnalites", title: "Cumul8 · Créer, récompenser, faire revenir, suivre", description: DESCRIPTION },
+};
+
+function Capture({ src, alt, w, h, large }: { src: string; alt: string; w: number; h: number; large?: boolean }) {
+  return (
+    <figure style={{ margin: 0, width: "100%", display: "grid", justifyItems: "center" }}>
+      <div className={`v-capture${large ? " large" : ""}`}><Image src={src} alt={alt} width={w} height={h} sizes="(max-width: 860px) 90vw, 300px" /></div>
+      <figcaption className="v-capture-leg">Écran réel de Cumul8 (compte de test)</figcaption>
+    </figure>
+  );
+}
+
+const Liste = ({ items }: { items: string[] }) => (
+  <ul>{items.map((t) => <li key={t}><Ico n="check" size={16} />{t}</li>)}</ul>
+);
+
+const PILIERS = [
+  { id: "creer", n: "01", titre: "Créer", sous: "Une carte qui vous ressemble, prête en quelques minutes." },
+  { id: "recompenser", n: "02", titre: "Récompenser", sous: "Un scan au comptoir, un tampon, un cadeau mérité." },
+  { id: "faire-revenir", n: "03", titre: "Faire revenir", sous: "Le bon message, sur le téléphone de vos habitués." },
+  { id: "suivre", n: "04", titre: "Suivre", sous: "Ce qui se passe vraiment, en chiffres simples." },
+];
+
+export default function Fonctionnalites() {
+  const brunch = carteExemple("brunch");
+  const pizza = carteExemple("pizzeria");
+  const coffee = carteExemple("coffee");
+  const tete = (id: string) => {
+    const p = PILIERS.find((x) => x.id === id)!;
+    return (
+      <div className="v-pilier-tete">
+        <span className="n" aria-hidden="true">{p.n}</span>
+        <div><h2>{p.titre}</h2><p>{p.sous}</p></div>
+      </div>
+    );
+  };
+  return (
+    <>
+      <section className="v-page-tete">
+        <div className="v-halo" aria-hidden="true" />
+        <div className="v-wrap" style={{ position: "relative" }}>
+          <span className="v-kicker">Fonctionnalités</span>
+          <h1>Tout pour faire revenir <span className="accent">vos habitués.</span></h1>
+          <p>Quatre gestes, un seul abonnement. Uniquement des fonctionnalités disponibles aujourd’hui.</p>
+          <nav className="v-ancres" aria-label="Sections">
+            {PILIERS.map((p) => <a key={p.id} href={`#${p.id}`}><b>{p.n}</b>{p.titre}</a>)}
+          </nav>
+        </div>
+      </section>
+
+      <section className="v-section v-pilier" id="creer" style={{ paddingTop: 24 }}>
+        <div className="v-wrap">
+          {tete("creer")}
+          <div className="v-bloc">
+            <div>
+              <h3>Votre carte, à votre image.</h3>
+              <p>Importez votre logo et une photo de votre boutique, choisissez vos couleurs et le pictogramme des tampons. L’aperçu montre la carte telle que vos clients la verront.</p>
+              <Liste items={["Aperçu en direct : iPhone, Android et navigateur", "Les changements s’appliquent aussi aux cartes déjà installées", "14 pictogrammes de tampons : café, pizza, ciseaux, fleur…"]} />
+            </div>
+            <div className="v-bloc-vis"><Capture src="/vitrine/personnaliser.webp" alt="Écran Personnaliser ma carte de Cumul8" w={600} h={1026} /></div>
+          </div>
+          <div className="v-bloc inverse">
+            <div>
+              <h3>Vos règles, votre récompense.</h3>
+              <p>Vous décidez de l’achat qui donne un tampon, du nombre de tampons et du cadeau. Vos conditions s’affichent sur la carte.</p>
+              <Liste items={["Le 11e café offert, une coupe à moitié prix, un dessert…", "Les tampons en trop sont gardés après chaque cadeau", "Le nombre de tampons reste fixe après le premier tampon, par équité"]} />
+            </div>
+            <div className="v-bloc-vis">
+              <div style={{ width: 290, maxWidth: "100%" }}>
+                <Pass name={brunch.nom} color={brunch.bg} sector={brunch.icon} count={5} threshold={brunch.seuil} reward={brunch.cadeau} animate={false} design={designExemple(brunch)} />
+              </div>
+            </div>
+          </div>
+          <div className="v-bloc">
+            <div>
+              <h3>Dans le Wallet. Sans appli.</h3>
+              <p>Votre client scanne le QR code du comptoir : sa carte s’ouvre dans le navigateur. Il peut l’ajouter à Apple Wallet ou Google Wallet, déjà présents sur son téléphone.</p>
+              <Liste items={["Aucun compte, aucun mot de passe pour le client", "Aucun nom ni téléphone demandé pour créer la carte", "Un code de récupération en cas de changement de téléphone"]} />
+            </div>
+            <div className="v-bloc-vis"><Capture src="/vitrine/carte-client.webp" alt="Carte client Cumul8 dans le navigateur" w={600} h={1026} /></div>
+          </div>
+          <div className="v-bloc inverse">
+            <div>
+              <h3>Votre affiche, prête à imprimer.</h3>
+              <p>Cumul8 génère une affiche A5 avec votre QR code, votre nom et votre règle de fidélité. Vous l’imprimez et la posez près de la caisse.</p>
+              <Liste items={["Format A5, sur votre imprimante", "Le même QR code pour tous vos clients", "Scanner l’affiche ouvre la carte, sans ajouter de tampon"]} />
+            </div>
+            <div className="v-bloc-vis"><Capture src="/vitrine/affiche.webp" alt="Affiche A5 générée par Cumul8, QR code flouté" w={600} h={949} /></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="v-section v-pilier" id="recompenser">
+        <div className="v-wrap">
+          {tete("recompenser")}
+          <div className="v-bloc">
+            <div>
+              <h3>Un scan, un tampon.</h3>
+              <p>Votre équipe ouvre le scanner sur le téléphone ou la tablette de la boutique et vise la carte du client. Elle confirme l’achat : le tampon s’ajoute en direct sur la carte.</p>
+              <Liste items={["Toute votre équipe au comptoir, chacun avec son accès", "Protection contre le double tampon, annulation possible", "Saisie du code si l’appareil photo ne lit pas la carte"]} />
+            </div>
+            <div className="v-bloc-vis"><Capture src="/vitrine/tampon.webp" alt="Écran du scanner Cumul8 : tampon ajouté" w={600} h={718} /></div>
+          </div>
+          <div className="v-bloc inverse">
+            <div>
+              <h3>Le cadeau se débloque tout seul.</h3>
+              <p>Quand la carte est pleine, le cadeau apparaît côté client et côté comptoir. Votre équipe le remet en un geste, et la carte repart pour un tour.</p>
+              <Liste items={["Cadeau visible sur la carte du client", "Bouton « Remettre le cadeau » au comptoir", "Historique de chaque tampon et de chaque cadeau"]} />
+            </div>
+            <div className="v-bloc-vis"><Capture src="/vitrine/cadeau.webp" alt="Écran du scanner Cumul8 : cadeau débloqué" w={600} h={1022} /></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="v-section v-pilier" id="faire-revenir">
+        <div className="v-wrap">
+          {tete("faire-revenir")}
+          <div className="v-bloc">
+            <div>
+              <h3>Une offre, une nouveauté ? Dites-le.</h3>
+              <p>Écrivez votre message, vérifiez l’aperçu, envoyez. Il arrive en notification chez les clients qui ont ajouté votre carte à Apple Wallet ou Google Wallet.</p>
+              <Liste items={["140 caractères, aperçu avant envoi", "Une offre par jour et trois par semaine au maximum, pour ne pas lasser", "Aucun coût par message"]} />
+            </div>
+            <div className="v-bloc-vis">
+              <Telephone heure="11:30" label="Exemple de notification d’un commerce fictif">
+                <Notif carte={pizza} texte="Ce soir seulement : la margherita à 8 €. À tout à l’heure ?" />
+              </Telephone>
+            </div>
+          </div>
+          <div className="v-bloc inverse">
+            <div>
+              <h3>Les rappels partent tout seuls.</h3>
+              <p>Un cadeau gagné mais pas récupéré ? Un client qui ne passe plus ? Réglez le délai une fois, Cumul8 envoie le message au bon moment.</p>
+              <Liste items={["Rappel du cadeau : activé par défaut, 7 jours après", "Relance des absents : après 30 jours, ou le délai de votre choix", "Un seul rappel par cadeau, une seule relance par absence"]} />
+            </div>
+            <div className="v-bloc-vis"><Capture src="/vitrine/messages.webp" alt="Réglages des messages automatiques dans Cumul8" w={820} h={362} large /></div>
+          </div>
+          <p className="v-note" style={{ maxWidth: 760 }}>Les notifications concernent les cartes ajoutées à Apple Wallet ou Google Wallet. Leur affichage dépend des réglages du téléphone de chaque client. Une carte gardée dans le navigateur ne reçoit pas de notification.</p>
+        </div>
+      </section>
+
+      <section className="v-section v-pilier" id="suivre">
+        <div className="v-wrap">
+          {tete("suivre")}
+          <div className="v-bloc">
+            <div>
+              <h3>Voyez qui revient.</h3>
+              <p>Cartes créées, premières visites, clients revenus un autre jour, tampons, cadeaux gagnés et utilisés, taux de deuxième visite à 30 jours. Sur la période de votre choix.</p>
+              <Liste items={["Des chiffres observés, pas des estimations", "Export CSV des cartes et des mouvements", "Gestion de l’équipe : invitations et accès révocables"]} />
+            </div>
+            <div className="v-bloc-vis"><Capture src="/vitrine/statistiques.webp" alt="Tableau de bord Cumul8" w={600} h={1333} /></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="v-wrap">
+        <div className="v-final">
+          <div style={{ width: 260, margin: "0 auto 26px" }}>
+            <Pass name={coffee.nom} color={coffee.bg} sector={coffee.icon} count={coffee.tampons} threshold={coffee.seuil} reward={coffee.cadeau} animate={false} design={designExemple(coffee)} />
+          </div>
+          <h2>À vous de <span className="accent">créer la vôtre.</span></h2>
+          <p>{PRICES.trialDays} jours gratuits. Sans carte bancaire. Tout est inclus.</p>
+          <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+            <Link className="v-btn principal" href="/inscription" data-mesure="cta_essai">Créer ma carte gratuitement <span className="fl"><Ico n="fleche" size={16} /></span></Link>
+            <Link className="v-btn secondaire" href="/tarifs">Voir le tarif</Link>
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
