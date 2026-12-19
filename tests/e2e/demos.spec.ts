@@ -46,7 +46,7 @@ test("un commercial crée une démo personnalisée et le prospect la parcourt", 
   const m = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
   const res = await m.goto(`/demo/${token}`);
   expect(res!.headers()["x-robots-tag"]).toContain("noindex");
-  await expect(m.getByTestId("demo-fictive")).toContainText("DÉMO FICTIVE");
+  await expect(m.getByTestId("demo-fictive")).toContainText("APERÇU · DÉMO FICTIVE");
   await expect(m.getByRole("heading", { level: 1 })).toContainText("Barber Saint-Cyprien");
   await expect(m.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await shot(m, "d3-demo-mobile-haut", false);
@@ -72,7 +72,20 @@ test("un commercial crée une démo personnalisée et le prospect la parcourt", 
   const img = await request.get(`/demo/${token}/visuel.png`);
   expect(img.status()).toBe(200);
   expect(img.headers()["content-type"]).toBe("image/png");
+  const size = (b: Buffer) => [b.readUInt32BE(16), b.readUInt32BE(20)];
+  expect(size(await img.body())).toEqual([1080, 1350]);
   if (out) (await import("node:fs")).writeFileSync(`${out}/d6-visuel-a-partager.png`, await img.body());
+  const story = await request.get(`/demo/${token}/visuel.png?format=story`);
+  expect(story.status()).toBe(200);
+  expect(size(await story.body())).toEqual([1080, 1920]);
+  if (out) (await import("node:fs")).writeFileSync(`${out}/d8-visuel-story.png`, await story.body());
+
+  // Partage depuis Sales : WhatsApp et email préremplis avec le lien privé, présenté comme un aperçu.
+  const wa = decodeURIComponent((await p.getByTestId("demo-whatsapp").first().getAttribute("href"))!);
+  expect(wa).toContain(url);
+  expect(wa).toContain("aperçu");
+  expect(await p.getByTestId("demo-email").first().getAttribute("href")).toMatch(/^mailto:\?subject=/);
+  expect(await p.getByTestId("demo-png-story").first().getAttribute("href")).toBe(`/demo/${token}/visuel.png?format=story`);
 
   const a = await (await browser.newContext()).newPage();
   await a.goto(`/demo/${token}/affiche`);

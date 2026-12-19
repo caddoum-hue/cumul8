@@ -7,6 +7,7 @@ import { Calculator } from "@/components/landing/Calculator";
 import { DemoRequestForm } from "@/components/landing/DemoRequestForm";
 import { ParcoursAnime } from "@/components/landing/ParcoursAnime";
 import { RESEAUX } from "@/lib/reseaux";
+import { TEST_ACCROCHE } from "@/lib/mesure";
 import { Pass } from "@/components/Pass";
 import { qrSvg } from "@/lib/qr";
 import { METIERS } from "@/lib/metiers";
@@ -35,7 +36,7 @@ const FAQ: [string, string][] = [
   ["Puis-je envoyer des messages à mes clients ?", "Oui, aux clients qui ont ajouté leur carte à Apple Wallet ou Google Wallet : une promo ou une nouveauté quand vous voulez, un rappel automatique du cadeau à récupérer et, si vous l’activez, une relance des clients absents. Ils reçoivent une notification sur leur téléphone. Une carte restée dans le navigateur ne reçoit pas de notification. Pour ne pas les lasser : 1 promo par jour et 3 par semaine au maximum, un seul rappel par cadeau, une seule relance par absence."],
   ["Mon client doit-il installer une application ?", "Non. Il scanne le QR code de l’affiche avec l’appareil photo et sa carte s’ouvre dans le navigateur. Il peut l’ajouter à son écran d’accueil."],
   ["Et si le client perd sa carte ou change de téléphone ?", "À la création, la carte fournit un code de récupération et un lien privé. Avec l’un des deux, le client retrouve ses tampons ; l’ancien accès est alors désactivé. Sans ces éléments, une carte effacée du navigateur ne peut pas être retrouvée."],
-  ["Qui fixe les conditions du cadeau ?", "Vous : l’achat qui donne un tampon, le nombre de tampons et le cadeau, avec vos conditions affichées sur la carte. Pour être équitable avec vos clients, seuil et cadeau ne changent plus après le premier tampon."],
+  ["Qui fixe les conditions du cadeau ?", "Vous : l’achat qui donne un tampon, le nombre de tampons et le cadeau, avec vos conditions affichées sur la carte. Pour être équitable avec vos clients, le nombre de tampons ne change plus après le premier tampon ; le cadeau, lui, peut évoluer."],
   ["Comment se passe la fin de l’essai ?", `L’essai dure ${PRICES.trialDays} jours à partir de l’activation, sans carte bancaire. Rien n’est facturé automatiquement : vous choisissez de souscrire ou non. Sans souscription, plus de nouveaux tampons, mais les cadeaux déjà gagnés restent utilisables et vous gardez l’accès à vos données.`],
   ["Puis-je résilier ?", `L’abonnement mensuel est sans engagement de durée. La formule annuelle (${yearly} par an) est payée d’avance. Détails dans nos conditions générales de vente.`],
   ["Quelles données sont collectées ?", "Aucun nom, téléphone ni date de naissance n’est demandé pour créer sa carte : elle repose sur un identifiant aléatoire, avec ses tampons et ses cadeaux. Si le client ajoute sa carte à Apple Wallet ou Google Wallet, nous gardons aussi l’identifiant technique nécessaire pour lui envoyer vos messages. Le détail est dans notre politique de confidentialité, et vous pouvez exporter les données de votre établissement à tout moment."],
@@ -50,6 +51,10 @@ const MESSAGES: { kind: string; titre: string; txt: string; notif: string; quand
   { kind: "Relance", titre: "Le client qui s’éloigne", txt: "Sans passage depuis 30 jours (vous choisissez) ? Activez la relance : elle part toute seule, avant qu’il ne prenne ses habitudes ailleurs.",
     notif: "Ça fait un moment ! Plus que 2 tampons avant votre cadeau. À bientôt ?", quand: "hier" },
 ];
+
+// Test A/B sans cookie : variante forcée par ?v=a|b (liens suivis), sinon gardée le temps de l'onglet, sinon tirée au sort.
+// Posée sur <html> avant l'affichage du premier écran : aucun clignotement. Sans JavaScript, la variante a s'affiche.
+const SCRIPT_VARIANTE = `(function(){try{var d=document.documentElement,k="c8_hv",p=new URLSearchParams(location.search).get("v"),v=(p==="a"||p==="b")?p:sessionStorage.getItem(k);if(v!=="a"&&v!=="b")v=Math.random()<0.5?"a":"b";sessionStorage.setItem(k,v);d.dataset.hv=v}catch(e){}})()`;
 
 const VIDEOS = [
   { src: "dernier-tampon", titre: "Le dernier tampon" },
@@ -93,18 +98,36 @@ export default async function Home() {
       <main>
         <section className="hero-sombre">
           <div className="wrap-wide hero3">
-            <div className="hero3-txt">
-              <span className="pastille"><b>{PRICES.trialDays} jours offerts</b> Sans carte bancaire, sans engagement</span>
-              <h1>La carte de fidélité qui fait revenir vos <em>habitués.</em></h1>
-              <p className="lead">
-                Une carte à tampons dans le téléphone de vos clients, sans appli. Votre équipe valide chaque passage, Cumul8 rappelle le cadeau et relance ceux qui ne reviennent plus.
-              </p>
-              <div className="row">
-                <Link className="btn clair" href="/inscription">Créer ma carte <span className="fleche">→</span></Link>
-                <a className="btn fantome" href="#rendez-vous">Demander une démo</a>
+            {TEST_ACCROCHE.actif && <script dangerouslySetInnerHTML={{ __html: SCRIPT_VARIANTE }} />}
+            <div className="hero3-txts">
+              <div className="hero3-txt hv-a" data-variante="a">
+                <span className="pastille"><b>{PRICES.trialDays} jours offerts</b> Sans carte bancaire, sans engagement</span>
+                <h1>La carte de fidélité qui fait revenir vos <em>habitués.</em></h1>
+                <p className="lead">
+                  Une carte à tampons dans le téléphone de vos clients, sans appli. Votre équipe valide chaque passage, Cumul8 rappelle le cadeau et relance ceux qui ne reviennent plus.
+                </p>
+                <div className="row">
+                  <Link className="btn clair" href="/inscription" data-mesure="cta_essai">Créer ma carte <span className="fleche">→</span></Link>
+                  <a className="btn fantome" href="#rendez-vous">Demander une démo</a>
+                </div>
+                <p className="sous">Sans carte bancaire · {monthly}/mois après l’essai si vous continuez</p>
+                <p className="hero3-local"><a href="#apercu" data-mesure="cta_apercu">Aperçu de votre carte offert</a> · Équipe basée à Toulouse, partout en France</p>
               </div>
-              <p className="sous">Sans carte bancaire · {monthly}/mois après l’essai si vous continuez</p>
-              <p className="hero3-local"><a href="#apercu">Aperçu de votre carte offert</a> · Équipe basée à Toulouse, partout en France</p>
+              {TEST_ACCROCHE.actif && (
+                <div className="hero3-txt hv-b" data-variante="b">
+                  <span className="pastille"><b>Aperçu offert</b> Votre carte à vos couleurs, sans engagement</span>
+                  <h1 className="h1-b">Vos clients sont déjà venus. <em>Donnez-leur une raison de revenir.</em></h1>
+                  <p className="lead">
+                    Une carte de fidélité à tampons dans leur téléphone, sans appli. Votre équipe valide chaque passage, Cumul8 rappelle le cadeau et relance les absents.
+                  </p>
+                  <div className="row">
+                    <a className="btn clair" href="#apercu" data-mesure="cta_apercu">Voir ma carte gratuitement <span className="fleche">→</span></a>
+                    <Link className="btn fantome" href="/inscription" data-mesure="cta_essai">Essayer pendant {PRICES.trialDays} jours</Link>
+                  </div>
+                  <p className="sous">Aperçu envoyé sous 48 h ouvrées · Essai sans carte bancaire · {monthly}/mois ensuite si vous continuez</p>
+                  <p className="hero3-local">Équipe basée à Toulouse, partout en France · <a href="#rendez-vous">Demander une démo</a></p>
+                </div>
+              )}
             </div>
             <ParcoursAnime qr={qrHero} />
           </div>
@@ -327,12 +350,13 @@ export default async function Home() {
             <p>Une démo en visio à l’heure qui vous arrange, ou un aperçu gratuit de votre carte à vos couleurs, envoyé sous 48 h ouvrées. Équipe basée à Toulouse : autour de Toulouse, on peut aussi passer au comptoir.</p>
           </div>
           <div className="grille-2 formulaires">
-            <div id="apercu">
+            <div id="apercu" className="form-bloc vedette">
+              <span className="badge-gratuit">Gratuit · sans engagement</span>
               <h3>Recevoir un aperçu gratuit</h3>
               <p className="muted small">Votre nom, vos couleurs, votre cadeau : vous voyez votre carte sur un téléphone avant de décider. Sans engagement.</p>
               <DemoRequestForm kind="apercu" />
             </div>
-            <div>
+            <div className="form-bloc">
               <h3>Demander une démo en visio</h3>
               <p className="muted small">20 minutes pour faire le tour : la carte, le scan au comptoir, les relances et votre tableau de bord.</p>
               <DemoRequestForm />

@@ -18,7 +18,7 @@ describe("emails : demandes de démo et rappels de fin d'essai", () => {
     const [p] = await sql<Record<string, unknown>>(
       "select stage, source, instagram, email, city, notes, furthest_rank, assigned_to, sector from public.prospects where id=$1", [pid]);
     expect(p).toMatchObject({ stage: "demo_demandee", source: "site", instagram: `cafe_lune_${t}`, email: `ines-${t}@cafe-lune.fr`,
-      city: "Toulouse", furthest_rank: 4, assigned_to: sales.id, sector: "coffee shop" });
+      city: "Toulouse", furthest_rank: 5, assigned_to: sales.id, sector: "coffee shop" });
     expect(String(p.notes)).toContain("Logo : utilisation autorisée");
   });
 

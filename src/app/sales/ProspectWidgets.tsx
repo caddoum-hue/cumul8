@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { FormAction } from "@/components/FormAction";
-import { INTERACTIONS, STAGES, TASK_KINDS } from "@/lib/crm";
+import { INTERACTIONS, MEASURED_STAGES, STAGES, TASK_KINDS } from "@/lib/crm";
 import { addTask, logInteraction, setTaskDone } from "./actions";
 
 export type Task = { id: string; kind: string; title: string; due_on: string; done_at: string | null; prospect_id: string; prospects?: { business_name: string } | null };
@@ -25,8 +25,10 @@ export function InteractionForm({ prospect, stage, opposed, compact }: { prospec
         <label htmlFor={k("st")}>Nouveau statut</label>
         <select id={k("st")} name="stage" defaultValue="">
           <option value="">Inchangé ({STAGES.find(([s]) => s === stage)?.[1]})</option>
-          {STAGES.filter(([s]) => s !== stage && s !== "abonnement_payant" && s !== "ne_plus_contacter").map(([s, l]) => <option key={s} value={s}>{l}</option>)}
+          {STAGES.filter(([s]) => s !== stage && !MEASURED_STAGES.slice(1).includes(s) && s !== "ne_plus_contacter").map(([s, l]) => <option key={s} value={s}>{l}</option>)}
         </select>
+        <label htmlFor={k("var")}>Variante de message (facultatif)</label>
+        <input id={k("var")} name="variant" maxLength={60} placeholder="Ex. CAF-12" />
         <label htmlFor={k("rel")}>Relance le (facultatif)</label>
         <input id={k("rel")} name="relance_on" type="date" min={todayIso()} />
         <input type="hidden" name="relance_title" value="Relancer" />

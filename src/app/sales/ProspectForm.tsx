@@ -1,6 +1,6 @@
 "use client";
 import { FormAction } from "@/components/FormAction";
-import { CHANNELS, SECTORS, STAGES, type Prospect } from "@/lib/crm";
+import { CHANNELS, LOST_REASONS, MEASURED_STAGES, SECTORS, STAGES, type Prospect } from "@/lib/crm";
 import { saveProspect } from "./actions";
 
 function Field({ id, label, children }: { id: string; label: string; children: React.ReactNode }) {
@@ -8,7 +8,7 @@ function Field({ id, label, children }: { id: string; label: string; children: R
 }
 
 /** Fiche prospect complète. Coordonnées : professionnelles et publiques uniquement. */
-export function ProspectForm({ p, isAdmin }: { p?: Prospect; isAdmin: boolean }) {
+export function ProspectForm({ p, isAdmin, establishments }: { p?: Prospect; isAdmin: boolean; establishments?: { id: string; name: string; city: string | null }[] }) {
   const f = (k: string) => `${p?.id ?? "new"}-${k}`;
   const v = (k: keyof Prospect) => (p?.[k] ?? "") as string;
   const opposed = Boolean(p?.opposed_at);
@@ -68,11 +68,17 @@ export function ProspectForm({ p, isAdmin }: { p?: Prospect; isAdmin: boolean })
       <div className="grille">
         <Field id={f("g")} label="Statut">
           <select id={f("g")} name="stage" defaultValue={p?.stage ?? "a_qualifier"} disabled={opposed && !isAdmin}>
-            {STAGES.filter(([k]) => isAdmin || k !== "abonnement_payant" || p?.stage === k).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+            {STAGES.filter(([k]) => isAdmin || k !== "abonnement_payant" || p?.stage === k).map(([k, l]) => <option key={k} value={k}>{l}{MEASURED_STAGES.includes(k) ? " (mesuré)" : ""}</option>)}
           </select>
         </Field>
         <Field id={f("a")} label="Prochaine action"><input id={f("a")} name="next_action" defaultValue={v("next_action")} maxLength={200} /></Field>
         <Field id={f("d")} label="Date de la prochaine action"><input id={f("d")} name="next_action_on" type="date" defaultValue={v("next_action_on")} /></Field>
+        <Field id={f("mv")} label="Variante de message utilisée"><input id={f("mv")} name="message_variant" defaultValue={v("message_variant")} maxLength={60} placeholder="Ex. BAR-07" /></Field>
+        <Field id={f("lr")} label="Motif de refus (si perdu)">
+          <select id={f("lr")} name="lost_reason" defaultValue={v("lost_reason")}>
+            <option value="">–</option>{LOST_REASONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+          </select>
+        </Field>
         <Field id={f("du")} label="Lien de démonstration"><input id={f("du")} name="demo_url" defaultValue={v("demo_url")} maxLength={500} placeholder="https://getcumul8.com/demo/…" /></Field>
       </div>
       <label htmlFor={f("ob")}>Objections</label>
@@ -83,6 +89,20 @@ export function ProspectForm({ p, isAdmin }: { p?: Prospect; isAdmin: boolean })
         <input type="checkbox" name="do_not_contact" defaultChecked={opposed || p?.do_not_contact} disabled={opposed && !isAdmin} style={{ width: "auto" }} />
         Opposition à la prospection (statut « Ne plus contacter », téléphone, email et Instagram effacés{isAdmin ? "" : ", levée par un admin uniquement"})
       </label>
+      <label style={{ display: "flex", gap: 8, alignItems: "center", fontWeight: 400 }}>
+        <input type="checkbox" name="is_test" defaultChecked={p?.is_test} style={{ width: "auto" }} /> Prospect de test (exclu des statistiques réelles)
+      </label>
+      {isAdmin && p && (
+        <div style={{ maxWidth: 420 }}>
+          <label htmlFor={f("est")}>Compte commerçant lié (Admin)</label>
+          <select id={f("est")} name="establishment_id" defaultValue={p.establishment_id ?? ""}>
+            <option value="">Aucun</option>
+            {p.establishment_id && !establishments?.some((e) => e.id === p.establishment_id) && <option value={p.establishment_id}>Compte actuellement lié</option>}
+            {(establishments ?? []).map((e) => <option key={e.id} value={e.id}>{e.name}{e.city ? ` · ${e.city}` : ""}</option>)}
+          </select>
+          <p className="small muted">Une fois lié, « Essai commencé », « Premier véritable tampon », « Actif à J+7 » et « Client payant » se mettent à jour seuls d’après les vraies données.</p>
+        </div>
+      )}
       {opposed && !isAdmin && <input type="hidden" name="do_not_contact" value="on" />}
       {opposed && !isAdmin && <input type="hidden" name="stage" value="ne_plus_contacter" />}
       {p?.attribution_locked_at && <p className="small muted">Attribution verrouillée depuis l&apos;activation de l&apos;essai. Tout changement passe par Admin.</p>}

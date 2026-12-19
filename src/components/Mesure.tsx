@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { canalDepuis, estCanal, type Canal, type EtapeSite } from "@/lib/mesure";
+import { canalDepuis, estCanal, estVariante, type Canal, type EtapeSite, type EtapeVariante } from "@/lib/mesure";
 
 // Mesure d'audience sans cookie : le canal d'arrivée est gardé le temps de l'onglet (sessionStorage,
 // effacé à sa fermeture) et chaque étape n'est comptée qu'une fois par onglet. Aucun identifiant.
@@ -15,13 +15,19 @@ export function arrivee(): Arrivee | null {
   } catch { return null; }
 }
 
-export function mesurer(etape: EtapeSite) {
+/** Variante du test A/B affichée sur la page d'accueil (posée par un script avant l'affichage), sinon rien. */
+function variante(): string | undefined {
+  const v = location.pathname === "/" ? document.documentElement.dataset.hv : undefined;
+  return estVariante(v) ? v : undefined;
+}
+
+export function mesurer(etape: EtapeSite | EtapeVariante) {
   try {
     if (navigator.webdriver) return; // tests automatisés
     const dejaVu = `c8_${etape}`;
     if (sessionStorage.getItem(dejaVu)) return;
     sessionStorage.setItem(dejaVu, "1");
-    const corps = JSON.stringify({ e: etape, c: arrivee()?.canal ?? "direct" });
+    const corps = JSON.stringify({ e: etape, c: arrivee()?.canal ?? "direct", v: variante() });
     if (!navigator.sendBeacon?.("/api/mesure", new Blob([corps], { type: "application/json" }))) {
       void fetch("/api/mesure", { method: "POST", body: corps, keepalive: true, headers: { "content-type": "application/json" } }).catch(() => {});
     }
@@ -29,7 +35,9 @@ export function mesurer(etape: EtapeSite) {
 }
 
 // Zones du site reconnues sans toucher à leurs composants.
-const ZONES: [string, EtapeSite][] = [
+const ZONES: [string, EtapeSite | EtapeVariante][] = [
+  ['[data-mesure="cta_apercu"]', "cta_apercu"],
+  ['[data-mesure="cta_essai"]', "cta_essai"],
   ['[data-mesure="demo"], [data-testid="demo-card"]', "demo"],
   ['[data-mesure="simulateur"], #simulateur', "simulateur"],
   ['[data-mesure="inscription"]', "inscription_debut"],
@@ -60,7 +68,10 @@ export function Mesure() {
     };
     const envoi = (ev: Event) => {
       const f = ev.target instanceof HTMLFormElement ? ev.target : null;
-      if (f?.closest('[data-mesure="demande-demo"], #rendez-vous')) mesurer("demande_demo");
+      if (f?.closest('[data-mesure="demande-demo"], #rendez-vous')) {
+        mesurer("demande_demo");
+        if (f.closest('[data-testid="form-apercu"]')) mesurer("demande_apercu");
+      }
     };
     document.addEventListener("pointerdown", interaction, { passive: true, capture: true });
     document.addEventListener("focusin", interaction, { capture: true });

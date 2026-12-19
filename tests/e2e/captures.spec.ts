@@ -59,7 +59,7 @@ test("captures", async ({ browser }) => {
     expect(deborde, `débordement horizontal sur ${url}`).toEqual([]);
     await p.screenshot({ path: `${out}/${nom}.png`, fullPage: true });
   }
-  await p.goto("/");
+  await p.goto("/?v=a");
   const simu = p.getByTestId("calculator");
   await simu.getByRole("button", { name: /Barbier/ }).click();
   await simu.scrollIntoViewIfNeeded();

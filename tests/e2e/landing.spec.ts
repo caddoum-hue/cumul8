@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 import { key, newCard, newEstablishment, newUser, rpc, sql } from "../db/helpers";
 
 test("landing : démo interactive, calculateur, demande de démo, SEO", async ({ page, request }) => {
-  await page.goto("/");
+  await page.goto("/?v=a");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("La carte de fidélité qui fait revenir vos habitués.");
   await expect(page.getByText("Sans carte bancaire · 19,90 €/mois après l’essai si vous continuez")).toBeVisible();
 
@@ -68,19 +68,21 @@ test("landing : démo interactive, calculateur, demande de démo, SEO", async ({
   const rows = await sql("select status, sector, message from public.demo_requests where business_name=$1", [business]);
   expect(rows).toEqual([{ status: "new", sector: null, message: null }]);
 
-  // Aperçu personnalisé gratuit : même table, type et détails dans des colonnes dédiées.
+  // Aperçu personnalisé gratuit : formulaire court (4 champs), précisions facultatives repliées.
   const ap = page.getByTestId("form-apercu");
   const boutique = `Barber test ${Date.now()}`;
   await ap.getByLabel("Nom du commerce").fill(boutique);
-  await ap.getByLabel("Votre nom").fill("Test");
   await ap.getByLabel(/Email ou téléphone/).fill("contact@exemple.fr");
-  await ap.getByLabel("Activité").fill("barbershop");
-  await ap.getByLabel(/Ville/).fill("Toulouse");
+  await ap.getByRole("button", { name: /aperçu gratuit/ }).click();
+  await expect(ap.getByLabel("Instagram ou site internet")).toHaveJSProperty("validity.valueMissing", true);
+  await ap.getByLabel("Instagram ou site internet").fill("@barbertest");
   await ap.getByLabel(/J’autorise Cumul8/).check();
+  await ap.getByText("Ajouter des précisions").click();
+  await ap.getByLabel("Ville").fill("Toulouse");
   await ap.getByRole("button", { name: /aperçu gratuit/ }).click();
   await expect(page.getByText(/On prépare l’aperçu/)).toBeVisible();
-  const ar = await sql("select sector, kind, city, logo_ok from public.demo_requests where business_name=$1", [boutique]);
-  expect(ar[0]).toEqual({ sector: "barbershop", kind: "apercu", city: "Toulouse", logo_ok: true });
+  const ar = await sql("select contact_name, sector, kind, city, link, logo_ok from public.demo_requests where business_name=$1", [boutique]);
+  expect(ar[0]).toEqual({ contact_name: "Non précisé", sector: null, kind: "apercu", city: "Toulouse", link: "@barbertest", logo_ok: true });
 
   // SEO : robots exclut les pages privées et les cartes ; en-têtes privés sur les cartes.
   const robots = await (await request.get("/robots.txt")).text();
@@ -89,6 +91,35 @@ test("landing : démo interactive, calculateur, demande de démo, SEO", async ({
   const carte = await request.get("/carte");
   expect(carte.headers()["x-robots-tag"]).toContain("noindex");
   expect(carte.headers()["cache-control"]).toContain("no-store");
+});
+
+test("test A/B de l'accroche : variante forcée par le lien, gardée dans l'onglet, sans cookie", async ({ page, context }) => {
+  await page.goto("/?v=b");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Vos clients sont déjà venus. Donnez-leur une raison de revenir.");
+  await expect(page.getByRole("link", { name: /Voir ma carte gratuitement/ })).toHaveAttribute("href", "#apercu");
+  await expect(page.getByRole("link", { name: /Essayer pendant 30 jours/ })).toHaveAttribute("href", "/inscription");
+  await expect(page.getByTestId("parcours-anime")).toBeVisible();
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Vos clients sont déjà venus/);
+  await page.goto("/?v=a");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("La carte de fidélité qui fait revenir vos habitués.");
+  expect(await context.cookies()).toEqual([]);
+});
+
+test("pages métier : coffee shop et barbier", async ({ page }) => {
+  for (const [url, titre, recompense, metier] of [
+    ["/coffee-shop", /Ils passent tous les matins/, "Le 11e café offert", /Coffee shop/],
+    ["/barbier", /Une coupe toutes les 3 semaines/, "Taille de barbe offerte", /Barbier/],
+  ] as const) {
+    await page.goto(url);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(titre);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator("#recompenses")).toContainText(recompense);
+    await expect(page.getByTestId("calculator").getByRole("button", { name: metier })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByTestId("demo-card")).toBeVisible();
+    await expect(page.getByTestId("form-apercu")).toBeVisible();
+    await expect(page.locator("#questions details")).toHaveCount(5);
+  }
 });
 
 test("export CSV : gérant uniquement, formules neutralisées", async ({ browser }) => {

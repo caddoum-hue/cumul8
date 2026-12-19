@@ -39,9 +39,10 @@ function valeursDe(m: Metier, garder?: Record<Cle, string>): Record<Cle, string>
   };
 }
 
-export function Calculator() {
-  const [metier, setMetier] = useState<Metier>(METIER_PAR_DEFAUT);
-  const [raw, setRaw] = useState<Record<Cle, string>>(() => valeursDe(METIER_PAR_DEFAUT));
+export function Calculator({ metierInitial }: { metierInitial?: string }) {
+  const depart = METIERS.find((m) => m.id === metierInitial) ?? METIER_PAR_DEFAUT;
+  const [metier, setMetier] = useState<Metier>(depart);
+  const [raw, setRaw] = useState<Record<Cle, string>>(() => valeursDe(depart));
   const boite = useRef<HTMLDivElement>(null);
   const resultat = useRef<HTMLDivElement>(null);
   const [barre, setBarre] = useState(false);

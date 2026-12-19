@@ -47,6 +47,23 @@ export const NOM_ETAPE_SITE: Record<EtapeSite, string> = {
   demande_demo: "Demande de démo",
 };
 
+/** Test A/B de la première section de la page d'accueil (variante a = actuelle, b = « Vos clients sont déjà venus »).
+ * Mettre ACTIF à false pour n'afficher que la variante a. */
+export const TEST_ACCROCHE = { id: "accroche-1", actif: true } as const;
+export const VARIANTES = ["a", "b"] as const;
+export type Variante = (typeof VARIANTES)[number];
+export const ETAPES_VARIANTE = [
+  "visite", "cta_apercu", "cta_essai", "demo", "simulateur", "inscription_debut", "demande_apercu", "demande_demo",
+] as const;
+export type EtapeVariante = (typeof ETAPES_VARIANTE)[number];
+export const NOM_ETAPE_VARIANTE: Record<EtapeVariante, string> = {
+  visite: "Visites", cta_apercu: "Clic « aperçu gratuit »", cta_essai: "Clic « essai 30 jours »", demo: "Démo utilisée",
+  simulateur: "Simulateur utilisé", inscription_debut: "Début d’inscription", demande_apercu: "Demande d’aperçu envoyée",
+  demande_demo: "Demande envoyée (aperçu ou démo)",
+};
+export const estVariante = (v: unknown): v is Variante => v === "a" || v === "b";
+export const estEtapeVariante = (v: unknown): v is EtapeVariante => typeof v === "string" && (ETAPES_VARIANTE as readonly string[]).includes(v);
+
 /** Étapes calculées en base à partir des comptes gérants (cohorte inscrite sur la période). */
 export const ETAPES_COMPTE = [
   ["comptes", "Comptes créés"],

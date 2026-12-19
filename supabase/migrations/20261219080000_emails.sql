@@ -88,7 +88,7 @@ begin
     update public.prospects set
       demo_request_id = coalesce(demo_request_id, d.id),
       instagram = coalesce(instagram, ig), website = coalesce(website, web), email = coalesce(email, mail),
-      phone = coalesce(phone, v_phone), city = coalesce(city, d.city), contact_name = coalesce(contact_name, d.contact_name),
+      phone = coalesce(phone, v_phone), city = coalesce(city, d.city), contact_name = coalesce(contact_name, nullif(d.contact_name, 'Non précisé')),
       stage = case when not dup.opposed and coalesce(private.stage_rank(stage), -1) < private.stage_rank(stg) then stg else stage end,
       furthest_rank = greatest(furthest_rank, case when dup.opposed then 0 else coalesce(private.stage_rank(stg), 0) end),
       notes = left(concat_ws(E'\n\n', notes, note), 2000),
@@ -102,7 +102,7 @@ begin
 
   insert into public.prospects (business_name, sector, contact_name, contact, source, stage, furthest_rank, assigned_to, created_by,
     demo_request_id, instagram, website, email, phone, city, notes, data_source, last_interaction_at)
-  values (d.business_name, d.sector, d.contact_name, d.contact, 'site', stg, coalesce(private.stage_rank(stg), 0), p_sales, auth.uid(),
+  values (d.business_name, d.sector, nullif(d.contact_name, 'Non précisé'), d.contact, 'site', stg, coalesce(private.stage_rank(stg), 0), p_sales, auth.uid(),
     d.id, ig, web, mail, v_phone, d.city, left(note, 2000), 'Formulaire getcumul8.com', d.created_at)
   returning id into pid;
   update public.demo_requests set status = 'assigned', assigned_to = p_sales where id = d.id;
