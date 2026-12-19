@@ -16,6 +16,7 @@ const MESSAGES: Record<string, string> = {
   slug_taken: "Cette adresse de page est déjà prise. Choisissez-en une autre.",
   message_quota: "Limite atteinte : 1 message par jour et 3 par semaine au maximum, pour ne pas lasser vos clients.",
   message_duplicate: "Vous avez déjà envoyé ce message ce mois-ci. Changez-le un peu pour qu’il soit remarqué.",
+  no_group_recipients: "Aucun client de ce groupe n’a ajouté votre carte à son Wallet : personne ne recevrait ce message.",
   no_wallet_recipients: "Aucun client n’a encore ajouté votre carte à son Apple Wallet ou Google Wallet : personne ne recevrait ce message.",
   network: "Connexion impossible. Rien n'a été enregistré. Réessayez.",
 };

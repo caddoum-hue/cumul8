@@ -478,6 +478,20 @@ mark.a-completer { background: #FFF1C2; color: var(--encre); padding: 0 4px; bor
 .auto-bloc legend { font-weight: 650; padding: 0 6px; }
 label.case { display: flex; align-items: center; gap: 10px; font-weight: 550; }
 label.case input { width: 22px; height: 22px; margin: 0; box-shadow: none; }
+/* Promo ciblée : choix du groupe */
+.groupes { border: 0; padding: 0; margin: 0 0 12px; min-width: 0; }
+.groupes legend { font-weight: 600; margin-bottom: 6px; padding: 0; }
+.groupes-choix { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.groupe { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 1px solid var(--bord-fort);
+  border-radius: 12px; cursor: pointer; font-weight: 550; font-size: .92rem; background: #fff; }
+.groupe input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.groupe:has(input:focus-visible) { outline: 2px solid var(--bleu); outline-offset: 2px; }
+.groupe.actif { border-color: var(--bleu); background: var(--bleu-pale); color: var(--bleu-fonce); }
+.groupe-nb { font-variant-numeric: tabular-nums; font-size: .82rem; padding: 2px 8px; border-radius: 99px; background: var(--sable); color: var(--encre-2); }
+.groupe.actif .groupe-nb { background: var(--bleu); color: #fff; }
+.groupes:disabled .groupe { opacity: .55; cursor: not-allowed; }
+/* Carte client : profil facultatif et avis */
+.profil-dates { display: grid; grid-template-columns: 1fr 1.4fr; gap: 10px; }
 
 /* Landing : messages aux clients */
 .messages-landing { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
@@ -929,3 +943,4 @@ html[data-hv="b"] .hv-a { display: none; }
 }
 .dm-partage { margin: 0 0 10px; padding: 10px 12px; background: var(--sable); border-radius: 14px; }
 .dm-partage .row { gap: 6px; }
+.avis-google { display: flex; justify-content: center; width: 100%; margin-top: 12px; text-decoration: none; }

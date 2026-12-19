@@ -3,6 +3,19 @@
 Dernière mise à jour : 15/12/2026 vers 9 h (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
 
+## Tranche 10 : relances, groupes, avis Google, anniversaire, proximité (19/12/2026, PR ouverte, NON fusionnée)
+
+- Issue de l'étude mission B (`/mnt/project-files/cumul8/01-projet/etude-mission-b/`). À fusionner **en même temps que la refonte du site** (décision de Kader : rien en production avant que tout soit prêt).
+- **Relances** : bienvenue (le matin qui suit l'ajout au Wallet, une fois), « plus qu'un tampon » (juste après le tampon, cartes de 3 tampons et plus), anniversaire (désactivé par défaut, cadeau annoncé réglable). Bienvenue et « plus qu'un tampon » activées par défaut, désactivables.
+- **Promo ciblée** : tous, nouveaux (< 30 j), réguliers (3 passages ou plus en 30 j), absents (> 30 j), proches du cadeau (1-2 tampons), cadeau à récupérer. Destinataires figés à l'envoi. Mêmes quotas qu'avant.
+- **Suivi** : clients revenus (au moins un tampon) dans les 7 jours après chaque promo et pour les messages automatiques.
+- **Avis Google** : lien saisi par le gérant (adresses Google uniquement), bouton sur la carte web après un premier passage, au dos du pass Apple, dans les liens Google. Jamais récompensé ni conditionné.
+- **Prénom + anniversaire** : facultatifs, donnés par le client depuis sa carte avec case de consentement, supprimables, jamais l'année, invisibles pour le gérant (il ne voit que le nombre). Politique de confidentialité et CGV mises à jour.
+- **Proximité** : adresse du commerce géocodée par le service public IGN (data.geopf.fr, gratuit, sans clé), écrite dans le pass Apple (`locations` + texte) et l'objet Google (`merchantLocations`). Une adresse par établissement (maximum 10 chez Apple et Google). Affichage décidé par le téléphone, jamais garanti ; Cumul8 ne connaît pas la position du client.
+- Preuves : 147/147 tests unitaires et base (dont `tests/db/relances.test.ts`, 8 tests), 16/16 parcours navigateur (dont `tests/e2e/relances.spec.ts`, iPhone 13 émulé, sans débordement), typage, lint, build. Captures : `/mnt/project-files/cumul8/03-captures/relances/`.
+- Non testé ici : géocodage réel (service IGN injoignable depuis l'environnement de travail), notifications sur vrais iPhone/Android.
+- **Mise en production** : appliquer `20261220090000_relances_clients.sql` (éditeur SQL Supabase, puis inscrire la version) AVANT ou EN MÊME TEMPS que le déploiement. Sans elle, la page gérant ne charge pas les messages et la carte client masque simplement le bloc anniversaire.
+
 ## Refonte visuelle (13/12/2026, version 2)
 - **Identité officielle de Kader** : écureuil bleu roi `#034BDB` qui tient un gland orange `#FF6542`, logotype « cumul8 » avec un 8 orange. Fichiers d'origine : `/mnt/project-files/cumul8/marque/`. Dans le dépôt (`public/marque/`) : `logo-sombre.png` (lettres bleu nuit, pour fond clair, recoloré à partir de l'original), `logo-clair.png` (original, lettres blanches, pour fond bleu), mascotte en trois poses (`mascotte-salut`, `mascotte-fete`, `mascotte-dodo`), icône d'app (`src/app/icon.png`, `apple-icon.png`, `favicon.ico`).
 - **Palette** : bleu roi (boutons, liens), bleu nuit `#0B1840` (texte), orange gland (accents, CTA de démo), fond `#F6F8FD`. Police Geist auto-hébergée (aucun appel à Google Fonts).

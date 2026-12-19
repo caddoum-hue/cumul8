@@ -168,5 +168,5 @@ export async function syncAllPending(budgetMs = 45_000) {
 export async function runAutomations() {
   const { data, error } = await walletDb().rpc("wallet_run_automations", { p_limit: 2000 });
   if (error) throw new Error(`wallet_run_automations: ${error.message}`);
-  return data as { cadeau: number; relance: number };
+  return data as { cadeau: number; relance: number; bienvenue?: number; anniversaire?: number };
 }

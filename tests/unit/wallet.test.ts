@@ -99,6 +99,21 @@ describe("Google Wallet", () => {
     expect(googleObject({ ...data, voided: true }, { issuerId: "1", barcode: "x", siteUrl: "s" }).state).toBe("INACTIVE");
   });
 
+  it("proximité et avis Google : position et lien écrits dans les pass Apple et Google, absents sinon", () => {
+    const est = { ...data.establishment, review_url: "https://g.page/r/abc/review",
+      location: { latitude: 43.6045, longitude: 1.444, text: "Vous passez près de nous ? Votre carte est prête." } };
+    const d = { ...data, establishment: est };
+    const opts = { passTypeId: "p", teamId: "t", webServiceURL: "w", authToken: "a", barcode: "b", siteUrl: "s" };
+    const a = applePassJson(d, opts) as any;
+    expect(a.locations).toEqual([{ latitude: 43.6045, longitude: 1.444, relevantText: "Vous passez près de nous ? Votre carte est prête." }]);
+    expect(a.storeCard.backFields.find((f: any) => f.key === "avis")).toMatchObject({ value: "https://g.page/r/abc/review" });
+    const g = googleObject(d, { issuerId: "1", barcode: "x", siteUrl: "https://s" }) as any;
+    expect(g.merchantLocations).toEqual([{ latitude: 43.6045, longitude: 1.444 }]);
+    expect(g.linksModuleData.uris[0]).toMatchObject({ id: "avis", uri: "https://g.page/r/abc/review" });
+    expect((applePassJson(data, opts) as any).locations).toBeUndefined();
+    expect((googleObject(data, { issuerId: "1", barcode: "x", siteUrl: "s" }) as any).merchantLocations).toBeUndefined();
+  });
+
   it("upsert : insère, ou met à jour si l'objet existe déjà (409)", async () => {
     const calls: string[] = [];
     const fake = (async (url: string, init?: RequestInit) => {

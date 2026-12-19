@@ -75,7 +75,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       {est.status !== "draft" && <Dashboard estId={id} from={du} to={au} />}
 
-      {est.status !== "draft" && <Messages estId={id} name={est.name} reward={program?.reward_label ?? "votre cadeau"} />}
+      {est.status !== "draft" && <Messages estId={id} name={est.name} reward={program?.reward_label ?? "votre cadeau"} threshold={program?.threshold ?? 8} reviewUrl={est.google_review_url ?? null} address={est.address ?? null} proximityText={est.proximity_text ?? null} />}
 
       <section className="card">
         <div className="row" style={{ justifyContent: "space-between" }}>

@@ -9,6 +9,7 @@ import { SITE_URL } from "@/lib/env";
 import type { StaffCard } from "@/lib/types";
 import { ACCESS_SECRET_RE, SCAN_TOKEN_RE, normalizeShortCode } from "@/lib/validation";
 import { syncAllPending, syncPending } from "@/lib/wallet/service";
+import { geocodeAddress } from "@/lib/geocodage";
 import { sendEmail } from "@/lib/email/send";
 import { staffInvitation } from "@/lib/email/templates";
 
@@ -195,11 +196,13 @@ export async function redeemReward(estId: string, rewardId: string, key: string)
 const parisDate = (iso: string) =>
   new Date(iso).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
+const AUDIENCE = z.enum(["all", "nouveaux", "reguliers", "absents", "proches", "cadeau"]);
+
 export async function sendPromo(_: FormState, form: FormData): Promise<FormState> {
-  const p = z.object({ est: uuid, body: z.string().trim().min(3).max(140) }).safeParse(Object.fromEntries(form));
+  const p = z.object({ est: uuid, body: z.string().trim().min(3).max(140), audience: AUDIENCE.default("all") }).safeParse(Object.fromEntries(form));
   if (!p.success) return { error: "Écrivez un message de 3 à 140 caractères." };
   const sb = await supabaseServer();
-  const { data, error } = await sb.rpc("owner_send_promo", { p_est: p.data.est, p_body: p.data.body.replace(/\s+/g, " ") });
+  const { data, error } = await sb.rpc("owner_send_promo", { p_est: p.data.est, p_body: p.data.body.replace(/\s+/g, " "), p_audience: p.data.audience });
   if (error) return { error: frenchError(errorCode(error.message)) };
   const d = data as { recipients?: number; error?: string; next_at?: string };
   if (d.error) {
@@ -215,17 +218,68 @@ export async function sendPromo(_: FormState, form: FormData): Promise<FormState
 }
 
 export async function updateMessageSettings(_: FormState, form: FormData): Promise<FormState> {
+  const text = z.string().trim().min(3).max(140);
   const p = z.object({
     est: uuid,
-    gift_enabled: z.string().optional(), gift_days: z.coerce.number().int().min(2).max(60), gift_text: z.string().trim().min(3).max(140),
-    winback_enabled: z.string().optional(), winback_days: z.coerce.number().int().min(14).max(180), winback_text: z.string().trim().min(3).max(140),
+    gift_enabled: z.string().optional(), gift_days: z.coerce.number().int().min(2).max(60), gift_text: text,
+    winback_enabled: z.string().optional(), winback_days: z.coerce.number().int().min(14).max(180), winback_text: text,
+    welcome_enabled: z.string().optional(), welcome_text: text,
+    almost_enabled: z.string().optional(), almost_text: text,
+    birthday_enabled: z.string().optional(), birthday_text: text, birthday_gift: z.string().trim().min(2).max(60),
   }).safeParse(Object.fromEntries(form));
-  if (!p.success) return { error: "Vérifiez les champs : rappel cadeau entre 2 et 60 jours, relance entre 14 et 180 jours, textes de 3 à 140 caractères." };
+  if (!p.success) return { error: "Vérifiez les champs : rappel cadeau entre 2 et 60 jours, relance entre 14 et 180 jours, textes de 3 à 140 caractères, cadeau d’anniversaire de 2 à 60 caractères." };
+  const d = p.data;
   const r = await call("owner_update_message_settings", {
-    p_est: p.data.est,
-    p_gift_enabled: p.data.gift_enabled === "on", p_gift_days: p.data.gift_days, p_gift_text: p.data.gift_text,
-    p_winback_enabled: p.data.winback_enabled === "on", p_winback_days: p.data.winback_days, p_winback_text: p.data.winback_text,
+    p_est: d.est,
+    p_gift_enabled: d.gift_enabled === "on", p_gift_days: d.gift_days, p_gift_text: d.gift_text,
+    p_winback_enabled: d.winback_enabled === "on", p_winback_days: d.winback_days, p_winback_text: d.winback_text,
+    p_welcome_enabled: d.welcome_enabled === "on", p_welcome_text: d.welcome_text,
+    p_almost_enabled: d.almost_enabled === "on", p_almost_text: d.almost_text,
+    p_birthday_enabled: d.birthday_enabled === "on", p_birthday_text: d.birthday_text, p_birthday_gift: d.birthday_gift,
   });
-  revalidatePath(`/manager/${p.data.est}`);
+  revalidatePath(`/manager/${d.est}`);
   return r.ok ? { ok: "Messages automatiques enregistrés." } : { error: r.error };
+}
+
+/** Lien « Laisser un avis Google » affiché sur la carte des clients (vide = retiré). */
+export async function setReviewUrl(_: FormState, form: FormData): Promise<FormState> {
+  const p = z.object({ est: uuid, url: z.string().trim().max(300) }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: "Lien trop long." };
+  const url = p.data.url;
+  if (url && !/^https:\/\/(g\.page|search\.google\.com|www\.google\.[a-z.]{2,6}|google\.[a-z.]{2,6}|maps\.app\.goo\.gl|maps\.google\.[a-z.]{2,6})\/[^\s<>"']*$/.test(url)) {
+    return { error: "Collez le lien d’avis donné par votre fiche Google (il commence par https://g.page/ ou https://search.google.com/)." };
+  }
+  const r = await call("owner_set_review_url", { p_est: p.data.est, p_url: url });
+  revalidatePath(`/manager/${p.data.est}`);
+  if (!r.ok) return { error: r.error };
+  after(async () => { try { await syncAllPending(25_000); } catch (e) { console.error("[wallet] avis", e); } });
+  return { ok: url ? "Lien d’avis enregistré. Il apparaît sur la carte de vos clients." : "Lien d’avis retiré." };
+}
+
+/**
+ * Notification de proximité : l'adresse du commerce est convertie en position GPS (service public IGN),
+ * puis écrite dans les cartes Wallet. Vide = retirée.
+ */
+export async function setLocation(_: FormState, form: FormData): Promise<FormState> {
+  const p = z.object({ est: uuid, address: z.string().trim().max(200), text: z.string().trim().max(80) }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: "Adresse ou texte trop long." };
+  const { est, address, text } = p.data;
+  if (text && text.length < 3) return { error: "Le texte doit faire au moins 3 caractères, ou restez vide pour le texte par défaut." };
+  let lat: number | null = null, lng: number | null = null, label = "";
+  if (address) {
+    if (address.length < 5) return { error: "Indiquez l’adresse complète : numéro, rue, ville." };
+    try {
+      const g = await geocodeAddress(address);
+      if (!g || g.score < 0.5) return { error: "Adresse introuvable. Vérifiez le numéro, la rue et la ville." };
+      lat = g.latitude; lng = g.longitude; label = g.label;
+    } catch (e) {
+      console.error("[geocodage]", e);
+      return { error: "Le service d’adresses ne répond pas. Réessayez dans un instant." };
+    }
+  }
+  const r = await call("owner_set_location", { p_est: est, p_address: label || null, p_lat: lat, p_lng: lng, p_text: text || null });
+  revalidatePath(`/manager/${est}`);
+  if (!r.ok) return { error: r.error };
+  after(async () => { try { await syncAllPending(25_000); } catch (e) { console.error("[wallet] proximité", e); } });
+  return { ok: label ? `Adresse enregistrée : ${label}. Les cartes Wallet de vos clients sont mises à jour.` : "Notification de proximité retirée." };
 }
