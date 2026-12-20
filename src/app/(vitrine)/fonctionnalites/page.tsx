@@ -97,9 +97,9 @@ export default function Fonctionnalites() {
           </div>
           <div className="v-bloc inverse">
             <div>
-              <h3>Votre affiche, prête à imprimer.</h3>
-              <p>Cumul8 génère une affiche A5 avec votre QR code, votre nom et votre règle de fidélité. Vous l’imprimez et la posez près de la caisse.</p>
-              <Liste items={["Format A5, sur votre imprimante", "Le même QR code pour tous vos clients", "Scanner l’affiche ouvre la carte, sans ajouter de tampon"]} />
+              <h3>{N.kitDiffusion ? "Votre kit, prêt à imprimer." : "Votre affiche, prête à imprimer."}</h3>
+              <p>{N.kitDiffusion ? "Cumul8 prépare vos supports avec votre QR code, votre nom et votre règle de fidélité. Vous les imprimez vous-même et les posez près de la caisse, sur les tables ou en vitrine." : "Cumul8 génère une affiche A5 avec votre QR code, votre nom et votre règle de fidélité. Vous l’imprimez et la posez près de la caisse."}</p>
+              <Liste items={[...(N.kitDiffusion ? ["Affiches A5, A4 et A6, chevalet en papier à plier", "Visuels story et publication avec votre QR code, pour vos réseaux"] : ["Format A5, sur votre imprimante"]), "Le même QR code pour tous vos clients", "Scanner l’affiche ouvre la carte, sans ajouter de tampon"]} />
             </div>
             <div className="v-bloc-vis"><Capture src="/vitrine/affiche.webp" alt="Affiche A5 générée par Cumul8, QR code flouté" w={600} h={949} /></div>
           </div>
@@ -113,7 +113,7 @@ export default function Fonctionnalites() {
             <div>
               <h3>Un scan, un tampon.</h3>
               <p>Votre équipe ouvre le scanner sur le téléphone ou la tablette de la boutique et vise la carte du client. Elle confirme l’achat : le tampon s’ajoute en direct sur la carte.</p>
-              <Liste items={["Toute votre équipe au comptoir, chacun avec son accès", "Protection contre le double tampon, annulation possible", "Saisie du code si l’appareil photo ne lit pas la carte"]} />
+              <Liste items={[N.modeComptoir ? "Mode comptoir : une tablette partagée, un code à 4 chiffres par employé, chaque tampon attribué à son auteur" : "Toute votre équipe au comptoir, chacun avec son accès", ...(N.modeComptoir ? ["La tablette du comptoir n’ouvre jamais votre espace gérant", "N’importe quelle tablette ou téléphone avec caméra (non fourni)"] : []), "Protection contre le double tampon, annulation possible", "Saisie du code si l’appareil photo ne lit pas la carte"]} />
             </div>
             <div className="v-bloc-vis"><Capture src="/vitrine/tampon.webp" alt="Écran du scanner Cumul8 : tampon ajouté" w={600} h={718} /></div>
           </div>
@@ -135,7 +135,7 @@ export default function Fonctionnalites() {
             <div>
               <h3>Une offre, une nouveauté ? Dites-le.</h3>
               <p>Écrivez votre message, vérifiez l’aperçu, envoyez. Il arrive en notification chez les clients qui ont ajouté votre carte à Apple Wallet ou Google Wallet.</p>
-              <Liste items={[N.groupes ? "À tous, ou à un groupe : nouveaux, réguliers, absents, proches du cadeau, cadeau à récupérer" : "140 caractères, aperçu avant envoi", "Une offre par jour et trois par semaine au maximum, pour ne pas lasser", "Aucun coût par message"]} />
+              <Liste items={[N.groupes ? "À tous, ou à un groupe : nouveaux, réguliers, absents, proches du cadeau, cadeau à récupérer" : "140 caractères, aperçu avant envoi", "Une offre par jour et trois par semaine au maximum, pour ne pas lasser", ...(N.messagesProgrammes ? ["Programmez un message jusqu’à 30 jours à l’avance : il part le matin du jour choisi, vers 10 h"] : []), "Aucun coût par message"]} />
             </div>
             <div className="v-bloc-vis">
               <Telephone heure="11:30" label="Exemple de notification d’un commerce fictif">
@@ -206,6 +206,27 @@ export default function Fonctionnalites() {
             </div>
             <div className="v-bloc-vis"><Capture src="/vitrine/statistiques.webp" alt="Tableau de bord Cumul8" w={600} h={1333} /></div>
           </div>
+          {(N.aujourdhui || N.espaceClients) && (
+            <div className="v-bloc inverse">
+              <div>
+                <h3>{N.aujourdhui ? "Chaque jour, l’essentiel." : "Vos clients, par groupe."}</h3>
+                <p>{N.aujourdhui ? "Le tableau « Aujourd’hui » compare vos passages du jour au même jour des semaines précédentes, et vous propose quoi faire ensuite." : "Retrouvez vos cartes rangées par groupe pour savoir à qui parler."}</p>
+                <Liste items={[...(N.aujourdhui ? ["Actions conseillées : clients proches du cadeau, absents, cadeaux oubliés"] : []), ...(N.espaceClients ? ["Espace Clients : nouveaux, réguliers, absents, proches du cadeau, cadeau à récupérer", "Une fiche par carte : passages, tampons, cadeaux", "Aucun nom ni anniversaire affiché : les cartes restent anonymes"] : [])]} />
+              </div>
+              <div className="v-bloc-vis">
+                <div className="v-auj" role="img" aria-label="Illustration du tableau Aujourd’hui, chiffres fictifs">
+                  <small>Aujourd’hui · exemple</small>
+                  <b>23 passages</b>
+                  <span className="hausse">+4 par rapport aux mardis précédents</span>
+                  <ul>
+                    <li><i>6</i> clients à un tampon du cadeau</li>
+                    <li><i>12</i> clients absents depuis 30 jours</li>
+                    <li><i>3</i> cadeaux pas encore récupérés</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 

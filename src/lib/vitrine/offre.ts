@@ -15,4 +15,14 @@ export const NOUVEAUTES = {
   anniversaire: true,
   /** Carte affichée sur l'écran verrouillé près du commerce (champ locations des pass Wallet). Livré et testé (PR 27) : 1 adresse par établissement, jamais garanti. */
   proximite: true,
+  /** Tableau « Aujourd'hui » : passages du jour vs même jour des semaines précédentes + actions conseillées. */
+  aujourdhui: true,
+  /** Espace Clients : liste par groupe et fiche de chaque carte, sans nom ni anniversaire visibles. Ne jamais écrire « fichier clients ». */
+  espaceClients: true,
+  /** Messages programmés : un jour jusqu'à 30 jours à l'avance, envoi le matin vers 10 h, mêmes quotas. */
+  messagesProgrammes: true,
+  /** Kit de diffusion à imprimer : affiches A5/A4/A6, chevalet papier, visuels story et publication. Aucun objet vendu. */
+  kitDiffusion: true,
+  /** Mode comptoir : tablette partagée, code à 4 chiffres par employé, tampon attribué, sans accès gérant. Tablette non fournie. */
+  modeComptoir: true,
 } as const;

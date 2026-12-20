@@ -34,12 +34,13 @@ const GROUPES: { titre: string; pas: Pas[] }[] = [
       img: ["/vitrine/personnaliser.webp", 600, 1026, "Écran Personnaliser ma carte"] },
   ] },
   { titre: "Installer au comptoir", pas: [
-    { id: "qr", titre: "Récupérez votre QR code", texte: "Dans votre espace, touchez « Activer et démarrer l’essai de 30 jours », puis ouvrez l’onglet « Affiche A5 ». L’affiche contient votre QR code, votre nom et votre règle de fidélité.",
+    { id: "qr", titre: "Récupérez votre QR code", texte: `Dans votre espace, touchez « Activer et démarrer l’essai de 30 jours », puis ouvrez l’onglet « ${N.kitDiffusion ? "Affiches" : "Affiche A5"} ». L’affiche contient votre QR code, votre nom et votre règle de fidélité.`,
+      ...(N.kitDiffusion ? { points: ["Formats A5, A4, A6 et chevalet en papier à plier", "Visuels story et publication pour vos réseaux, avec le même QR code"] } : {}),
       img: ["/vitrine/affiche.webp", 600, 949, "Affiche A5 générée par Cumul8, QR code flouté"] },
-    { id: "impression", titre: "Imprimez l’affiche", texte: "Touchez « Imprimer l’affiche ». Choisissez le format A5 portrait et une échelle de 100 %, sans mise à l’échelle, pour que le QR code reste bien lisible.",
-      astuce: "Pas d’imprimante A5 ? Imprimez en A4 à 100 % et découpez." },
+    { id: "impression", titre: "Imprimez l’affiche", texte: N.kitDiffusion ? "Choisissez votre format, touchez « Imprimer » et gardez une échelle de 100 %, sans mise à l’échelle, pour que le QR code reste bien lisible." : "Touchez « Imprimer l’affiche ». Choisissez le format A5 portrait et une échelle de 100 %, sans mise à l’échelle, pour que le QR code reste bien lisible.",
+      astuce: N.kitDiffusion ? "Le chevalet s’imprime sur une feuille A4 en paysage, à plier en deux au milieu." : "Pas d’imprimante A5 ? Imprimez en A4 à 100 % et découpez." },
     { id: "comptoir", titre: "Installez-la près de la caisse", texte: "Posez l’affiche là où vos clients attendent : à côté de la caisse, sur le comptoir ou en vitrine. Puis ouvrez Cumul8 sur le téléphone ou la tablette de la boutique, connectez-vous et gardez l’onglet « Scanner » à portée de main.",
-      points: ["L’affiche sert seulement à créer sa carte", "Scanner l’affiche n’ajoute jamais de tampon"] },
+      points: ["L’affiche sert seulement à créer sa carte", "Scanner l’affiche n’ajoute jamais de tampon", ...(N.modeComptoir ? ["Une tablette partagée ? Activez le « Mode comptoir » : chaque employé tamponne avec son code à 4 chiffres, sans accès à votre espace gérant"] : [])] },
   ] },
   { titre: "Avec vos clients", pas: [
     { id: "premiere-carte", titre: "Créez la première carte client", texte: "Votre client scanne l’affiche avec l’appareil photo de son téléphone, puis touche « Créer ma carte ». Sa carte s’ouvre aussitôt, avec son QR code personnel.",
@@ -50,11 +51,11 @@ const GROUPES: { titre: string; pas: Pas[] }[] = [
       img: ["/vitrine/cadeau.webp", 600, 1022, "Scanner : cadeau débloqué"] },
   ] },
   { titre: "Faire vivre votre carte", pas: [
-    { id: "notifications", titre: "Utilisez les notifications", texte: `Dans « Vue d’ensemble », section « Messages à vos clients » : écrivez un message (140 caractères), vérifiez l’aperçu et touchez « Envoyer à mes clients ». Plus bas, réglez les messages automatiques : ${N.bienvenue ? "bienvenue, " : ""}${N.plusQuUnTampon ? "« plus qu’un tampon », " : ""}rappel du cadeau à récupérer et relance des clients absents.`,
-      points: ["Pour les cartes ajoutées à Apple Wallet ou Google Wallet", ...(N.groupes ? ["Choisissez à qui l’envoyer : tous vos clients ou un groupe (nouveaux, réguliers, absents…)"] : []), "Une offre par jour et trois par semaine au maximum", "Messages automatiques envoyés chaque jour vers 10 h", ...(N.anniversaire ? ["Activez le message d’anniversaire pour les clients qui ont donné leur date"] : [])],
+    { id: "notifications", titre: "Utilisez les notifications", texte: `Dans l’onglet « ${N.aujourdhui ? "Accueil" : "Vue d’ensemble"} », section « Messages à vos clients » : écrivez un message (140 caractères), vérifiez l’aperçu et ${N.messagesProgrammes ? "envoyez-le tout de suite ou choisissez un jour pour le programmer" : "touchez « Envoyer à mes clients »"}. Plus bas, réglez les messages automatiques : ${N.bienvenue ? "bienvenue, " : ""}${N.plusQuUnTampon ? "« plus qu’un tampon », " : ""}rappel du cadeau à récupérer et relance des clients absents.`,
+      points: ["Pour les cartes ajoutées à Apple Wallet ou Google Wallet", ...(N.groupes ? ["Choisissez à qui l’envoyer : tous vos clients ou un groupe (nouveaux, réguliers, absents…)"] : []), "Une offre par jour et trois par semaine au maximum", "Messages automatiques envoyés chaque jour vers 10 h", ...(N.messagesProgrammes ? ["Message programmé : jusqu’à 30 jours à l’avance, envoyé le matin du jour choisi vers 10 h"] : []), ...(N.anniversaire ? ["Activez le message d’anniversaire pour les clients qui ont donné leur date"] : [])],
       visuel: <Telephone heure="10:00" label="Exemple de notification d’un commerce fictif"><Notif carte={cafe} texte="Votre café offert vous attend toujours !" /></Telephone> },
-    { id: "statistiques", titre: "Consultez vos statistiques", texte: "Le tableau de bord de l’onglet « Vue d’ensemble » affiche, sur la période choisie : cartes créées, premières validations, cartes revenues un autre jour, tampons donnés, cadeaux gagnés et utilisés, et le taux de deuxième visite à 30 jours.",
-      points: ["Choisissez les dates, puis « Afficher »", ...(N.suiviRetours ? ["Après chaque message, voyez combien de clients sont revenus dans les 7 jours"] : []), "Exportez vos cartes et vos mouvements en CSV"], img: ["/vitrine/statistiques.webp", 600, 1333, "Tableau de bord de Cumul8"] },
+    { id: "statistiques", titre: "Consultez vos statistiques", texte: `${N.aujourdhui ? "En haut de l’onglet « Accueil », le bloc « Aujourd’hui » compare vos passages du jour aux semaines précédentes et propose des actions. Plus bas, le" : "Le"} tableau de bord${N.aujourdhui ? "" : " de l’onglet « Vue d’ensemble »"} affiche, sur la période choisie : cartes créées, premières validations, cartes revenues un autre jour, tampons donnés, cadeaux gagnés et utilisés, et le taux de deuxième visite à 30 jours.`,
+      points: ["Choisissez les dates, puis « Afficher »", ...(N.espaceClients ? ["Onglet « Clients » : vos cartes par groupe et la fiche de chacune, sans nom affiché"] : []), ...(N.suiviRetours ? ["Après chaque message, voyez combien de clients sont revenus dans les 7 jours"] : []), "Exportez vos cartes et vos mouvements en CSV"], img: ["/vitrine/statistiques.webp", 600, 1333, "Tableau de bord de Cumul8"] },
   ] },
 ];
 

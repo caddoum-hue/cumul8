@@ -481,3 +481,11 @@ html[data-hv="b"] .vt .hv-a { display: none; }
 .v-bloc-vis { grid-template-columns: minmax(0, 1fr); }
 .v-bloc-vis .v-tel { width: min(280px, 100%); }
 @media (max-width: 860px) { .vt .v-bloc { padding: 20px; } .vt .v-bloc-vis:has(.v-tel) { padding: 14px 10px; } }
+/* Illustration du tableau « Aujourd'hui » (chiffres fictifs). */
+.v-auj { width: min(320px, 100%); padding: 22px; border-radius: 20px; background: #0B1B3F; border: 1px solid var(--v-ligne); display: grid; gap: 6px; }
+.v-auj small { color: var(--v-doux, #9fb0d0); font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; }
+.v-auj b { font-size: 2rem; line-height: 1.1; }
+.v-auj .hausse { color: #4ADE80; font-size: .9rem; }
+.v-auj ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
+.v-auj li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(96, 165, 250, .08); font-size: .92rem; }
+.v-auj li i { font-style: normal; font-weight: 700; color: var(--v-corail); min-width: 22px; }
