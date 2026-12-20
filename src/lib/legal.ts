@@ -16,6 +16,6 @@ export const EDITEUR = {
 } as const;
 
 export const TVA_MENTION = "TVA non applicable, art. 293 B du CGI";
-export const MAJ_LEGALE = "18 décembre 2026";
+export const MAJ_LEGALE = "20 décembre 2026";
 
 export const aCompleter = (v: string) => v.startsWith("[À compléter");

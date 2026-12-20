@@ -119,7 +119,7 @@ test("pages métier : coffee shop et barbier, sans simulateur", async ({ page })
   ] as const) {
     await page.goto(url);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(titre);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     await expect(page.locator("main")).toContainText(recompense);
     await expect(page.getByTestId("calculator")).toHaveCount(0);
     await expect(page.getByTestId("demo-card")).toBeVisible();

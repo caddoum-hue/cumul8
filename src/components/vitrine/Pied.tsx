@@ -19,6 +19,8 @@ export function Pied() {
               <li><Link href="/guide">Guide</Link></li>
               <li><Link href="/tarifs">Tarifs</Link></li>
               <li><Link href="/demo">Démonstration</Link></li>
+              <li><Link href="/coffee-shop">Pour les coffee shops</Link></li>
+              <li><Link href="/barbier">Pour les barbiers</Link></li>
             </ul>
           </div>
           <div>
