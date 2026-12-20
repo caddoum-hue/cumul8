@@ -3,6 +3,17 @@
 Dernière mise à jour : 15/12/2026 vers 9 h (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
 
+## Tranche 11 : lot P1 (20/12/2026, même PR 27, NON fusionnée)
+
+- **Aujourd'hui** (en haut de la vue d'ensemble) : tampons du jour, comparaison avec le même jour de la semaine (jusqu'à 8 semaines d'historique), nouvelles cartes, cadeaux, 4 actions au plus (proches du cadeau, absents, cadeaux oubliés, anniversaires).
+- **Espace Clients** (`/manager/[id]/clients`) : liste filtrée par groupe (nouveaux, réguliers, absents, proches du cadeau, cadeau à récupérer), 50 par page, fiche client (historique, messages reçus, Wallet). Aucun prénom ni anniversaire montré au commerçant.
+- **Messages programmés** : promo « un autre jour » (demain à +30 j), partie le matin (9 h Paris, avec la tâche quotidienne de 10 h), annulable ; quotas 1/jour, 3/semaine comptés sur le jour d'envoi ; groupe calculé le jour de l'envoi.
+- **Kit de diffusion** (`/manager/[id]/affiche`) : affiche A5, A4, A6, chevalet papier (A4 paysage plié), visuels PNG story 1080×1920 et publication 1080×1080 avec QR (`/manager/[id]/affiche/visuel.png`). Rien de physique vendu.
+- **Mode comptoir** (`/manager/[id]/comptoir` côté gérant, `/comptoir` sur la tablette) : codes employés (prénom + 4 chiffres, sans compte), appairage de la tablette par code à usage unique (10 min) ou « cet appareil » (déconnecte le gérant), jeton d'appareil en cookie httpOnly limité à `/comptoir`, 5 codes faux = tablette bloquée 10 min, attribution de chaque tampon/cadeau (`counter_actions`), pas de dérogation au délai depuis la tablette, tablette déliable par le gérant ou par elle-même. Le registre reste immuable (auteur = gérant qui a relié la tablette). Les comptes employés par email ne changent pas.
+- Refactor : `staff_lookup`/`staff_add_stamp`/`staff_redeem_reward` passent par `private.lookup_core`/`stamp_core`/`redeem_core` (même comportement, tests existants verts).
+- Migrations : `20261220100000_lot_p1.sql`, `20261220110000_mode_comptoir.sql` (à appliquer en prod avant le déploiement, après les précédentes).
+- Tests : `tests/db/lot-p1.test.ts`, `tests/db/comptoir.test.ts`, `tests/e2e/lot-p1.spec.ts` (captures dans `/mnt/project-files/cumul8/03-captures/lot-p1/`).
+
 ## Tranche 10 : relances, groupes, avis Google, anniversaire, proximité (19/12/2026, PR ouverte, NON fusionnée)
 
 - Issue de l'étude mission B (`/mnt/project-files/cumul8/01-projet/etude-mission-b/`). À fusionner **en même temps que la refonte du site** (décision de Kader : rien en production avant que tout soit prêt).

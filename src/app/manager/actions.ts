@@ -12,6 +12,7 @@ import { syncAllPending, syncPending } from "@/lib/wallet/service";
 import { geocodeAddress } from "@/lib/geocodage";
 import { sendEmail } from "@/lib/email/send";
 import { staffInvitation } from "@/lib/email/templates";
+import { setCounterToken } from "@/lib/comptoir";
 
 /** Après un tampon, un cadeau ou une correction : met à jour les pass Wallet sans faire attendre le comptoir. */
 /** Après un changement de réglages : les pass de l'établissement ont été marqués par la base. */
@@ -199,17 +200,18 @@ const parisDate = (iso: string) =>
 const AUDIENCE = z.enum(["all", "nouveaux", "reguliers", "absents", "proches", "cadeau"]);
 
 export async function sendPromo(_: FormState, form: FormData): Promise<FormState> {
-  const p = z.object({ est: uuid, body: z.string().trim().min(3).max(140), audience: AUDIENCE.default("all") }).safeParse(Object.fromEntries(form));
+  const p = z.object({ est: uuid, body: z.string().trim().min(3).max(140), audience: AUDIENCE.default("all"), date: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).optional() }).safeParse(Object.fromEntries(form));
   if (!p.success) return { error: "Écrivez un message de 3 à 140 caractères." };
   const sb = await supabaseServer();
-  const { data, error } = await sb.rpc("owner_send_promo", { p_est: p.data.est, p_body: p.data.body.replace(/\s+/g, " "), p_audience: p.data.audience });
+  const { data, error } = await sb.rpc("owner_send_promo", { p_est: p.data.est, p_body: p.data.body.replace(/\s+/g, " "), p_audience: p.data.audience, ...(p.data.date ? { p_date: p.data.date } : {}) });
   if (error) return { error: frenchError(errorCode(error.message)) };
-  const d = data as { recipients?: number; error?: string; next_at?: string };
+  const d = data as { recipients?: number; error?: string; next_at?: string; scheduled_for?: string | null };
   if (d.error) {
     const msg = frenchError(d.error);
     return { error: d.next_at ? `${msg} Prochain envoi possible ${parisDate(d.next_at)}.` : msg };
   }
   revalidatePath(`/manager/${p.data.est}`);
+  if (d.scheduled_for) return { ok: `Message programmé pour le ${parisDate(d.scheduled_for).replace(/ à .*/, "")}, il partira le matin vers 10 h.` };
   after(async () => {
     try { await syncAllPending(25_000); } catch (e) { console.error("[wallet] promo", e); }
   });
@@ -282,4 +284,58 @@ export async function setLocation(_: FormState, form: FormData): Promise<FormSta
   if (!r.ok) return { error: r.error };
   after(async () => { try { await syncAllPending(25_000); } catch (e) { console.error("[wallet] proximité", e); } });
   return { ok: label ? `Adresse enregistrée : ${label}. Les cartes Wallet de vos clients sont mises à jour.` : "Notification de proximité retirée." };
+}
+
+export async function cancelScheduled(estId: string, messageId: string): Promise<FormState> {
+  if (!uuid.safeParse(estId).success || !uuid.safeParse(messageId).success) return { error: frenchError("not_found") };
+  const r = await call("owner_cancel_scheduled", { p_est: estId, p_message: messageId });
+  revalidatePath(`/manager/${estId}`);
+  return r.ok ? { ok: "Message programmé annulé." } : { error: r.error };
+}
+
+// --- Mode comptoir (tablette partagée, code par employé) --------------------
+export async function addCounterStaff(_: FormState, form: FormData): Promise<FormState> {
+  const p = z.object({ est: uuid, label: z.string().trim().min(1).max(40), pin: z.string().regex(/^[0-9]{4}$/) }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: "Indiquez un prénom et un code de 4 chiffres." };
+  if (/^(\d)\1{3}$/.test(p.data.pin) || ["1234", "4321", "0123"].includes(p.data.pin)) return { error: "Code trop facile à deviner. Choisissez 4 chiffres moins évidents." };
+  const sb = await supabaseServer();
+  const { error } = await sb.rpc("owner_counter_staff_add", { p_est: p.data.est, p_label: p.data.label, p_pin: p.data.pin });
+  if (error) return { error: frenchError(errorCode(error.message)) };
+  revalidatePath(`/manager/${p.data.est}/comptoir`);
+  return { ok: `Code ajouté pour ${p.data.label}.` };
+}
+
+export async function removeCounterStaff(estId: string, staffId: string): Promise<ActionResult> {
+  if (!uuid.safeParse(estId).success || !uuid.safeParse(staffId).success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
+  const r = await call<null>("owner_counter_staff_remove", { p_est: estId, p_staff: staffId });
+  revalidatePath(`/manager/${estId}/comptoir`);
+  return r;
+}
+
+export async function revokeCounterDevice(estId: string, deviceId: string): Promise<ActionResult> {
+  if (!uuid.safeParse(estId).success || !uuid.safeParse(deviceId).success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
+  const r = await call<null>("owner_counter_device_revoke", { p_est: estId, p_device: deviceId });
+  revalidatePath(`/manager/${estId}/comptoir`);
+  return r;
+}
+
+export async function createCounterPairing(estId: string, label: string): Promise<ActionResult<{ code: string; expires_in_seconds: number }>> {
+  const p = z.object({ est: uuid, label: z.string().trim().max(40) }).safeParse({ est: estId, label });
+  if (!p.success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
+  return call("owner_counter_pairing", { p_est: p.data.est, p_label: p.data.label || null });
+}
+
+/** Relie l'appareil utilisé à l'instant, puis déconnecte le gérant : la tablette n'ouvre plus que le comptoir. */
+export async function pairThisDevice(_: FormState, form: FormData): Promise<FormState> {
+  const p = z.object({ est: uuid, label: z.string().trim().max(40).optional() }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: frenchError("invalid_input") };
+  const sb = await supabaseServer();
+  const { data: pairing, error } = await sb.rpc("owner_counter_pairing", { p_est: p.data.est, p_label: p.data.label || null });
+  if (error) return { error: frenchError(errorCode(error.message)) };
+  const { data, error: e2 } = await sb.rpc("counter_pair", { p_code: (pairing as { code: string }).code });
+  const token = (data as { token?: string } | null)?.token;
+  if (e2 || !token) return { error: frenchError(errorCode(e2?.message)) };
+  await setCounterToken(token);
+  await sb.auth.signOut({ scope: "local" });
+  redirect("/comptoir");
 }

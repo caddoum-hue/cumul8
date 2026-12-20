@@ -8,6 +8,7 @@ import { resolveDesign } from "@/lib/carte/design";
 import type { DesignData } from "./carte/page";
 import { ActivateButton, EventsTable, TeamTable } from "./OwnerWidgets";
 import { Dashboard } from "./Dashboard";
+import { Aujourdhui } from "./Aujourdhui";
 import { Billing } from "./Billing";
 import { Messages } from "./Messages";
 import { loadTeam } from "@/lib/team";
@@ -47,7 +48,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </div>
         <div className="row">
           <Link className="btn succes" href={`/manager/${id}/scan`}>Ouvrir le scanner</Link>
-          <Link className="btn secondaire" href={`/manager/${id}/affiche`}>Affiche A5</Link>
+          <Link className="btn secondaire" href={`/manager/${id}/clients`}>Clients</Link>
+          <Link className="btn secondaire" href={`/manager/${id}/affiche`}>Affiches et visuels</Link>
+          <Link className="btn secondaire" href={`/manager/${id}/comptoir`}>Mode comptoir</Link>
           {est.status === "active" && <Link className="btn secondaire" href={`/e/${est.slug}`} target="_blank">Page client</Link>}
         </div>
       </div>
@@ -72,6 +75,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <span>Cadeaux utilisés : <strong>{rewardsUsed.count ?? 0}</strong></span>
         </div>
       </section>
+
+      {est.status !== "draft" && <Aujourdhui estId={id} />}
 
       {est.status !== "draft" && <Dashboard estId={id} from={du} to={au} />}
 

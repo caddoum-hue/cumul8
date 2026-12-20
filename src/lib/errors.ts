@@ -16,14 +16,23 @@ const MESSAGES: Record<string, string> = {
   slug_taken: "Cette adresse de page est déjà prise. Choisissez-en une autre.",
   message_quota: "Limite atteinte : 1 message par jour et 3 par semaine au maximum, pour ne pas lasser vos clients.",
   message_duplicate: "Vous avez déjà envoyé ce message ce mois-ci. Changez-le un peu pour qu’il soit remarqué.",
+  message_quota_scheduled: "Une autre promo part déjà à moins de 24 h de cette date, ou la limite de 3 par semaine serait dépassée. Choisissez un autre jour.",
   no_group_recipients: "Aucun client de ce groupe n’a ajouté votre carte à son Wallet : personne ne recevrait ce message.",
   no_wallet_recipients: "Aucun client n’a encore ajouté votre carte à son Apple Wallet ou Google Wallet : personne ne recevrait ce message.",
+  counter_pin_invalid: "Code employé inconnu. Vérifiez vos 4 chiffres.",
+  counter_pin_taken: "Ce code est déjà pris par un autre employé. Choisissez-en un autre.",
+  counter_staff_limit: "30 codes employés au maximum. Retirez ceux qui ne servent plus.",
+  counter_locked: "Trop de codes faux : la tablette est bloquée 10 minutes.",
+  counter_device_revoked: "Cette tablette n’est plus reliée au commerce. Demandez un nouveau code d’appairage au gérant.",
+  counter_pairing_invalid: "Code d’appairage faux ou expiré (il dure 10 minutes). Demandez-en un nouveau.",
   network: "Connexion impossible. Rien n'a été enregistré. Réessayez.",
 };
 
 export function errorCode(message: string | undefined | null): string {
   if (!message) return "unknown";
-  const code = Object.keys(MESSAGES).find((k) => message === k || message.includes(k));
+  if (message in MESSAGES) return message;
+  // Le code le plus long d'abord : « card_not_found » ne doit pas être lu comme « not_found ».
+  const code = Object.keys(MESSAGES).sort((a, b) => b.length - a.length).find((k) => message.includes(k));
   return code ?? "unknown";
 }
 

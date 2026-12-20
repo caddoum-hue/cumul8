@@ -1,4 +1,4 @@
 "use client";
 export function PrintButton() {
-  return <button className="btn" onClick={() => window.print()}>Imprimer l’affiche</button>;
+  return <button className="btn" onClick={() => window.print()}>Imprimer</button>;
 }

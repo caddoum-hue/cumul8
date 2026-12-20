@@ -1,6 +1,6 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { appleReady, googleReady } from "@/lib/wallet/config";
-import { AutoSettingsForm, LocationForm, PromoForm, ReviewUrlForm, type Settings } from "./MessagesForms";
+import { AutoSettingsForm, CancelScheduledButton, LocationForm, PromoForm, ReviewUrlForm, type Settings } from "./MessagesForms";
 import { GROUPS } from "./groupes";
 
 type Data = {
@@ -11,6 +11,7 @@ type Data = {
   quota: { last_24h: number; last_7d: number; next_at: string | null };
   sent_30d: Record<string, number>;
   impact_auto?: { sent: number; returned: number };
+  scheduled?: { id: string; body: string; audience: string; scheduled_for: string }[];
   promos: { body: string; created_at: string; recipients: number; audience?: string; returned?: number; window_done?: boolean }[];
 };
 
@@ -54,6 +55,19 @@ export async function Messages({ estId, name, reward, threshold, reviewUrl, addr
       <h3 style={{ marginTop: 20 }}>Envoyer un message maintenant</h3>
       <p className="small muted" style={{ marginTop: 0 }}>Une promo, une nouveauté, un horaire exceptionnel… Court et utile : un message qui lasse fait supprimer la carte.</p>
       <PromoForm estId={estId} name={name} groups={d.groups ?? { all: d.recipients }} disabled={!walletOn || d.recipients === 0 || blocked} hint={hint} />
+      {(d.scheduled ?? []).length > 0 && (
+        <div style={{ marginTop: 16 }} data-testid="programmes">
+          <h4 style={{ margin: "0 0 6px" }}>Programmés</h4>
+          <ul className="auj-actions">
+            {d.scheduled!.map((m) => (
+              <li key={m.id}>
+                <span><strong>{new Date(m.scheduled_for).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long" })}</strong> · {groupLabel(m.audience)} · {m.body}</span>
+                <CancelScheduledButton estId={estId} id={m.id} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {d.promos.length > 0 && (
         <div className="table-defile" style={{ marginTop: 16 }}><table>
           <thead><tr><th>Envoyé le</th><th>Message</th><th>Groupe</th><th>Clients</th><th>Revenus sous 7 j</th></tr></thead>

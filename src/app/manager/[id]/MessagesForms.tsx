@@ -1,6 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
-import { sendPromo, setLocation, setReviewUrl, updateMessageSettings } from "../actions";
+import { cancelScheduled, sendPromo, setLocation, setReviewUrl, updateMessageSettings } from "../actions";
 import { GROUPS } from "./groupes";
 
 type State = { error?: string; ok?: string } | undefined;
@@ -34,7 +34,16 @@ export function PromoForm({ estId, name, groups, disabled, hint }: {
   const [text, setText] = useState("");
   const [audience, setAudience] = useState("all");
   const [confirming, setConfirming] = useState(false);
+  const [when, setWhen] = useState<"now" | "later">("now");
+  const [date, setDate] = useState("");
   const count = groups[audience] ?? 0;
+  // Bornes du calendrier (demain → +30 j, heure de Paris), calculées une fois à l'ouverture.
+  const [bounds] = useState(() => {
+    const paris = (offset: number) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(new Date(Date.now() + offset * 86_400_000));
+    return { min: paris(1), max: paris(30) };
+  });
+  const later = when === "later";
+  const dateLabel = date ? new Date(`${date}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) : "";
   return (
     <form action={(f) => { setConfirming(false); action(f); }}>
       <input type="hidden" name="est" value={estId} />
@@ -52,6 +61,27 @@ export function PromoForm({ estId, name, groups, disabled, hint }: {
         </div>
         <p className="small muted" style={{ margin: "6px 0 0" }}>{GROUPS.find((g) => g.key === audience)?.help}.</p>
       </fieldset>
+      <fieldset className="groupes" disabled={disabled}>
+        <legend>Quand ?</legend>
+        <div className="groupes-choix">
+          <label className={`groupe${!later ? " actif" : ""}`}>
+            <input type="radio" name="when" checked={!later} onChange={() => { setWhen("now"); setConfirming(false); }} />
+            <span className="groupe-nom">Maintenant</span>
+          </label>
+          <label className={`groupe${later ? " actif" : ""}`}>
+            <input type="radio" name="when" checked={later} onChange={() => { setWhen("later"); setConfirming(false); }} />
+            <span className="groupe-nom">Un autre jour</span>
+          </label>
+        </div>
+        {later && (
+          <>
+            <label htmlFor="promo_date">Jour d’envoi (le matin, vers 10 h)</label>
+            <input id="promo_date" type="date" name="date" min={bounds.min} max={bounds.max} value={date} required
+              onChange={(e) => { setDate(e.target.value); setConfirming(false); }} style={{ maxWidth: 220 }} />
+            <p className="small muted" style={{ margin: "4px 0 0" }}>Le groupe est calculé le jour de l’envoi.</p>
+          </>
+        )}
+      </fieldset>
       <label htmlFor="promo">Votre message</label>
       <textarea id="promo" name="body" rows={3} maxLength={140} required value={text}
         placeholder="Ex. : Aujourd’hui seulement, le 2e café à moitié prix !"
@@ -62,12 +92,13 @@ export function PromoForm({ estId, name, groups, disabled, hint }: {
       {hint && <p className="small muted">{hint}</p>}
       {confirming ? (
         <div className="row" style={{ marginTop: 12 }}>
-          <button className="btn" disabled={pending}>{pending ? "Envoi…" : `Oui, envoyer à ${count} client${count > 1 ? "s" : ""}`}</button>
+          <button className="btn" disabled={pending}>{pending ? "Envoi…" : later ? `Oui, programmer pour ${dateLabel}` : `Oui, envoyer à ${count} client${count > 1 ? "s" : ""}`}</button>
           <button type="button" className="btn secondaire" onClick={() => setConfirming(false)}>Annuler</button>
         </div>
       ) : (
-        <button type="button" className="btn" style={{ marginTop: 12 }} disabled={disabled || pending || text.trim().length < 3 || count === 0}
-          onClick={() => setConfirming(true)}>Envoyer à {count} client{count > 1 ? "s" : ""}</button>
+        <button type="button" className="btn" style={{ marginTop: 12 }}
+          disabled={disabled || pending || text.trim().length < 3 || (later ? !date : count === 0)}
+          onClick={() => setConfirming(true)}>{later ? "Programmer ce message" : `Envoyer à ${count} client${count > 1 ? "s" : ""}`}</button>
       )}
     </form>
   );
@@ -182,5 +213,19 @@ export function LocationForm({ estId, name, address, text }: { estId: string; na
       <Status state={state} />
       <button className="btn secondaire" disabled={pending} style={{ marginTop: 12 }}>{pending ? "Patientez…" : "Enregistrer l’adresse"}</button>
     </form>
+  );
+}
+
+export function CancelScheduledButton({ estId, id }: { estId: string; id: string }) {
+  const [pending, setPending] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  return (
+    <>
+      <button type="button" className="btn secondaire compact" disabled={pending}
+        onClick={async () => { setPending(true); const r = await cancelScheduled(estId, id); if (r?.error) setErr(r.error); setPending(false); }}>
+        {pending ? "…" : "Annuler"}
+      </button>
+      {err && <span className="small" role="alert" style={{ color: "var(--err)" }}> {err}</span>}
+    </>
   );
 }
