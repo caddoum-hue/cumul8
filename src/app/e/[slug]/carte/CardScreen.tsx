@@ -8,11 +8,16 @@ import { Logo, Mascotte } from "@/components/Logo";
 import { brandVars } from "@/lib/couleur";
 import { Pass } from "@/components/Pass";
 import { resolveDesign } from "@/lib/carte/design";
+import { ProfileForm } from "./ProfileForm";
+import type { CardProfile } from "../actions";
 
 const QR_MAX_AGE_MS = 10 * 60 * 1000;
 
 // `wallet` : boutons « Ajouter à Apple Wallet / Google Wallet », affichés juste sous la carte pour être vus sans défiler.
-export function CardScreen({ slug, initial, qr, accessSecret, wallet }: { slug: string; initial: CardView; qr: string; accessSecret: string; wallet?: ReactNode }) {
+// `profile` : undefined = fonction indisponible (base pas encore à jour), null = rien d'enregistré.
+export function CardScreen({ slug, initial, qr, accessSecret, wallet, profile }: {
+  slug: string; initial: CardView; qr: string; accessSecret: string; wallet?: ReactNode; profile?: CardProfile | null;
+}) {
   const e = initial.establishment;
   const [card, setCard] = useState<CardState>(initial);
   const [flash, setFlash] = useState<string | null>(null);
@@ -108,6 +113,15 @@ export function CardScreen({ slug, initial, qr, accessSecret, wallet }: { slug: 
       )}
       <div role="status" aria-live="polite">{error && <p className="alert err">{error}</p>}</div>
       {card.conditions && <p className="small muted" style={{ margin: "12px 0 0", textAlign: "center" }}>Conditions : {card.conditions}</p>}
+
+      {/* Avis Google : proposé après un premier passage, jamais récompensé ni conditionné. */}
+      {e.review_url && (card.stamp_balance > 0 || card.rewards_available.length > 0 || card.rewards_redeemed_count > 0 || card.last_stamp_at) && (
+        <a className="btn secondaire avis-google" href={e.review_url} target="_blank" rel="noopener noreferrer" data-testid="avis-google">
+          Laisser un avis Google à {e.name}
+        </a>
+      )}
+
+      {profile !== undefined && <ProfileForm slug={slug} name={e.name} initial={profile} />}
 
       <section className="card">
         <h2>Retrouver ma carte la prochaine fois</h2>

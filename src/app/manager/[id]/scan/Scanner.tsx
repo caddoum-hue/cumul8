@@ -5,12 +5,26 @@ import jsQR from "jsqr";
 import type { StaffCard } from "@/lib/types";
 import { addStamp, lookupCard, redeemReward, type ActionResult } from "../../actions";
 
+/** Actions du comptoir : par défaut celles du membre connecté ; la tablette en mode comptoir fournit les siennes (code employé). */
+export type ScannerApi = {
+  lookup: (input: { scan?: string; code?: string }) => Promise<ActionResult<StaffCard>>;
+  stamp: (cardId: string, key: string, override?: { reason: string }) => Promise<ActionResult<StaffCard>>;
+  redeem: (rewardId: string, key: string) => Promise<ActionResult<StaffCard>>;
+};
+
 type Phase = "scan" | "busy" | "card" | "done";
 type Pending = { kind: "stamp" | "redeem"; key: string; rewardId?: string; override?: string } | null;
 
 const NETWORK_ERROR = "Connexion impossible : rien n’a été enregistré. Vérifiez le réseau puis réessayez.";
 
-export function Scanner({ estId, estName, isOwner }: { estId: string; estName: string; isOwner: boolean }) {
+export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onActivity }: {
+  estId: string; estName: string; isOwner: boolean; api?: ScannerApi; kicker?: string; onActivity?: () => void;
+}) {
+  const doLookup = api?.lookup ?? ((input: { scan?: string; code?: string }) => lookupCard(estId, input));
+  const doStamp = api?.stamp ?? ((cardId: string, key: string, override?: { reason: string }) => addStamp(estId, cardId, key, override));
+  const doRedeem = api?.redeem ?? ((rewardId: string, key: string) => redeemReward(estId, rewardId, key));
+  const lookupRef = useRef(doLookup);
+  useEffect(() => { lookupRef.current = doLookup; });
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -31,15 +45,15 @@ export function Scanner({ estId, estName, isOwner }: { estId: string; estName: s
   }, []);
 
   const lookup = useCallback(async (input: { scan?: string; code?: string }) => {
-    setPhase("busy"); setError(null); setDone(null); setCooldownBlocked(false);
+    setPhase("busy"); setError(null); setDone(null); setCooldownBlocked(false); onActivity?.();
     try {
-      const r = await lookupCard(estId, input);
+      const r = await lookupRef.current(input);
       if (r.ok) { setCard(r.data); setPhase("card"); stopCamera(); }
       else { setError(r.error); setPhase("scan"); }
     } catch {
       setError(NETWORK_ERROR); setPhase("scan");
     }
-  }, [estId, stopCamera]);
+  }, [stopCamera, onActivity]);
 
   const startCamera = useCallback(async () => {
     setError(null);
@@ -87,12 +101,12 @@ export function Scanner({ estId, estName, isOwner }: { estId: string; estName: s
 
   const runAction = async (p: NonNullable<Pending>) => {
     if (!card) return;
-    setPending(p); setPhase("busy"); setError(null);
+    setPending(p); setPhase("busy"); setError(null); onActivity?.();
     let r: ActionResult<StaffCard>;
     try {
       r = p.kind === "stamp"
-        ? await addStamp(estId, card.card_id, p.key, p.override ? { reason: p.override } : undefined)
-        : await redeemReward(estId, p.rewardId!, p.key);
+        ? await doStamp(card.card_id, p.key, p.override ? { reason: p.override } : undefined)
+        : await doRedeem(p.rewardId!, p.key);
     } catch {
       // Échec réseau : on garde la même clé pour que la nouvelle tentative ne crédite jamais deux fois.
       setError(NETWORK_ERROR); setPhase("card"); return;
@@ -122,7 +136,7 @@ export function Scanner({ estId, estName, isOwner }: { estId: string; estName: s
     <div style={{ maxWidth: 520, margin: "0 auto" }}>
       <div className="entete-page" style={{ paddingTop: 8 }}>
         <div>
-          <p className="kicker" style={{ margin: 0 }}>Comptoir</p>
+          <p className="kicker" style={{ margin: 0 }}>{kicker}</p>
           <h1 style={{ fontSize: "1.6rem" }}>{estName}</h1>
         </div>
       </div>

@@ -26,9 +26,10 @@ export function OngletsEtablissement() {
   const base = `/manager/${m[1]}`;
   return (
     <Onglets label="Mon établissement" items={[
-      { href: base, label: "Vue d’ensemble", exact: true },
+      { href: base, label: "Accueil", exact: true },
+      { href: `${base}/clients`, label: "Clients" },
       { href: `${base}/carte`, label: "Ma carte" },
-      { href: `${base}/affiche`, label: "Affiche A5" },
+      { href: `${base}/affiche`, label: "Affiches" },
       { href: `${base}/scan`, label: "Scanner" },
     ]} />
   );

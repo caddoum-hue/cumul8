@@ -1,11 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { safeEqual } from "@/lib/wallet/tokens";
-import { runAutomations, syncAllPending } from "@/lib/wallet/service";
+import { releaseScheduled, runAutomations, syncAllPending } from "@/lib/wallet/service";
 import { appleCertExpiry, appleReady, googleReady } from "@/lib/wallet/config";
 import { runTrialEmails } from "@/lib/email/essai";
 
 // Tâche quotidienne (vercel.json), qui envoie « Authorization: Bearer $CRON_SECRET » :
-// 1. crée les messages automatiques du jour (rappel cadeau, relance après X jours sans visite) ;
+// 1. crée les messages automatiques du jour (anniversaire, rappel cadeau, relance, bienvenue) et fait partir les promos programmées ;
 // 2. propage tout ce qui est en attente vers Apple et Google, y compris les reprises sur échec ;
 // 3. envoie les rappels de fin d'essai aux gérants (J-7, J-1, J0).
 export const maxDuration = 60;
@@ -16,11 +16,18 @@ export async function GET(request: NextRequest) {
   if (secret.length < 16 || !safeEqual(auth, `Bearer ${secret}`)) return new NextResponse("Non autorisé", { status: 401 });
   // Pas de message automatique tant qu'aucun Wallet n'est activé : ils partiraient tous d'un coup à l'activation.
   // Un échec ici (ex. migration des messages pas encore appliquée) ne doit pas bloquer les mises à jour des cartes.
-  let messages: { cadeau: number; relance: number } | { error: string } = { cadeau: 0, relance: 0 };
+  let messages: Awaited<ReturnType<typeof runAutomations>> | { error: string } = { cadeau: 0, relance: 0 };
   if (appleReady() || googleReady()) {
     try { messages = await runAutomations(); } catch (e) {
       console.error("[wallet] messages automatiques", e);
       messages = { error: "automations_failed" };
+    }
+  }
+  let programmes: Awaited<ReturnType<typeof releaseScheduled>> | { error: string } = { sent: 0, skipped: 0 };
+  if (appleReady() || googleReady()) {
+    try { programmes = await releaseScheduled(); } catch (e) {
+      console.error("[wallet] promos programmées", e);
+      programmes = { error: "scheduled_failed" };
     }
   }
   let essai: Awaited<ReturnType<typeof runTrialEmails>> | { error: string };
@@ -32,5 +39,5 @@ export async function GET(request: NextRequest) {
   const expiry = appleCertExpiry();
   const daysLeft = expiry ? Math.floor((expiry.getTime() - Date.now()) / 86_400_000) : null;
   if (daysLeft !== null && daysLeft < 30) console.warn(`[wallet] certificat Apple : expire dans ${daysLeft} jours, à renouveler (docs/WALLET.md)`);
-  return NextResponse.json({ ...out, messages, essai, appleCertDaysLeft: daysLeft });
+  return NextResponse.json({ ...out, messages, programmes, essai, appleCertDaysLeft: daysLeft });
 }

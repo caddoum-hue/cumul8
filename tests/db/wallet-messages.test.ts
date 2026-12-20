@@ -91,6 +91,8 @@ describe("Messages du commerçant via le Wallet", () => {
     await rpc(owner.client, "owner_update_message_settings", {
       p_est: est.id, p_gift_enabled: true, p_gift_days: 5, p_gift_text: "Votre {cadeau} vous attend !",
       p_winback_enabled: true, p_winback_days: 20, p_winback_text: "Vous nous manquez, plus que {reste} tampons !",
+      // Relances bienvenue et « plus qu'un tampon » testées à part (relances.test.ts).
+      p_welcome_enabled: false, p_almost_enabled: false,
     });
     expect((await rpc<any>(owner.client, "owner_wallet_messages", { p_est: est.id })).settings).toMatchObject({ gift_days: 5, winback_enabled: true, winback_days: 20 });
     expect(await rpcError(owner.client, "owner_update_message_settings", {
