@@ -17,6 +17,10 @@ export type PublicEstablishment = {
   /** Version du logo / de la photo du bandeau (absent = pas d'image). */
   logo_v?: number | null;
   banner_v?: number | null;
+  /** Lien « Laisser un avis Google » du commerce (null = non renseigné). */
+  review_url?: string | null;
+  /** Position du commerce pour la notification de proximité du Wallet (null = non renseignée). */
+  location?: { latitude: number; longitude: number; text: string } | null;
   accepting: boolean;
   program: { eligible_purchase: string; threshold: number; reward_label: string; conditions: string };
 };

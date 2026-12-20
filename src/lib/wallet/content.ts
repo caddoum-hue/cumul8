@@ -4,7 +4,7 @@ import { resolveDesign } from "@/lib/carte/design";
 // Contenu d'un pass, identique sur Apple et Google, construit uniquement depuis la base.
 // Aucune donnée personnelle : le porteur n'est jamais nommé.
 
-export type WalletMessage = { id: string; kind: "promo" | "cadeau" | "relance"; body: string; created_at: string };
+export type WalletMessage = { id: string; kind: "promo" | "cadeau" | "relance" | "bienvenue" | "presque" | "anniversaire"; body: string; created_at: string };
 
 export type WalletPassData = CardState & {
   serial: string;
@@ -97,6 +97,8 @@ export function applePassJson(
     authenticationToken: o.authToken,
     sharingProhibited: true,
     voided: d.voided || undefined,
+    // Notification de proximité : iOS affiche la carte sur l'écran verrouillé près du commerce (jamais garanti).
+    ...(e.location ? { locations: [{ latitude: e.location.latitude, longitude: e.location.longitude, relevantText: e.location.text }] } : {}),
     barcodes: [{ format: "PKBarcodeFormatQR", message: o.barcode, messageEncoding: "iso-8859-1", altText: `Carte ${d.card_ref}` }],
     storeCard: {
       headerFields: [{ key: "stamps", label: "TAMPONS", value: s.stamps, changeMessage: CHANGE_STAMPS }],
@@ -116,6 +118,9 @@ export function applePassJson(
         ...(d.conditions ? [{ key: "conditions", label: "Conditions", value: d.conditions }] : []),
         { key: "gifts_back", label: "Cadeaux disponibles", value: s.giftsText },
         { key: "ref", label: "Référence de carte", value: d.card_ref },
+        // Lien d'avis Google : proposé à tous, jamais conditionné ni récompensé.
+        ...(e.review_url ? [{ key: "avis", label: "Votre avis compte", value: e.review_url,
+          attributedValue: `<a href="${e.review_url}">Laisser un avis Google</a>` }] : []),
         { key: "site", label: "Établissement", value: `${o.siteUrl}/e/${e.slug}`, dataDetectorTypes: ["PKDataDetectorTypeLink"] },
         { key: "privacy", label: "Données", value: "Aucun nom ni téléphone sur cette carte. Service Cumul8." },
       ],
@@ -158,11 +163,16 @@ export function googleObject(d: WalletPassData, o: { issuerId: string; barcode: 
     loyaltyPoints: { label: "Tampons", balance: { string: s.stamps } },
     secondaryLoyaltyPoints: { label: "Cadeaux", balance: { int: s.gifts } },
     barcode: { type: "QR_CODE", value: o.barcode, alternateText: `Carte ${d.card_ref}` },
+    // Notification de proximité Google (Google choisit la distance et le texte).
+    ...(e.location ? { merchantLocations: [{ latitude: e.location.latitude, longitude: e.location.longitude }] } : {}),
     textModulesData: [
       { id: "programme", header: "Programme", body: s.rule },
       { id: "cadeaux", header: "Cadeaux disponibles", body: s.giftsText },
       ...(d.conditions ? [{ id: "conditions", header: "Conditions", body: d.conditions }] : []),
     ],
-    linksModuleData: { uris: [{ id: "etablissement", uri: `${o.siteUrl}/e/${e.slug}`, description: e.name }] },
+    linksModuleData: { uris: [
+      ...(e.review_url ? [{ id: "avis", uri: e.review_url, description: "Laisser un avis Google" }] : []),
+      { id: "etablissement", uri: `${o.siteUrl}/e/${e.slug}`, description: e.name },
+    ] },
   };
 }

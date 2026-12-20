@@ -7,6 +7,7 @@ import { qrSvg } from "@/lib/qr";
 import type { CardView } from "@/lib/types";
 import { CardScreen } from "./CardScreen";
 import { WalletButtons } from "./WalletButtons";
+import type { CardProfile } from "../actions";
 
 export const metadata: Metadata = { title: "Ma carte", robots: { index: false, follow: false } };
 
@@ -28,9 +29,12 @@ export default async function Page({ params, searchParams }: {
     );
   }
   const card = data as CardView;
+  // Profil facultatif (prénom, anniversaire) : absent tant que la migration n'est pas appliquée.
+  const prof = await supabasePublic().rpc("card_profile_get", { p_access_secret: secret });
+  const profile = prof.error ? undefined : ((prof.data as CardProfile | null) ?? null);
   const svg = card.scan_token ? await qrSvg(card.scan_token) : "";
   return (
-    <CardScreen slug={slug} initial={card} qr={svg} accessSecret={secret}
+    <CardScreen slug={slug} initial={card} qr={svg} accessSecret={secret} profile={profile}
       wallet={<WalletButtons slug={slug} status={wallet} />} />
   );
 }

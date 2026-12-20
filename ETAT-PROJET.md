@@ -3,6 +3,30 @@
 Dernière mise à jour : 15/12/2026 vers 9 h (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
 
+## Tranche 11 : lot P1 (20/12/2026, même PR 27, NON fusionnée)
+
+- **Aujourd'hui** (en haut de la vue d'ensemble) : tampons du jour, comparaison avec le même jour de la semaine (jusqu'à 8 semaines d'historique), nouvelles cartes, cadeaux, 4 actions au plus (proches du cadeau, absents, cadeaux oubliés, anniversaires).
+- **Espace Clients** (`/manager/[id]/clients`) : liste filtrée par groupe (nouveaux, réguliers, absents, proches du cadeau, cadeau à récupérer), 50 par page, fiche client (historique, messages reçus, Wallet). Aucun prénom ni anniversaire montré au commerçant.
+- **Messages programmés** : promo « un autre jour » (demain à +30 j), partie le matin (9 h Paris, avec la tâche quotidienne de 10 h), annulable ; quotas 1/jour, 3/semaine comptés sur le jour d'envoi ; groupe calculé le jour de l'envoi.
+- **Kit de diffusion** (`/manager/[id]/affiche`) : affiche A5, A4, A6, chevalet papier (A4 paysage plié), visuels PNG story 1080×1920 et publication 1080×1080 avec QR (`/manager/[id]/affiche/visuel.png`). Rien de physique vendu.
+- **Mode comptoir** (`/manager/[id]/comptoir` côté gérant, `/comptoir` sur la tablette) : codes employés (prénom + 4 chiffres, sans compte), appairage de la tablette par code à usage unique (10 min) ou « cet appareil » (déconnecte le gérant), jeton d'appareil en cookie httpOnly limité à `/comptoir`, 5 codes faux = tablette bloquée 10 min, attribution de chaque tampon/cadeau (`counter_actions`), pas de dérogation au délai depuis la tablette, tablette déliable par le gérant ou par elle-même. Le registre reste immuable (auteur = gérant qui a relié la tablette). Les comptes employés par email ne changent pas.
+- Refactor : `staff_lookup`/`staff_add_stamp`/`staff_redeem_reward` passent par `private.lookup_core`/`stamp_core`/`redeem_core` (même comportement, tests existants verts).
+- Migrations : `20261220100000_lot_p1.sql`, `20261220110000_mode_comptoir.sql` (à appliquer en prod avant le déploiement, après les précédentes).
+- Tests : `tests/db/lot-p1.test.ts`, `tests/db/comptoir.test.ts`, `tests/e2e/lot-p1.spec.ts` (captures dans `/mnt/project-files/cumul8/03-captures/lot-p1/`).
+
+## Tranche 10 : relances, groupes, avis Google, anniversaire, proximité (19/12/2026, PR ouverte, NON fusionnée)
+
+- Issue de l'étude mission B (`/mnt/project-files/cumul8/01-projet/etude-mission-b/`). À fusionner **en même temps que la refonte du site** (décision de Kader : rien en production avant que tout soit prêt).
+- **Relances** : bienvenue (le matin qui suit l'ajout au Wallet, une fois), « plus qu'un tampon » (juste après le tampon, cartes de 3 tampons et plus), anniversaire (désactivé par défaut, cadeau annoncé réglable). Bienvenue et « plus qu'un tampon » activées par défaut, désactivables.
+- **Promo ciblée** : tous, nouveaux (< 30 j), réguliers (3 passages ou plus en 30 j), absents (> 30 j), proches du cadeau (1-2 tampons), cadeau à récupérer. Destinataires figés à l'envoi. Mêmes quotas qu'avant.
+- **Suivi** : clients revenus (au moins un tampon) dans les 7 jours après chaque promo et pour les messages automatiques.
+- **Avis Google** : lien saisi par le gérant (adresses Google uniquement), bouton sur la carte web après un premier passage, au dos du pass Apple, dans les liens Google. Jamais récompensé ni conditionné.
+- **Prénom + anniversaire** : facultatifs, donnés par le client depuis sa carte avec case de consentement, supprimables, jamais l'année, invisibles pour le gérant (il ne voit que le nombre). Politique de confidentialité et CGV mises à jour.
+- **Proximité** : adresse du commerce géocodée par le service public IGN (data.geopf.fr, gratuit, sans clé), écrite dans le pass Apple (`locations` + texte) et l'objet Google (`merchantLocations`). Une adresse par établissement (maximum 10 chez Apple et Google). Affichage décidé par le téléphone, jamais garanti ; Cumul8 ne connaît pas la position du client.
+- Preuves : 147/147 tests unitaires et base (dont `tests/db/relances.test.ts`, 8 tests), 16/16 parcours navigateur (dont `tests/e2e/relances.spec.ts`, iPhone 13 émulé, sans débordement), typage, lint, build. Captures : `/mnt/project-files/cumul8/03-captures/relances/`.
+- Non testé ici : géocodage réel (service IGN injoignable depuis l'environnement de travail), notifications sur vrais iPhone/Android.
+- **Mise en production** : appliquer `20261220090000_relances_clients.sql` (éditeur SQL Supabase, puis inscrire la version) AVANT ou EN MÊME TEMPS que le déploiement. Sans elle, la page gérant ne charge pas les messages et la carte client masque simplement le bloc anniversaire.
+
 ## Refonte visuelle (13/12/2026, version 2)
 - **Identité officielle de Kader** : écureuil bleu roi `#034BDB` qui tient un gland orange `#FF6542`, logotype « cumul8 » avec un 8 orange. Fichiers d'origine : `/mnt/project-files/cumul8/marque/`. Dans le dépôt (`public/marque/`) : `logo-sombre.png` (lettres bleu nuit, pour fond clair, recoloré à partir de l'original), `logo-clair.png` (original, lettres blanches, pour fond bleu), mascotte en trois poses (`mascotte-salut`, `mascotte-fete`, `mascotte-dodo`), icône d'app (`src/app/icon.png`, `apple-icon.png`, `favicon.ico`).
 - **Palette** : bleu roi (boutons, liens), bleu nuit `#0B1840` (texte), orange gland (accents, CTA de démo), fond `#F6F8FD`. Police Geist auto-hébergée (aucun appel à Google Fonts).

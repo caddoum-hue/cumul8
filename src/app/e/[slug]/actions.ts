@@ -59,3 +59,39 @@ export async function claimCard(secret: string): Promise<Result<{ slug: string }
   await setCardSecret(data.establishment.slug, s.data);
   return { ok: true, data: { slug: data.establishment.slug } };
 }
+
+export type CardProfile = { first_name: string | null; birth_day: number | null; birth_month: number | null };
+
+/** Prénom et anniversaire facultatifs, donnés par le client lui-même (pour un message le jour J). */
+export async function saveProfile(slug: string, input: { first_name: string; day: string; month: string }): Promise<Result<CardProfile>> {
+  const s = slugSchema.safeParse(slug);
+  const p = z.object({
+    first_name: z.string().trim().max(40),
+    day: z.union([z.literal(""), z.coerce.number().int().min(1).max(31)]),
+    month: z.union([z.literal(""), z.coerce.number().int().min(1).max(12)]),
+  }).safeParse(input);
+  if (!s.success || !p.success) return { ok: false, error: "Vérifiez votre prénom et votre date." };
+  const { first_name, day, month } = p.data;
+  if ((day === "") !== (month === "")) return { ok: false, error: "Indiquez le jour et le mois, ou aucun des deux." };
+  if (!first_name && day === "") return { ok: false, error: "Indiquez au moins votre prénom ou votre date d’anniversaire." };
+  const secret = await getCardSecret(s.data);
+  if (!secret) return { ok: false, error: frenchError("card_not_found") };
+  const { data, error } = await supabasePublic().rpc("card_profile_set", {
+    p_access_secret: secret, p_first_name: first_name || null, p_day: day === "" ? null : day, p_month: month === "" ? null : month,
+  });
+  if (error) {
+    const code = errorCode(error.message);
+    return { ok: false, error: code === "invalid_input" ? "Vérifiez votre prénom (lettres uniquement) et votre date." : frenchError(code) };
+  }
+  return { ok: true, data };
+}
+
+export async function deleteProfile(slug: string): Promise<Result<null>> {
+  const s = slugSchema.safeParse(slug);
+  if (!s.success) return { ok: false, error: frenchError("card_not_found") };
+  const secret = await getCardSecret(s.data);
+  if (!secret) return { ok: false, error: frenchError("card_not_found") };
+  const { error } = await supabasePublic().rpc("card_profile_delete", { p_access_secret: secret });
+  if (error) return { ok: false, error: frenchError(errorCode(error.message)) };
+  return { ok: true, data: null };
+}

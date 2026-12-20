@@ -164,9 +164,16 @@ export async function syncAllPending(budgetMs = 45_000) {
   }
 }
 
+/** Fait partir les promos programmées arrivées à échéance (tâche du matin). */
+export async function releaseScheduled() {
+  const { data, error } = await walletDb().rpc("wallet_release_scheduled");
+  if (error) throw new Error(`wallet_release_scheduled: ${error.message}`);
+  return data as { sent: number; skipped: number };
+}
+
 /** Crée les rappels « cadeau » et les relances du jour (marque les pass concernés à resynchroniser). */
 export async function runAutomations() {
   const { data, error } = await walletDb().rpc("wallet_run_automations", { p_limit: 2000 });
   if (error) throw new Error(`wallet_run_automations: ${error.message}`);
-  return data as { cadeau: number; relance: number };
+  return data as { cadeau: number; relance: number; bienvenue?: number; anniversaire?: number };
 }

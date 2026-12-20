@@ -9,8 +9,10 @@ import { SITE_URL } from "@/lib/env";
 import type { StaffCard } from "@/lib/types";
 import { ACCESS_SECRET_RE, SCAN_TOKEN_RE, normalizeShortCode } from "@/lib/validation";
 import { syncAllPending, syncPending } from "@/lib/wallet/service";
+import { geocodeAddress } from "@/lib/geocodage";
 import { sendEmail } from "@/lib/email/send";
 import { staffInvitation } from "@/lib/email/templates";
+import { setCounterToken } from "@/lib/comptoir";
 
 /** Après un tampon, un cadeau ou une correction : met à jour les pass Wallet sans faire attendre le comptoir. */
 /** Après un changement de réglages : les pass de l'établissement ont été marqués par la base. */
@@ -195,18 +197,21 @@ export async function redeemReward(estId: string, rewardId: string, key: string)
 const parisDate = (iso: string) =>
   new Date(iso).toLocaleString("fr-FR", { timeZone: "Europe/Paris", weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
+const AUDIENCE = z.enum(["all", "nouveaux", "reguliers", "absents", "proches", "cadeau"]);
+
 export async function sendPromo(_: FormState, form: FormData): Promise<FormState> {
-  const p = z.object({ est: uuid, body: z.string().trim().min(3).max(140) }).safeParse(Object.fromEntries(form));
+  const p = z.object({ est: uuid, body: z.string().trim().min(3).max(140), audience: AUDIENCE.default("all"), date: z.union([z.literal(""), z.string().regex(/^\d{4}-\d{2}-\d{2}$/)]).optional() }).safeParse(Object.fromEntries(form));
   if (!p.success) return { error: "Écrivez un message de 3 à 140 caractères." };
   const sb = await supabaseServer();
-  const { data, error } = await sb.rpc("owner_send_promo", { p_est: p.data.est, p_body: p.data.body.replace(/\s+/g, " ") });
+  const { data, error } = await sb.rpc("owner_send_promo", { p_est: p.data.est, p_body: p.data.body.replace(/\s+/g, " "), p_audience: p.data.audience, ...(p.data.date ? { p_date: p.data.date } : {}) });
   if (error) return { error: frenchError(errorCode(error.message)) };
-  const d = data as { recipients?: number; error?: string; next_at?: string };
+  const d = data as { recipients?: number; error?: string; next_at?: string; scheduled_for?: string | null };
   if (d.error) {
     const msg = frenchError(d.error);
     return { error: d.next_at ? `${msg} Prochain envoi possible ${parisDate(d.next_at)}.` : msg };
   }
   revalidatePath(`/manager/${p.data.est}`);
+  if (d.scheduled_for) return { ok: `Message programmé pour le ${parisDate(d.scheduled_for).replace(/ à .*/, "")}, il partira le matin vers 10 h.` };
   after(async () => {
     try { await syncAllPending(25_000); } catch (e) { console.error("[wallet] promo", e); }
   });
@@ -215,17 +220,122 @@ export async function sendPromo(_: FormState, form: FormData): Promise<FormState
 }
 
 export async function updateMessageSettings(_: FormState, form: FormData): Promise<FormState> {
+  const text = z.string().trim().min(3).max(140);
   const p = z.object({
     est: uuid,
-    gift_enabled: z.string().optional(), gift_days: z.coerce.number().int().min(2).max(60), gift_text: z.string().trim().min(3).max(140),
-    winback_enabled: z.string().optional(), winback_days: z.coerce.number().int().min(14).max(180), winback_text: z.string().trim().min(3).max(140),
+    gift_enabled: z.string().optional(), gift_days: z.coerce.number().int().min(2).max(60), gift_text: text,
+    winback_enabled: z.string().optional(), winback_days: z.coerce.number().int().min(14).max(180), winback_text: text,
+    welcome_enabled: z.string().optional(), welcome_text: text,
+    almost_enabled: z.string().optional(), almost_text: text,
+    birthday_enabled: z.string().optional(), birthday_text: text, birthday_gift: z.string().trim().min(2).max(60),
   }).safeParse(Object.fromEntries(form));
-  if (!p.success) return { error: "Vérifiez les champs : rappel cadeau entre 2 et 60 jours, relance entre 14 et 180 jours, textes de 3 à 140 caractères." };
+  if (!p.success) return { error: "Vérifiez les champs : rappel cadeau entre 2 et 60 jours, relance entre 14 et 180 jours, textes de 3 à 140 caractères, cadeau d’anniversaire de 2 à 60 caractères." };
+  const d = p.data;
   const r = await call("owner_update_message_settings", {
-    p_est: p.data.est,
-    p_gift_enabled: p.data.gift_enabled === "on", p_gift_days: p.data.gift_days, p_gift_text: p.data.gift_text,
-    p_winback_enabled: p.data.winback_enabled === "on", p_winback_days: p.data.winback_days, p_winback_text: p.data.winback_text,
+    p_est: d.est,
+    p_gift_enabled: d.gift_enabled === "on", p_gift_days: d.gift_days, p_gift_text: d.gift_text,
+    p_winback_enabled: d.winback_enabled === "on", p_winback_days: d.winback_days, p_winback_text: d.winback_text,
+    p_welcome_enabled: d.welcome_enabled === "on", p_welcome_text: d.welcome_text,
+    p_almost_enabled: d.almost_enabled === "on", p_almost_text: d.almost_text,
+    p_birthday_enabled: d.birthday_enabled === "on", p_birthday_text: d.birthday_text, p_birthday_gift: d.birthday_gift,
   });
-  revalidatePath(`/manager/${p.data.est}`);
+  revalidatePath(`/manager/${d.est}`);
   return r.ok ? { ok: "Messages automatiques enregistrés." } : { error: r.error };
+}
+
+/** Lien « Laisser un avis Google » affiché sur la carte des clients (vide = retiré). */
+export async function setReviewUrl(_: FormState, form: FormData): Promise<FormState> {
+  const p = z.object({ est: uuid, url: z.string().trim().max(300) }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: "Lien trop long." };
+  const url = p.data.url;
+  if (url && !/^https:\/\/(g\.page|search\.google\.com|www\.google\.[a-z.]{2,6}|google\.[a-z.]{2,6}|maps\.app\.goo\.gl|maps\.google\.[a-z.]{2,6})\/[^\s<>"']*$/.test(url)) {
+    return { error: "Collez le lien d’avis donné par votre fiche Google (il commence par https://g.page/ ou https://search.google.com/)." };
+  }
+  const r = await call("owner_set_review_url", { p_est: p.data.est, p_url: url });
+  revalidatePath(`/manager/${p.data.est}`);
+  if (!r.ok) return { error: r.error };
+  after(async () => { try { await syncAllPending(25_000); } catch (e) { console.error("[wallet] avis", e); } });
+  return { ok: url ? "Lien d’avis enregistré. Il apparaît sur la carte de vos clients." : "Lien d’avis retiré." };
+}
+
+/**
+ * Notification de proximité : l'adresse du commerce est convertie en position GPS (service public IGN),
+ * puis écrite dans les cartes Wallet. Vide = retirée.
+ */
+export async function setLocation(_: FormState, form: FormData): Promise<FormState> {
+  const p = z.object({ est: uuid, address: z.string().trim().max(200), text: z.string().trim().max(80) }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: "Adresse ou texte trop long." };
+  const { est, address, text } = p.data;
+  if (text && text.length < 3) return { error: "Le texte doit faire au moins 3 caractères, ou restez vide pour le texte par défaut." };
+  let lat: number | null = null, lng: number | null = null, label = "";
+  if (address) {
+    if (address.length < 5) return { error: "Indiquez l’adresse complète : numéro, rue, ville." };
+    try {
+      const g = await geocodeAddress(address);
+      if (!g || g.score < 0.5) return { error: "Adresse introuvable. Vérifiez le numéro, la rue et la ville." };
+      lat = g.latitude; lng = g.longitude; label = g.label;
+    } catch (e) {
+      console.error("[geocodage]", e);
+      return { error: "Le service d’adresses ne répond pas. Réessayez dans un instant." };
+    }
+  }
+  const r = await call("owner_set_location", { p_est: est, p_address: label || null, p_lat: lat, p_lng: lng, p_text: text || null });
+  revalidatePath(`/manager/${est}`);
+  if (!r.ok) return { error: r.error };
+  after(async () => { try { await syncAllPending(25_000); } catch (e) { console.error("[wallet] proximité", e); } });
+  return { ok: label ? `Adresse enregistrée : ${label}. Les cartes Wallet de vos clients sont mises à jour.` : "Notification de proximité retirée." };
+}
+
+export async function cancelScheduled(estId: string, messageId: string): Promise<FormState> {
+  if (!uuid.safeParse(estId).success || !uuid.safeParse(messageId).success) return { error: frenchError("not_found") };
+  const r = await call("owner_cancel_scheduled", { p_est: estId, p_message: messageId });
+  revalidatePath(`/manager/${estId}`);
+  return r.ok ? { ok: "Message programmé annulé." } : { error: r.error };
+}
+
+// --- Mode comptoir (tablette partagée, code par employé) --------------------
+export async function addCounterStaff(_: FormState, form: FormData): Promise<FormState> {
+  const p = z.object({ est: uuid, label: z.string().trim().min(1).max(40), pin: z.string().regex(/^[0-9]{4}$/) }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: "Indiquez un prénom et un code de 4 chiffres." };
+  if (/^(\d)\1{3}$/.test(p.data.pin) || ["1234", "4321", "0123"].includes(p.data.pin)) return { error: "Code trop facile à deviner. Choisissez 4 chiffres moins évidents." };
+  const sb = await supabaseServer();
+  const { error } = await sb.rpc("owner_counter_staff_add", { p_est: p.data.est, p_label: p.data.label, p_pin: p.data.pin });
+  if (error) return { error: frenchError(errorCode(error.message)) };
+  revalidatePath(`/manager/${p.data.est}/comptoir`);
+  return { ok: `Code ajouté pour ${p.data.label}.` };
+}
+
+export async function removeCounterStaff(estId: string, staffId: string): Promise<ActionResult> {
+  if (!uuid.safeParse(estId).success || !uuid.safeParse(staffId).success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
+  const r = await call<null>("owner_counter_staff_remove", { p_est: estId, p_staff: staffId });
+  revalidatePath(`/manager/${estId}/comptoir`);
+  return r;
+}
+
+export async function revokeCounterDevice(estId: string, deviceId: string): Promise<ActionResult> {
+  if (!uuid.safeParse(estId).success || !uuid.safeParse(deviceId).success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
+  const r = await call<null>("owner_counter_device_revoke", { p_est: estId, p_device: deviceId });
+  revalidatePath(`/manager/${estId}/comptoir`);
+  return r;
+}
+
+export async function createCounterPairing(estId: string, label: string): Promise<ActionResult<{ code: string; expires_in_seconds: number }>> {
+  const p = z.object({ est: uuid, label: z.string().trim().max(40) }).safeParse({ est: estId, label });
+  if (!p.success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
+  return call("owner_counter_pairing", { p_est: p.data.est, p_label: p.data.label || null });
+}
+
+/** Relie l'appareil utilisé à l'instant, puis déconnecte le gérant : la tablette n'ouvre plus que le comptoir. */
+export async function pairThisDevice(_: FormState, form: FormData): Promise<FormState> {
+  const p = z.object({ est: uuid, label: z.string().trim().max(40).optional() }).safeParse(Object.fromEntries(form));
+  if (!p.success) return { error: frenchError("invalid_input") };
+  const sb = await supabaseServer();
+  const { data: pairing, error } = await sb.rpc("owner_counter_pairing", { p_est: p.data.est, p_label: p.data.label || null });
+  if (error) return { error: frenchError(errorCode(error.message)) };
+  const { data, error: e2 } = await sb.rpc("counter_pair", { p_code: (pairing as { code: string }).code });
+  const token = (data as { token?: string } | null)?.token;
+  if (e2 || !token) return { error: frenchError(errorCode(e2?.message)) };
+  await setCounterToken(token);
+  await sb.auth.signOut({ scope: "local" });
+  redirect("/comptoir");
 }
