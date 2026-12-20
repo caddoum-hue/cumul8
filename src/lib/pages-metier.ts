@@ -1,11 +1,16 @@
 // Pages d'atterrissage par métier (/coffee-shop, /barbier). Contenu propre à chaque métier,
-// composants communs à la page d'accueil. Commerces de démonstration fictifs, aucun chiffre inventé.
-import type { CarteParcours } from "@/components/landing/ParcoursAnime";
+// composants communs au site vitrine. Commerces de démonstration fictifs, aucun chiffre inventé.
+
+/** Carte de démonstration de la page métier (commerce fictif). */
+export type CarteParcours = {
+  name: string; sector: string; color: string; threshold: number; reward: string;
+  initiale: string; // lettre de l'icône de notification
+  notif: string; // texte de la notification Wallet
+};
 
 export type PageMetier = {
   slug: string;
-  metierId: string; // profil du simulateur (src/lib/metiers.ts)
-  demo: "cafe" | "barber"; // préréglage de la démo interactive
+  exemple: string; // carte d'exemple du site vitrine (src/lib/vitrine/cartes.ts)
   secteur: string; // pré-rempli dans le formulaire d'aperçu
   titreSeo: string;
   descriptionSeo: string;
@@ -22,8 +27,7 @@ export type PageMetier = {
 export const PAGES_METIER: Record<string, PageMetier> = {
   "coffee-shop": {
     slug: "coffee-shop",
-    metierId: "coffee",
-    demo: "cafe",
+    exemple: "coffee",
     secteur: "coffee shop",
     titreSeo: "Carte de fidélité pour coffee shop, sur téléphone",
     descriptionSeo: "La carte à tampons des coffee shops indépendants : le 11e café offert, dans le téléphone de vos clients, sans appli. Aperçu de votre carte offert, essai 30 jours sans carte bancaire.",
@@ -55,8 +59,7 @@ export const PAGES_METIER: Record<string, PageMetier> = {
   },
   barbier: {
     slug: "barbier",
-    metierId: "barbier",
-    demo: "barber",
+    exemple: "barber",
     secteur: "barbier",
     titreSeo: "Carte de fidélité pour barbier et barbershop, sur téléphone",
     descriptionSeo: "La carte à tampons des barbers indépendants : la taille de barbe offerte à la 6e coupe, dans le téléphone de vos clients, sans appli. Aperçu de votre carte offert, essai 30 jours sans carte bancaire.",

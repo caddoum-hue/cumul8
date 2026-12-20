@@ -49,7 +49,7 @@ export const NOM_ETAPE_SITE: Record<EtapeSite, string> = {
 
 /** Test A/B de la première section de la page d'accueil (variante a = actuelle, b = « Vos clients sont déjà venus »).
  * Mettre ACTIF à false pour n'afficher que la variante a. */
-export const TEST_ACCROCHE = { id: "accroche-1", actif: true } as const;
+export const TEST_ACCROCHE = { id: "accroche-2", actif: true } as const;
 export const VARIANTES = ["a", "b"] as const;
 export type Variante = (typeof VARIANTES)[number];
 export const ETAPES_VARIANTE = [

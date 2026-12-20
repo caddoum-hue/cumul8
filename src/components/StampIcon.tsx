@@ -15,6 +15,10 @@ const PATHS: Record<string, React.ReactNode> = {
   couronne: (<><path d="M4 17 3 7.5l5 4 4-6.5 4 6.5 5-4-1 9.5H4Z" /><path d="M4 20h16" /></>),
   patte: (<><circle cx="7" cy="10" r="1.8" /><circle cx="10.5" cy="6.5" r="1.8" /><circle cx="14.5" cy="6.5" r="1.8" /><circle cx="18" cy="10" r="1.8" /><path d="M12 12c-3 0-5.5 3.5-5.5 5.5 0 1.5 1.5 2 3 1.6 1-.3 1.6-.6 2.5-.6s1.5.3 2.5.6c1.5.4 3-.1 3-1.6 0-2-2.5-5.5-5.5-5.5Z" /></>),
   autre: (<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9L12 3.5Z" />),
+  // Pictogrammes des cartes d'exemple du site vitrine (pas proposés dans « Personnaliser ma carte »).
+  vernis: (<><rect x="7.5" y="11" width="9" height="10" rx="2" /><path d="M9.5 11V8h5v3" /><path d="M10.5 8V3.5h3V8" /></>),
+  goutte: (<><path d="M12 3.5s-6 6.6-6 10.9a6 6 0 0 0 12 0C18 10.1 12 3.5 12 3.5Z" /><path d="M9.2 14.5a2.9 2.9 0 0 0 2.8 2.8" /></>),
+  oeuf: (<><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="3.2" /></>),
   cadeau: (<><rect x="3.5" y="9" width="17" height="11" rx="1.5" /><path d="M2.5 6.5h19V9h-19zM12 6.5V20" /><path d="M12 6.5C10 3 6.5 3.5 7.5 5.5c.5 1 2.5 1 4.5 1ZM12 6.5c2-3.5 5.5-3 4.5-1-.5 1-2.5 1-4.5 1Z" /></>),
 };
 

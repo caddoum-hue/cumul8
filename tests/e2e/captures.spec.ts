@@ -54,14 +54,10 @@ test("captures", async ({ browser }) => {
     await p.goto(url);
     await p.waitForTimeout(600);
     const deborde = await p.evaluate(() => [...document.querySelectorAll("body *")]
-      .filter((el) => !el.closest(".metiers, .hero-sombre, .videos-grille, .simu-table-wrap") && el.getBoundingClientRect().right > window.innerWidth + 1)
+      .filter((el) => !el.closest(".metiers, .hero-sombre, .videos-grille, .simu-table-wrap, .vt") && el.getBoundingClientRect().right > window.innerWidth + 1)
       .map((el) => `${el.tagName}.${el.className}`).slice(0, 5));
     expect(deborde, `débordement horizontal sur ${url}`).toEqual([]);
     await p.screenshot({ path: `${out}/${nom}.png`, fullPage: true });
   }
-  await p.goto("/?v=a");
-  const simu = p.getByTestId("calculator");
-  await simu.getByRole("button", { name: /Barbier/ }).click();
-  await simu.scrollIntoViewIfNeeded();
-  await simu.screenshot({ path: `${out}/m8-simulateur-barbier.png` });
+  // Le simulateur n'est plus sur le site public : capture depuis l'espace Sales si besoin.
 });

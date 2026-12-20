@@ -76,7 +76,7 @@ export default function Page() {
 
       <h2>10. Responsabilité</h2>
       <p>Chaque partie répond des dommages directs et prévisibles causés par sa faute. Cumul8 n’est pas responsable des dommages indirects, notamment perte de chiffre d’affaires, de clientèle ou de bénéfice, ni des conséquences d’une mauvaise utilisation du Service, d’une panne du matériel ou de la connexion du Client, ou d’un cas de force majeure au sens de l’article 1218 du Code civil.</p>
-      <p>Sauf faute lourde ou intentionnelle, la responsabilité totale de Cumul8 au titre du contrat est limitée aux sommes effectivement payées par le Client au cours des 12 mois précédant le fait générateur. Les projections du simulateur affiché sur le site sont des estimations indicatives et ne constituent pas une promesse de résultat.</p>
+      <p>Sauf faute lourde ou intentionnelle, la responsabilité totale de Cumul8 au titre du contrat est limitée aux sommes effectivement payées par le Client au cours des 12 mois précédant le fait générateur. Les exemples et chiffres présentés sur le site à titre d’illustration ne constituent pas une promesse de résultat.</p>
 
       <h2>11. Données</h2>
       <p>Le Client reste propriétaire des données de son établissement. Il peut les exporter à tout moment depuis son espace gérant, y compris pendant les 90 jours qui suivent la fin de son essai ou de son abonnement. Passé ce délai, Cumul8 peut supprimer le compte et les données de l’établissement, sous réserve des données à conserver en application de la loi, notamment comptables.</p>
