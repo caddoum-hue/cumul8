@@ -1,29 +1,29 @@
-m1-1	0.3	3.4	Quinze heures. Trois tables, zéro client.
+m1-1	0.3	3.4	Quinze heures. Salle vide.
 m1-2	3.6	8.8	Quatorze heures cinquante-cinq : vous ouvrez Cumul eight, et vous écrivez à vos clients.
 m1-3	8.9	14.0	Un message… et il s'affiche sur leur téléphone.
-m1-4	14.1	16.8	Pas d'appli à télécharger. Pas de SMS à payer.
+m1-4	14.1	16.8	Pas d'appli. Pas de SMS.
 m1-5	17.0	19.8	Et vous voyez qui revient.
-m1-6	20.2	25.4	Remplissez vos heures creuses. Écrivez « carte » : on vous prépare la vôtre, gratuitement.
-m2-1	0.3	3.4	Jour un. On m'a tamponnée. J'étais fière.
-m2-2	3.6	6.4	Jour quatre. Oubliée dans l'autre manteau.
-m2-3	6.6	9.6	Jour douze. Machine à laver, quarante degrés.
-m2-4	9.8	12.6	Jour treize : « J'ai pas ma carte, vous pouvez me noter ? »
+m1-6	20.2	25.4	Remplissez vos heures creuses. Écrivez « carte ».
+m2-1	0.3	3.4	Jour un. J'étais fière.
+m2-2	3.6	6.4	Jour quatre. Oubliée.
+m2-3	6.6	9.6	Jour douze. Machine à laver.
+m2-4	9.8	12.6	Jour treize. « J'ai pas ma carte… »
 m2-5	12.8	16.2	La carte qui reste dans sa poche, avec Cumul eight.
 m2-6	16.4	19.4	Et qui lui écrit au bon moment.
-m2-7	19.7	24.9	Votre carte ne se perd plus. Écrivez « carte » : on vous prépare la vôtre, gratuitement.
-m3-1	0.3	3.6	Il venait toutes les trois semaines. Et puis, plus rien.
-m3-2	3.8	7.0	Il n'est pas parti chez le concurrent. Il a juste oublié.
+m2-7	19.7	24.9	Votre carte ne se perd plus. Écrivez « carte ».
+m3-1	0.3	3.6	Il venait toutes les trois semaines.
+m3-2	3.8	7.0	Il n'est pas parti. Il a oublié.
 m3-3	7.2	11.0	Après trente jours d'absence, sa carte lui écrit pour vous.
-m3-4	11.2	14.0	Une seule relance, directement sur son téléphone.
-m3-5	14.2	17.0	Il revient. Un scan, un tampon.
+m3-4	11.2	14.0	Une relance, sur son téléphone.
+m3-5	14.2	17.0	Il revient. Un tampon.
 m3-6	17.2	20.0	Et vous voyez qui est revenu.
-m3-7	20.3	25.9	Faites revenir vos absents. Écrivez « carte » : on vous prépare la vôtre, gratuitement.
-m4-1	0.3	3.8	Dans son téléphone : la carte du supermarché, celles des chaînes…
-m4-2	4.0	6.6	Et la tienne ? En carton, au fond d'une poche.
-m4-3	6.8	10.0	Avec Cumul eight : ta carte, ton nom, tes couleurs.
-m4-4	10.2	13.4	Rangée à côté des grandes, sans appli à télécharger.
-m4-5	13.6	17.0	Leur budget : des millions. Le tien : soixante-six centimes par jour.
-m4-6	17.3	22.9	Trente jours offerts, sans carte bancaire. Écris « carte » : on te prépare la tienne.
+m3-7	20.3	25.9	Faites revenir vos absents. Écrivez « carte ».
+m4-1	0.3	3.8	Dans son téléphone : les cartes des chaînes.
+m4-2	4.0	6.6	Et la tienne ? En carton.
+m4-3	6.8	10.0	Ta carte. Ton nom. Tes couleurs.
+m4-4	10.2	13.4	Rangée à côté des grandes.
+m4-5	13.6	17.0	Le tien : soixante-six centimes par jour.
+m4-6	17.3	22.9	Avec Cumul eight : trente jours offerts. Écris « carte ».
 m5-1	0.3	3.4	Une affiche au comptoir.
 m5-2	3.6	6.6	Votre client scanne, et crée sa carte.
 m5-3	6.8	9.6	Elle est prête. Sans appli.
@@ -31,4 +31,4 @@ m5-4	9.8	12.8	Vous scannez sa carte…
 m5-5	13.0	15.8	Tampon ajouté.
 m5-6	16.0	19.0	Plus que deux tampons…
 m5-7	19.2	22.4	Le cadeau. Et il revient.
-m5-8	22.7	29.9	Scan, tampon, cadeau. C'est tout. Cumul eight : trente jours offerts, sans carte bancaire.
+m5-8	22.7	29.9	Scan, tampon, cadeau. C'est tout. Trente jours offerts avec Cumul eight.
