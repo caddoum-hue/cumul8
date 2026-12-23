@@ -39,6 +39,14 @@ export const CARTES_EXEMPLE: CarteExemple[] = [
     seuil: 8, tampons: 6, cadeau: "Un matcha latte offert", regle: "Un tampon par boisson" },
 ];
 
+// Cartes d'exemple réservées aux pages métier : elles n'apparaissent pas dans le carrousel de l'accueil.
+const CARTES_PAGES_METIER: CarteExemple[] = [
+  { id: "restaurant", metier: "Restaurant", nom: "Chez Colette", sigle: "C", bg: "#23402F", text: "#F5EFE0", stamp: "#E9B872", icon: "restaurant",
+    seuil: 8, tampons: 6, cadeau: "Un dessert offert", regle: "Un tampon par repas" },
+  { id: "coiffeur", metier: "Coiffeur", nom: "Studio Mèche", sigle: "SM", bg: "#6B1E2E", text: "#FFF1F0", stamp: "#F7C5BE", icon: "barber",
+    seuil: 5, tampons: 3, cadeau: "Un soin offert", regle: "Un tampon par visite" },
+];
+
 /** Logo fictif : pastille ronde avec le sigle, dessinée en SVG (data URI). */
 export function logoFictif(c: CarteExemple): string {
   const fs = c.sigle.length > 1 ? 15 : 20;
@@ -57,4 +65,4 @@ export function designExemple(c: CarteExemple): Design {
   };
 }
 
-export const carteExemple = (id: string) => CARTES_EXEMPLE.find((c) => c.id === id) ?? CARTES_EXEMPLE[0];
+export const carteExemple = (id: string) => [...CARTES_EXEMPLE, ...CARTES_PAGES_METIER].find((c) => c.id === id) ?? CARTES_EXEMPLE[0];

@@ -103,7 +103,9 @@ html:has(.vt), body:has(.vt) { background: #061129; color-scheme: dark; }
 /* Héros */
 .v-hero { position: relative; padding: clamp(36px, 6vw, 72px) 0 0; text-align: center; }
 .v-hero-txt { position: relative; max-width: 900px; margin-inline: auto; }
-.v-hero h1 .accent { color: var(--v-bleu); }
+.v-hero h1.v-kicker { margin-bottom: 18px; font-size: clamp(.72rem, 1.2vw, .82rem); line-height: 1.4; letter-spacing: .1em; color: var(--v-bleu); }
+.v-hero .v-accroche { font-size: clamp(2.45rem, 6.2vw, 5rem); line-height: 1.02; letter-spacing: -0.05em; font-weight: 600; text-wrap: balance; color: var(--v-texte); margin: 0; }
+.v-hero .v-accroche .accent { color: var(--v-bleu); }
 .v-hero .chapo { font-size: clamp(1.08rem, 1.6vw, 1.25rem); color: var(--v-doux); max-width: 620px; margin: 24px auto 0; }
 .v-hero .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
 .v-hero .rassure { margin-top: 20px; font-size: .95rem; color: var(--v-doux); display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 18px; }
@@ -327,7 +329,7 @@ html[data-hv="b"] .vt .hv-a { display: none; }
 
 /* Pied de page */
 .v-pied { border-top: 1px solid var(--v-ligne); margin-top: clamp(56px, 8vw, 96px); padding: 56px 0 40px; font-size: .94rem; }
-.v-pied-grille { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 32px; }
+.v-pied-grille { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1fr; gap: 32px; }
 .v-pied .logo { height: 30px; width: auto; }
 .v-pied p { color: var(--v-faible); margin-top: 14px; max-width: 32ch; }
 .v-pied h4 { margin: 0 0 14px; font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--v-faible); font-weight: 600; }
@@ -341,6 +343,7 @@ html[data-hv="b"] .vt .hv-a { display: none; }
 .v-page-tete { position: relative; padding: clamp(48px, 8vw, 96px) 0 clamp(32px, 5vw, 56px); text-align: center; }
 .v-page-tete h1 { font-size: clamp(2.3rem, 5.4vw, 4.2rem); max-width: 18ch; margin-inline: auto; }
 .v-page-tete p { color: var(--v-doux); font-size: clamp(1.05rem, 1.5vw, 1.2rem); max-width: 600px; margin: 20px auto 0; }
+.v-page-tete .v-accroche-page { color: var(--v-texte); font-size: clamp(1.25rem, 2.3vw, 1.65rem); font-weight: 600; letter-spacing: -0.02em; line-height: 1.3; text-wrap: balance; }
 .v-page-tete .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
 .v-ancres { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 30px; }
 .v-ancres a { padding: 9px 16px; border-radius: 999px; border: 1px solid var(--v-ligne-forte); color: var(--v-doux); font-size: .92rem; font-weight: 500; }
@@ -489,3 +492,29 @@ html[data-hv="b"] .vt .hv-a { display: none; }
 .v-auj ul { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 8px; }
 .v-auj li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(96, 165, 250, .08); font-size: .92rem; }
 .v-auj li i { font-style: normal; font-weight: 700; color: var(--v-corail); min-width: 22px; }
+
+@media (max-width: 520px) { .v-hero h1.v-kicker::before { display: none; } }
+
+/* Conseils (articles) */
+.v-conseils { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.v-conseils h2 { font-size: 1.35rem; line-height: 1.25; letter-spacing: -0.02em; }
+.v-conseils p { margin-top: 12px; }
+.v-article { width: 100%; max-width: 768px; margin-inline: auto; padding: clamp(48px, 8vw, 88px) 24px clamp(60px, 8vw, 104px); }
+.v-article h1 { font-size: clamp(2.1rem, 5vw, 3.4rem); line-height: 1.08; letter-spacing: -0.04em; }
+.v-article h2 { font-size: clamp(1.4rem, 2.6vw, 1.8rem); line-height: 1.2; letter-spacing: -0.025em; margin-bottom: 14px; }
+.v-article section, .v-article footer { margin-top: 48px; }
+.v-article p, .v-article li, .v-article td { color: var(--v-doux); font-size: 1.06rem; line-height: 1.65; }
+.v-article section p + p { margin-top: 14px; }
+.v-article .chapo { font-size: clamp(1.12rem, 1.8vw, 1.28rem); margin-top: 20px; color: var(--v-texte); }
+.v-article .date { font-size: .9rem; margin-top: 16px; color: var(--v-faible); }
+.v-article ul { margin: 14px 0 0; padding-left: 22px; display: grid; gap: 8px; list-style: disc; }
+.v-article li::marker { color: var(--v-corail); }
+.v-article footer { border-top: 1px solid var(--v-ligne); padding-top: 36px; }
+.v-article footer li a { color: var(--v-bleu); text-decoration: underline; text-underline-offset: 3px; }
+.v-article footer .v-btn { margin-top: 28px; }
+.v-table { overflow-x: auto; margin-top: 18px; border: 1px solid var(--v-ligne); border-radius: 18px; }
+.v-table table { width: 100%; border-collapse: collapse; }
+.v-table th, .v-table td { text-align: left; vertical-align: top; padding: 14px 16px; font-size: .98rem; line-height: 1.45; border-bottom: 1px solid var(--v-ligne); }
+.v-table tbody tr:last-child > * { border-bottom: 0; }
+.v-table th { color: var(--v-texte); font-weight: 600; text-transform: none; letter-spacing: 0; }
+@media (max-width: 520px) { .v-table table { table-layout: fixed; } .v-table th, .v-table td { padding: 11px 10px; font-size: .88rem; overflow-wrap: break-word; } }

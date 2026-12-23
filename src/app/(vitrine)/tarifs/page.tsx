@@ -30,7 +30,7 @@ export default function Tarifs() {
         <div className="v-halo" aria-hidden="true" />
         <div className="v-wrap" style={{ position: "relative" }}>
           <span className="v-kicker">Tarifs</span>
-          <h1>Une seule formule. <span className="accent">Tout est inclus.</span></h1>
+          <h1>Votre carte de fidélité digitale. <span className="accent">Tout est inclus.</span></h1>
           <p>{PRICES.trialDays} jours gratuits pour essayer avec vos vrais clients. Sans carte bancaire, sans passage automatique en payant.</p>
         </div>
       </section>

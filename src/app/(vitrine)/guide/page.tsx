@@ -69,7 +69,7 @@ export default function Guide() {
         <div className="v-halo" aria-hidden="true" />
         <div className="v-wrap" style={{ position: "relative" }}>
           <span className="v-kicker">Guide de démarrage</span>
-          <h1>Votre carte en ligne, <span className="accent">en 12 étapes.</span></h1>
+          <h1>Créez votre carte de fidélité digitale <span className="accent">en 12 étapes.</span></h1>
           <p>Tout ce qu’il faut pour démarrer seul, avec les vrais écrans de Cumul8. Une étape, une action.</p>
           <div className="ctas"><Link className="v-btn principal" href="/inscription" data-mesure="cta_essai">Créer mon compte <span className="fl"><Ico n="fleche" size={16} /></span></Link></div>
         </div>

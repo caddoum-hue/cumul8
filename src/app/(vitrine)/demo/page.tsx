@@ -24,7 +24,7 @@ export default function Demo() {
         <div className="v-halo" aria-hidden="true" />
         <div className="v-wrap" style={{ position: "relative" }}>
           <span className="v-kicker">Démo interactive · sans inscription</span>
-          <h1>Le comptoir, <span className="accent">en vrai.</span></h1>
+          <h1>Essayez la carte de fidélité digitale, <span className="accent">en vrai.</span></h1>
           <p>À gauche, la carte de votre client. À droite, l’écran de votre équipe. Scannez, ajoutez des tampons, débloquez le cadeau, remettez-le.</p>
         </div>
       </section>

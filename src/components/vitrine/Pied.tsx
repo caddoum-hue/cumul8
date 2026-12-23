@@ -2,6 +2,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { EDITEUR } from "@/lib/legal";
 import { RESEAUX } from "@/lib/reseaux";
+import { LIENS_METIER } from "@/lib/pages-metier";
 
 export function Pied() {
   return (
@@ -18,9 +19,15 @@ export function Pied() {
               <li><Link href="/fonctionnalites">Fonctionnalités</Link></li>
               <li><Link href="/guide">Guide</Link></li>
               <li><Link href="/tarifs">Tarifs</Link></li>
+              <li><Link href="/conseils">Conseils</Link></li>
               <li><Link href="/demo">Démonstration</Link></li>
-              <li><Link href="/coffee-shop">Pour les coffee shops</Link></li>
-              <li><Link href="/barbier">Pour les barbiers</Link></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Par commerce</h4>
+            <ul>
+              {LIENS_METIER.map((l) => <li key={l.href}><Link href={l.href}>{l.nom}</Link></li>)}
+              <li><Link href="/toulouse">Toulouse</Link></li>
             </ul>
           </div>
           <div>
