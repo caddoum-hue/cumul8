@@ -10,6 +10,8 @@ export const billingConfig = {
   webhookSecret: process.env.STRIPE_WEBHOOK_SECRET ?? "",
   priceMonthly: process.env.STRIPE_PRICE_MONTHLY ?? "",
   priceYearly: process.env.STRIPE_PRICE_YEARLY ?? "",
+  /** Premier prélèvement à la fin de l'essai (jours gratuits conservés). Éteint par défaut : prélèvement immédiat, comme avant. */
+  trialPreserved: process.env.BILLING_TRIAL_PRESERVED === "true",
 };
 
 export const billingReady = () =>

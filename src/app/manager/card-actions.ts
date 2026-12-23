@@ -46,8 +46,7 @@ export async function saveCardDesign(_: CardFormState, form: FormData): Promise<
     p_est: d.est, p_eligible_purchase: d.eligible, p_threshold: d.threshold, p_reward_label: d.reward, p_conditions: d.conditions,
   });
   if (r2.error) return { error: frenchError(errorCode(r2.error.message)) };
-  revalidatePath(`/manager/${d.est}`);
-  revalidatePath(`/manager/${d.est}/carte`);
+  revalidatePath(`/manager/${d.est}`, "layout");
   syncWallets();
   return { ok: "Carte enregistrée. Les cartes déjà installées dans les téléphones se mettent à jour dans les minutes qui viennent." };
 }
@@ -69,7 +68,7 @@ export async function setCardImage(estId: string, kind: "logo" | "banniere", dat
   const sb = await supabaseServer();
   const { error } = await sb.rpc("card_image_set", { p_est: estId, p_kind: kind, p_data: data, p_mime: lim.mime, p_width: width || 16, p_height: height || 16 });
   if (error) return { error: frenchError(errorCode(error.message)) };
-  revalidatePath(`/manager/${estId}/carte`);
+  revalidatePath(`/manager/${estId}`, "layout");
   syncWallets();
   const what = kind === "logo" ? "Logo" : "Photo";
   return { ok: data ? `${what} enregistré${kind === "logo" ? "" : "e"}.` : `${what} retiré${kind === "logo" ? "" : "e"}.` };
