@@ -27,9 +27,12 @@ export function Session({ leads, isAdmin, now }: { leads: Lead[]; isAdmin: boole
   const [later, setLater] = useState(inDays(7, date));
   const [err, setErr] = useState("");
 
+  const [city, setCity] = useState("");
+  const cities = useMemo(() => [...new Set(leads.map((l) => l.city).filter((c): c is string => Boolean(c)))].sort(), [leads]);
+
   const lists = useMemo(() => {
     const waiting = (l: Lead) => l.next_due !== null && l.next_due > today; // « plus tard » : pas avant la date choisie
-    const base = leads.filter((l) => !l.excluded_reason && !l.opposed_at && !CLOSED.includes(l.status));
+    const base = leads.filter((l) => (!city || l.city === city) && !l.excluded_reason && !l.opposed_at && !CLOSED.includes(l.status));
     const sorted = (x: Lead[]) => [...x].sort((a, b) => scoreLead(b, date).total - scoreLead(a, date).total).map((l) => l.id);
     return {
       messages: sorted(base.filter((l) => readyNow(l) && !waiting(l))),
@@ -37,12 +40,13 @@ export function Session({ leads, isAdmin, now }: { leads: Lead[]; isAdmin: boole
       verifier: sorted(base.filter((l) => TO_CONTACT.includes(l.status) && l.instagram_confidence !== "confirme")),
       tout: sorted(base.filter((l) => TO_CONTACT.includes(l.status) && !waiting(l))),
     } as Record<string, string[]>;
-  }, [leads, date, today]);
+  }, [leads, city, date, today]);
 
   if (!queue) return (
     <>
       <h1>Ma session</h1>
       <p className="muted">Un commerce à la fois, le plus prometteur d’abord. Rien n’est envoyé à votre place.</p>
+      {cities.length > 1 && <div className="session-ville"><label htmlFor="s-ville">Ville</label><select id="s-ville" value={city} onChange={(e) => setCity(e.target.value)}><option value="">Toutes</option>{cities.map((c) => <option key={c}>{c}</option>)}</select></div>}
       <div className="files">{Object.entries(QUEUES).map(([k, q]) => (
         <button key={k} className="card" disabled={lists[k].length === 0} onClick={() => { setQueue(lists[k]); setAt(0); setDone({}); }}>
           <strong>{q.label}</strong><span className="val">{lists[k].length}</span><span className="small muted">{q.help}</span>

@@ -59,6 +59,7 @@
 .prosp .session-actions { position: sticky; bottom: 0; background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 8px 14px; box-shadow: 0 -8px 24px -18px rgba(11, 24, 64, .5); }
 .prosp .session-actions .boutons { margin: 4px 0; }
 .prosp .session-actions p { margin: 4px 0; }
+.prosp .session-ville { max-width: 240px; margin-bottom: 14px; }
 .prosp .files { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
 .prosp .files button { display: flex; flex-direction: column; gap: 6px; text-align: left; font: inherit; color: var(--encre); cursor: pointer; border: 1px solid var(--bord); margin: 0; }
 .prosp .files button:hover:not(:disabled) { border-color: var(--bleu); }
