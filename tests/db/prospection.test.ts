@@ -105,14 +105,12 @@ describe("Prospection", () => {
     expect(await lead(id)).toMatchObject({ email: null, instagram: null });
   });
 
-  it("refus au registre : messages bloqués, visite possible, déblocage par Admin seulement", async () => {
+  it("refus au registre : information gardée, message possible, délai de 3 jours conservé", async () => {
     const id = await add("Registre", { rne_opposition: true, instagram: `rne_${tag}` });
-    expect(await rpcError(s1.client, "sales_lead_status", status(id, "dm_envoye", { p_kind: "dm", p_force: true }))).toMatch(/rne_locked/);
-    expect(await rpcError(s1.client, "sales_lead_note", { p_prospect: id, p_type: "debloquer_rne", p_text: "moi", p_key: "" })).toMatch(/forbidden/);
     await rpc(s1.client, "sales_lead_patch", { p_prospect: id, p_data: { rne_opposition: false, notes: "n" } });
     expect((await lead(id)).rne_opposition).toBe(true);
     await rpc(s1.client, "sales_lead_status", status(id, "a_relancer", { p_kind: "visite" }));
-    await rpc(admin.client, "sales_lead_note", { p_prospect: id, p_type: "debloquer_rne", p_text: "Il nous a écrit", p_key: "" });
+    expect(await rpcError(s1.client, "sales_lead_status", status(id, "dm_envoye", { p_kind: "dm" }))).toMatch(/recently_contacted/);
     await rpc(s1.client, "sales_lead_status", status(id, "dm_envoye", { p_kind: "dm", p_force: true }));
     expect((await lead(id)).status).toBe("dm_envoye");
   });

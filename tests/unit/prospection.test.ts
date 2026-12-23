@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { clusters, routeOrder, scoreLead, streetOf, tourLinks, readyNow, needsVisit, type Lead } from "@/lib/prospection";
-import { buildMessages, canCongratulate, followUpDays, mailtoHref, messageFor } from "@/lib/prospection/messages";
+import { ANGLE_KEYS, anglesFor } from "@/lib/prospection/galeres";
+import { ACTIVITIES } from "@/lib/prospection";
+import { suggestedKey, variantsFor, buildMessages, canCongratulate, followUpDays, mailtoHref, messageFor } from "@/lib/prospection/messages";
 import { bodaccUrl, discover, readNotices, streetLine, toLead, type Company } from "@/lib/prospection/decouverte";
 import { CITIES, TRADES } from "@/lib/prospection/villes";
 import { parseEnriched, parseOldBase, readStatus } from "@/lib/prospection/import";
@@ -41,6 +43,28 @@ describe("messages", () => {
       for (const k of ["dm_a", "dm_b", "dm_c"] as const) expect(m[k]).not.toMatch(/https?:/);
     }
   });
+  it("propose des galères propres au métier, une seule question par DM, sans lien ni promesse chiffrée", () => {
+    const seen = new Set<string>();
+    for (const activity of Object.keys(ACTIVITIES)) {
+      const l = lead({ activity });
+      expect(anglesFor(activity).length).toBeGreaterThanOrEqual(3);
+      const m = buildMessages(l, now);
+      for (const a of ANGLE_KEYS) {
+        expect(m[`dm_${a}`].split("?").length - 1).toBe(1);
+        expect(m[`dm_${a}`]).toMatch(/Cumul8/); expect(m[`dm_${a}`]).toMatch(/nous ne vous écrirons plus/);
+        expect(m[`dm_${a}`]).not.toMatch(/https?:|€|%/);
+        expect(m[`dm_${a}`].length).toBeLessThan(480);
+        expect(m[`email_${a}`]).toMatch(/« stop »/);
+      }
+      for (const k of variantsFor(l, "dm").filter((x) => !/relance|_[abc]$/.test(x))) seen.add(m[k]);
+      expect(variantsFor(l, "dm")).toContain(suggestedKey(l, "dm", now));
+      expect(variantsFor(l, "email")).toContain(suggestedKey(l, "email", now));
+    }
+    expect(seen.size).toBeGreaterThan(60);
+    expect(suggestedKey(lead({ opening_verified: true, opening_on: "2026-12-05" }), "dm", now)).toBe("dm_a");
+    expect(suggestedKey(lead({ contact_count: 1 }), "dm", now)).toBe("relance_4");
+    expect(new Set(["Aa", "Ab", "Ac", "Ad"].map((business_name) => suggestedKey(lead({ business_name }), "dm", now))).size).toBeGreaterThan(2);
+  });
   it("garde la version modifiée, prépare un mailto complet et s'arrête après deux relances", () => {
     expect(messageFor(lead({ messages: { dm_a: "Le mien" } }), "dm_a", now)).toBe("Le mien");
     const u = new URL(mailtoHref("a+b@exemple.fr", "Objet & test", "Ligne 1\nÉté ?"));
@@ -59,11 +83,11 @@ describe("score et files", () => {
     expect(scoreLead(lead(), now).total).toBeLessThan(s.total);
     expect(scoreLead(lead({ instagram_confidence: "probable" }), now).total).toBe(scoreLead(lead(), now).total - 8);
   });
-  it("sépare message et visite, et respecte le refus au registre", () => {
+  it("sépare message et visite, et ne bloque que l'opposition directe", () => {
     expect(readyNow(lead())).toBe(true);
-    expect(readyNow(lead({ rne_opposition: true }))).toBe(false);
-    expect(needsVisit(lead({ rne_opposition: true }))).toBe(true);
-    expect(readyNow(lead({ rne_opposition: true, rne_unlocked_at: "2026-12-23" }))).toBe(true);
+    expect(readyNow(lead({ rne_opposition: true }))).toBe(true);
+    expect(needsVisit(lead({ rne_opposition: true }))).toBe(false);
+    expect(readyNow(lead({ opposed_at: "2026-12-23" }))).toBe(false);
     expect(needsVisit(lead({ instagram: null }))).toBe(true);
     expect(needsVisit(lead({ opposed_at: "2026-12-23", instagram: null }))).toBe(false);
   });

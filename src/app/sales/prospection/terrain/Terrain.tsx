@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { telHref } from "@/lib/crm";
 import {
-  CLOSED, LEVEL_CLASS, activityOf, clusters, leadActivity, mapsSearch, needsVisit, rneLocked, routeOrder, scoreLead, statusLabel, streetOf, tourLinks, type Lead,
+  CLOSED, LEVEL_CLASS, activityOf, clusters, leadActivity, mapsSearch, needsVisit, rneRefused, routeOrder, scoreLead, statusLabel, streetOf, tourLinks, type Lead,
 } from "@/lib/prospection";
 import { setLeadStatus, type StatusInput } from "../actions";
 import { frDate, inDays } from "../outils";
@@ -47,7 +47,7 @@ export function Terrain({ leads, now }: { leads: Lead[]; now: string }) {
       <h1>Terrain</h1>
       <div className="card filtres">
         <div><label htmlFor="t-g">Regrouper par</label><select id="t-g" value={by} onChange={(e) => setBy(e.target.value)}>{GROUPS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-        <div><label htmlFor="t-s">Commerces</label><select id="t-s" value={scope} onChange={(e) => setScope(e.target.value)}><option value="visite">À visiter (pas de message possible)</option><option value="tous">Tous les prospects ouverts</option></select></div>
+        <div><label htmlFor="t-s">Commerces</label><select id="t-s" value={scope} onChange={(e) => setScope(e.target.value)}><option value="visite">À visiter (aucun contact en ligne)</option><option value="tous">Tous les prospects ouverts</option></select></div>
       </div>
       <p className="small muted">{list.length} commerce{list.length > 1 ? "s" : ""}. Cochez ceux de votre tournée. Horaires à vérifier avant de passer.</p>
       <p className="small muted">« Refus au registre » : l’entreprise s’oppose à la prospection à partir de ses données du registre. Une visite reste votre décision, au cas par cas.</p>
@@ -88,7 +88,7 @@ function Stop({ l, date, on, toggle }: { l: Lead; date: Date; on: boolean; toggl
     <article className="card arret">
       <div className="arret-tete">
         <input type="checkbox" checked={on} onChange={(e) => toggle(e.target.checked)} aria-label={`Ajouter à la tournée : ${l.business_name}`} />
-        <div><Link href={`/sales/prospection/${l.id}`}><strong>{l.business_name}</strong></Link> <span className={`pot ${LEVEL_CLASS[score.level]}`}>{score.total}</span>{rneLocked(l) && <small className="refus">Refus au registre</small>}
+        <div><Link href={`/sales/prospection/${l.id}`}><strong>{l.business_name}</strong></Link> <span className={`pot ${LEVEL_CLASS[score.level]}`}>{score.total}</span>{rneRefused(l) && <small className="refus">Refus au registre</small>}
           <p className="small muted">{activityOf(leadActivity(l)).label} · {l.address}, {l.postal_code} {l.city} · {statusLabel(l.status)}</p>
           {l.notes && <p className="small">{l.notes}</p>}</div>
       </div>
