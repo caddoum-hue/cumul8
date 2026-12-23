@@ -8,7 +8,8 @@ import "./sales.css";
 export const metadata: Metadata = { title: "Cumul8 Sales", robots: { index: false, follow: false } };
 
 const NAV: Onglet[] = [
-  { href: "/sales", label: "Pipeline", exact: true, aussi: ["/sales/prospect"] }, { href: "/sales/relances", label: "Relances" },
+  { href: "/sales/prospection", label: "Prospection" },
+  { href: "/sales", label: "Pipeline", exact: true, aussi: ["/sales/prospect/"] }, { href: "/sales/relances", label: "Relances" },
   { href: "/sales/terrain", label: "Terrain" }, { href: "/sales/demos", label: "Démos" },
   { href: "/sales/simulateur", label: "Simulateur" }, { href: "/sales/import", label: "Import" },
   { href: "/sales/tableau-de-bord", label: "Tableau de bord" },

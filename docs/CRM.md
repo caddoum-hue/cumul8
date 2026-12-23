@@ -11,6 +11,7 @@ Accès : rôle commercial (donné par Admin) ou Admin avec MFA. Chaque commercia
 | `/sales/import` | import CSV en deux temps (vérifier puis importer), voir `docs/CRM-IMPORT.md` |
 | `/sales/tableau-de-bord` | chiffres réels : taux de réponse, de démonstration, d'activation et de conversion payante, MRR réel, entonnoir par canal, par métier, par variante de message et par commercial (Admin), motifs de refus, relances, commissions. Les prospects marqués « Test » sont exclus (case « Inclure les tests ») |
 | `/sales/demos` | générateur de démonstrations (fil séparé) |
+| `/sales/prospection` | prospection enrichie, session rapide et messages, voir `docs/PROSPECTION.md` |
 
 ## Règles
 

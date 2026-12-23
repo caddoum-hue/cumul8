@@ -1,0 +1,87 @@
+/* Prospection : complète sales.css, tout est limité à .prosp. */
+.prosp-nav { display: flex; gap: 6px; overflow-x: auto; margin-top: 18px; scrollbar-width: none; }
+.prosp-nav a { white-space: nowrap; text-decoration: none; padding: 7px 14px; border-radius: 999px; background: var(--bleu-pale); color: var(--bleu); font-weight: 550; font-size: .92rem; }
+.prosp-nav a:hover { background: var(--bleu); color: #fff; }
+.prosp h1 { margin: 18px 0 8px; }
+.prosp h3 { font-size: 1rem; margin: 16px 0 8px; }
+.prosp section.card > h3:first-child { margin-top: 0; }
+.prosp .bloc { display: block; }
+.prosp .casse { overflow-wrap: anywhere; }
+.prosp .lien-btn { background: none; border: 0; padding: 8px 4px; min-height: 40px; color: var(--bleu); font: inherit; font-size: .92rem; font-weight: 550; text-decoration: underline; cursor: pointer; }
+.prosp .lien-btn:disabled { opacity: .5; cursor: not-allowed; }
+.prosp .lien-btn.danger, .prosp .rouge { color: var(--err); }
+.prosp .boutons { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; align-items: center; }
+.prosp .ligne { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.prosp .ligne input, .prosp .ligne select { width: auto; }
+.prosp .kpis { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 8px; }
+.prosp .kpi { display: flex; flex-direction: column; gap: 2px; text-align: left; margin: 0; padding: 9px 12px; font: inherit; line-height: 1.25; color: var(--encre); border: 1px solid var(--bord); border-radius: 14px; }
+.prosp button.kpi { cursor: pointer; }
+.prosp button.kpi:hover, .prosp .kpi.actif { border-color: var(--bleu); }
+.prosp .kpi.actif { background: var(--bleu-pale); }
+.prosp .val { font-size: 1.4rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.prosp .filtres .large { grid-column: span 2; }
+.prosp details > summary { cursor: pointer; font-weight: 550; padding: 6px 0; }
+.prosp .finder ul { margin: 8px 0 0; }
+.prosp .pot { min-width: 34px; margin-right: 0; font-variant-numeric: tabular-nums; }
+.prosp .refus { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 6px; background: var(--err-pale); color: var(--err); font-weight: 600; font-size: .74rem; }
+.prosp .verif { color: var(--matcha); font-weight: 600; }
+.prosp-table { width: 100%; border-collapse: collapse; font-size: .88rem; background: #fff; }
+.prosp-table th { position: static; text-align: left; white-space: nowrap; font-size: .78rem; color: var(--gris); padding: 8px; border-bottom: 1px solid var(--bord); }
+.prosp-table td { padding: 9px 8px; border-bottom: 1px solid var(--bord); vertical-align: top; }
+.prosp-table tbody tr:hover { background: var(--sable); }
+.prosp-table .nom { min-width: 170px; }
+.prosp-table .nom a { font-weight: 600; }
+.prosp-table .casse { max-width: 160px; }
+.prosp-table .act { white-space: nowrap; }
+.prosp-table .act .btn { margin: 0 4px 4px 0; }
+.prosp .lead-tete { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+.prosp .lead-tete h1, .prosp .lead-tete p { margin: 0 0 6px; }
+.prosp .lead-score { display: flex; gap: 8px; align-items: center; }
+.prosp .lead-score .pot { font-size: .95rem; padding: 4px 10px; }
+.prosp .lead-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 14px; align-items: start; }
+.prosp .alerte-registre { background: #FFF4E5; border: 1px solid #F3D3A1; border-radius: 12px; padding: 10px 14px; margin: 8px 0; font-size: .93rem; }
+.prosp .deja { background: var(--bleu-pale); border-radius: 12px; padding: 8px 14px; font-size: .93rem; margin: 8px 0; }
+.prosp .coord { display: grid; grid-template-columns: auto 1fr; gap: 7px 14px; margin: 0; font-size: .93rem; }
+.prosp .coord dt { color: var(--gris); }
+.prosp .coord dd { margin: 0; overflow-wrap: anywhere; }
+.prosp .coord small { color: var(--gris); }
+.prosp .score { list-style: none; padding: 0; margin: 6px 0; }
+.prosp .score li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--bord); font-size: .9rem; }
+.prosp .score small { display: block; color: var(--gris); }
+.prosp .onglets-msg { display: flex; gap: 4px; background: var(--sable); border-radius: 12px; padding: 4px; }
+.prosp .onglets-msg button { flex: 1; min-height: 40px; border: 0; border-radius: 9px; background: none; font: inherit; font-size: .88rem; font-weight: 550; color: var(--encre); cursor: pointer; padding: 4px; }
+.prosp .onglets-msg [aria-selected="true"] { background: #fff; color: var(--bleu); box-shadow: 0 1px 4px rgba(11, 24, 64, .14); }
+.prosp .historique { max-height: 320px; overflow-y: auto; padding-left: 6px; font-size: .9rem; }
+.prosp .case { display: flex; gap: 8px; align-items: center; }
+.prosp .case input { width: 20px; height: 20px; flex: none; }
+.prosp .session-tete { position: sticky; top: 0; z-index: 5; background: var(--creme); padding: 10px 0; margin-top: 10px; }
+.prosp progress { width: 100%; height: 8px; accent-color: var(--bleu); }
+.prosp .session-actions { position: sticky; bottom: 0; background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 8px 14px; box-shadow: 0 -8px 24px -18px rgba(11, 24, 64, .5); }
+.prosp .session-actions .boutons { margin: 4px 0; }
+.prosp .session-actions p { margin: 4px 0; }
+.prosp .files { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.prosp .files button { display: flex; flex-direction: column; gap: 6px; text-align: left; font: inherit; color: var(--encre); cursor: pointer; border: 1px solid var(--bord); margin: 0; }
+.prosp .files button:hover:not(:disabled) { border-color: var(--bleu); }
+.prosp .files button:disabled { opacity: .55; cursor: not-allowed; }
+.prosp .terrain-groupe h2 { font-size: 1.1rem; margin: 18px 0 6px; }
+.prosp .arret { padding: 14px; margin-bottom: 10px; }
+.prosp .arret-tete { display: flex; gap: 12px; align-items: flex-start; }
+.prosp .arret-tete input { width: 24px; height: 24px; flex: none; }
+.prosp .arret-tete p { margin: 3px 0; }
+.prosp .tournee { border: 1px solid var(--bleu); }
+@media (max-width: 760px) {
+  .prosp-table thead { display: none; }
+  .prosp-table, .prosp-table tbody { display: block; background: none; }
+  .prosp-table tr { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 14px; margin-bottom: 10px; }
+  .prosp-table td { border: 0; padding: 0; }
+  .prosp-table td::before { content: attr(data-l); display: block; font-size: .72rem; color: var(--gris); }
+  .prosp-table .nom, .prosp-table .act { grid-column: 1 / -1; }
+  .prosp-table .nom { order: -2; font-size: 1.05rem; }
+  .prosp-table .casse { max-width: none; }
+  .prosp-table .act .btn { min-height: 44px; }
+  .prosp-table .nom::before, .prosp-table .act::before { display: none; }
+  .prosp .session-actions { position: static; }
+  .prosp .btn.compact { min-height: 44px; }
+}
+.prosp .finder { padding: 10px 20px; margin-bottom: 12px; }
+.prosp div.filtres { padding: 16px 20px; }
