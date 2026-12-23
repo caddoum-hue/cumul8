@@ -17,7 +17,6 @@ const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 const MESSAGES: Record<string, string> = {
   prospect_opposed: "Ce commerce a demandé à ne plus être contacté.",
-  rne_locked: "Messages bloqués : ce commerce a refusé la prospection au registre. Un admin peut débloquer la fiche.",
   recently_contacted: "Ce commerce a déjà été contacté il y a moins de 3 jours.",
   prospect_duplicate: "Ces coordonnées appartiennent déjà à un autre commerce de la base.",
 };
@@ -48,7 +47,7 @@ export async function setLeadStatus(input: StatusInput): Promise<Result> {
 }
 
 const noteSchema = z.object({
-  id: uuid, type: z.enum(["note", "erreur", "message", "exclure", "debloquer_rne"]), text: z.string().max(3000), key: z.string().max(40).default(""),
+  id: uuid, type: z.enum(["note", "erreur", "message", "exclure"]), text: z.string().max(3000), key: z.string().max(40).default(""),
 });
 export async function saveLeadNote(input: z.input<typeof noteSchema>): Promise<Result> {
   const p = noteSchema.safeParse(input);

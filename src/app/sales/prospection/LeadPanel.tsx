@@ -3,10 +3,10 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { telHref } from "@/lib/crm";
 import {
-  ACTIVITIES, CONFIDENCE, LEVEL_CLASS, STATUSES, activityOf, leadActivity, mapsSearch, rneLocked, scoreLead, statusLabel, type Lead,
+  ACTIVITIES, CONFIDENCE, LEVEL_CLASS, STATUSES, activityOf, leadActivity, mapsSearch, rneRefused, scoreLead, statusLabel, type Lead,
 } from "@/lib/prospection";
 import {
-  DM_KEYS, EMAIL_KEYS, MESSAGE_LABELS, buildMessages, followUpDays, mailtoHref, messageFor, suggestedKey, type MessageKey,
+  MESSAGE_LABELS, buildMessages, followUpDays, mailtoHref, messageFor, suggestedKey, variantsFor, type MessageKey,
 } from "@/lib/prospection/messages";
 import type { LeadEdit } from "@/lib/prospection/import";
 import { leadHistory, patchLead, saveLeadNote, scheduleFollowUp, setLeadStatus, type Result, type StatusInput } from "./actions";
@@ -14,10 +14,7 @@ import { copyAndOpen, copyText, frDate, inDays, instagramUrl, parisDay } from ".
 import type { HistoryLine } from "./data";
 
 type Tab = "dm" | "email" | "facebook" | "reponses";
-const TAB_KEYS: Record<Tab, MessageKey[]> = {
-  dm: [...DM_KEYS, "relance_4", "relance_10"], email: [...EMAIL_KEYS, "relance_4", "relance_10"], facebook: ["facebook", "relance_4", "relance_10"],
-  reponses: ["rep_papier", "rep_aucun", "rep_digital", "rep_donnees", "rep_stop"],
-};
+const REPLIES: MessageKey[] = ["rep_papier", "rep_aucun", "rep_digital", "rep_donnees", "rep_stop"];
 const KIND: Record<string, string> = { dm: "Message", email: "Email", appel: "Appel", visite: "Visite", reponse: "Réponse du commerce", rendez_vous: "Rendez-vous", autre: "Échange" };
 
 export function describeHistory(h: HistoryLine): string {
@@ -48,12 +45,10 @@ export function LeadPanel({ lead, isAdmin, now, heading = "h2", onContacted }: {
   const [again, setAgain] = useState<StatusInput | null>(null);
   const date = useMemo(() => new Date(now), [now]);
   const score = scoreLead(lead, date);
-  const locked = rneLocked(lead);
   const opposed = Boolean(lead.opposed_at);
-  const blocked = locked || opposed;
   const firstTab = lead.instagram ? "dm" : lead.email ? "email" : lead.facebook ? "facebook" : "dm";
   const [tab, setTab] = useState<Tab>(firstTab);
-  const [key, setKey] = useState<MessageKey>(suggestedKey(lead.contact_count, firstTab));
+  const [key, setKey] = useState<MessageKey>(suggestedKey(lead, firstTab, date));
   const [text, setText] = useState(() => messageFor(lead, key, date));
   const [subject, setSubject] = useState(() => messageFor(lead, "email_objet", date));
   const [history, setHistory] = useState<HistoryLine[] | null>(null);
@@ -73,7 +68,7 @@ export function LeadPanel({ lead, isAdmin, now, heading = "h2", onContacted }: {
     setInfo({ ok: r.ok, text: r.ok ? done : r.error });
     if (r.ok) { after?.(); router.refresh(); }
   });
-  const choose = (t: Tab, k: MessageKey = t === "reponses" ? "rep_aucun" : suggestedKey(lead.contact_count, t)) => {
+  const choose = (t: Tab, k: MessageKey = t === "reponses" ? "rep_aucun" : suggestedKey(lead, t, date)) => {
     setTab(t); setKey(k); setText(messageFor(lead, k, date));
   };
   const say = (copied: boolean, ok: string) => setInfo({ ok: copied, text: copied ? ok : "Copie refusée par le navigateur : sélectionnez le message et copiez-le." });
@@ -110,17 +105,7 @@ export function LeadPanel({ lead, isAdmin, now, heading = "h2", onContacted }: {
       </header>
 
       {opposed && <p className="opposition">Ce commerce a demandé à ne plus être contacté. Aucun message, appel ni visite.</p>}
-      {locked && !opposed && (
-        <div className="alerte-registre">
-          <strong>Refus de prospection au registre.</strong> Cette entreprise s’oppose à l’utilisation de ses données du registre à des fins de prospection. Les messages sont bloqués.
-          {isAdmin && <details><summary>Débloquer cette fiche (admin)</summary>
-            <form action={(f) => run(() => saveLeadNote({ id: lead.id, type: "debloquer_rne", text: String(f.get("raison")) }), "Messages débloqués pour ce commerce.")}>
-              <label htmlFor={`rne-${lead.id}`}>Raison (conservée dans l’historique)</label>
-              <input id={`rne-${lead.id}`} name="raison" required maxLength={300} placeholder="Ex. le commerce nous a écrit en premier" />
-              <button className="btn secondaire compact" disabled={pending}>Débloquer</button>
-            </form></details>}
-        </div>
-      )}
+      {rneRefused(lead) && !opposed && <div className="alerte-registre"><strong>Refus de prospection au registre.</strong> Cette entreprise s’est opposée à l’utilisation de ses données du registre pour la prospection. Vous pouvez la contacter, sous votre responsabilité. Si elle demande d’arrêter, choisissez « Ne plus contacter ».</div>}
       {lead.excluded_reason && <p className="alerte-registre">Écarté : {lead.excluded_reason} <button className="lien-btn" disabled={pending} onClick={() => run(() => saveLeadNote({ id: lead.id, type: "exclure", text: "" }), "Remis dans la liste.")}>Remettre dans la liste</button></p>}
       {lead.contact_count > 0 && <p className="deja">Déjà contacté {lead.contact_count} fois{lead.last_contact_at ? `, dernier contact le ${frDate(lead.last_contact_at)}` : ", date inconnue"} ({KIND[lead.last_contact_kind ?? ""] ?? "ancienne base"}).{lead.next_due && ` Relance prévue le ${frDate(lead.next_due)}.`}{lead.contact_count >= 3 && " Trois messages envoyés : ne plus relancer."}</p>}
       {lead.error_note && <p className="alerte-registre">Erreur signalée : {lead.error_note} <button className="lien-btn" disabled={pending} onClick={() => run(() => saveLeadNote({ id: lead.id, type: "erreur", text: "" }), "Erreur marquée comme corrigée.")}>C’est corrigé</button></p>}
@@ -167,18 +152,18 @@ export function LeadPanel({ lead, isAdmin, now, heading = "h2", onContacted }: {
           </div>
           <label htmlFor={`var-${lead.id}`}>{tab === "reponses" ? "Situation" : "Variante"}</label>
           <select id={`var-${lead.id}`} value={key} onChange={(e) => choose(tab, e.target.value as MessageKey)}>
-            {TAB_KEYS[tab].map((k) => <option key={k} value={k}>{MESSAGE_LABELS[k]}{lead.messages[k] ? " (modifié)" : ""}</option>)}
+            {(tab === "reponses" ? REPLIES : variantsFor(lead, tab)).map((k) => <option key={k} value={k}>{MESSAGE_LABELS[k]}{lead.messages[k] ? " (modifié)" : ""}</option>)}
           </select>
           {tab === "email" && <><label htmlFor={`obj-${lead.id}`}>Objet</label><input id={`obj-${lead.id}`} value={subject} maxLength={150} onChange={(e) => setSubject(e.target.value)} /></>}
           <label htmlFor={`msg-${lead.id}`}>Texte</label>
           <textarea id={`msg-${lead.id}`} rows={tab === "email" ? 12 : 6} maxLength={3000} value={text} onChange={(e) => setText(e.target.value)} />
           <div className="boutons">
-            {tab === "dm" && <button className="btn" disabled={blocked || !lead.instagram} onClick={async () => say(await copyAndOpen(text, instagramUrl(lead.instagram!)), "Message copié. Collez-le dans la conversation Instagram.")}>Copier DM et ouvrir Instagram</button>}
-            {tab === "email" && (blocked || !lead.email
+            {tab === "dm" && <button className="btn" disabled={opposed || !lead.instagram} onClick={async () => say(await copyAndOpen(text, instagramUrl(lead.instagram!)), "Message copié. Collez-le dans la conversation Instagram.")}>Copier DM et ouvrir Instagram</button>}
+            {tab === "email" && (opposed || !lead.email
               ? <button className="btn" disabled>Préparer l’email</button>
               : <a className="btn" href={mailtoHref(lead.email, subject, text)}>Préparer l’email</a>)}
-            {tab === "facebook" && <button className="btn" disabled={blocked || !lead.facebook} onClick={async () => say(await copyAndOpen(text, lead.facebook!), "Message copié. Collez-le dans la conversation Facebook.")}>Copier le message et ouvrir Facebook</button>}
-            {!opposed && !(locked && tab !== "reponses") && <button className="btn secondaire" onClick={async () => say(await copyText(tab === "email" ? `${subject}\n\n${text}` : text), "Message copié.")}>Copier</button>}
+            {tab === "facebook" && <button className="btn" disabled={opposed || !lead.facebook} onClick={async () => say(await copyAndOpen(text, lead.facebook!), "Message copié. Collez-le dans la conversation Facebook.")}>Copier le message et ouvrir Facebook</button>}
+            {!opposed && <button className="btn secondaire" onClick={async () => say(await copyText(tab === "email" ? `${subject}\n\n${text}` : text), "Message copié.")}>Copier</button>}
           </div>
           <div className="boutons">
             <button className="lien-btn" disabled={pending || opposed} onClick={() => run(async () => {
@@ -187,8 +172,8 @@ export function LeadPanel({ lead, isAdmin, now, heading = "h2", onContacted }: {
             }, "Votre version est enregistrée pour ce commerce.")}>Enregistrer ma version</button>
             <button className="lien-btn" disabled={pending} onClick={() => { const m = buildMessages(lead, date); setText(m[key]); if (tab === "email") setSubject(m.email_objet); if (lead.messages[key]) run(() => saveLeadNote({ id: lead.id, type: "message", text: "", key }), "Modèle d’origine rétabli."); }}>Rétablir le modèle</button>
           </div>
-          {tab !== "reponses" && !blocked && !channelReady && <p className="small muted">Pas de contact {tab === "dm" ? "Instagram" : tab === "email" ? "email" : "Facebook"} pour ce commerce.</p>}
-          {tab !== "reponses" && <button className="btn succes large" disabled={pending || blocked || !channelReady} onClick={contacted}>J’ai envoyé ce message</button>}
+          {tab !== "reponses" && !opposed && !channelReady && <p className="small muted">Pas de contact {tab === "dm" ? "Instagram" : tab === "email" ? "email" : "Facebook"} pour ce commerce.</p>}
+          {tab !== "reponses" && <button className="btn succes large" disabled={pending || opposed || !channelReady} onClick={contacted}>J’ai envoyé ce message</button>}
           {again && <div className="alerte-registre">Ce commerce a déjà été contacté il y a moins de 3 jours. <button className="lien-btn" disabled={pending} onClick={() => sendStatus({ ...again, force: true }, "Contact noté.")}>Noter quand même</button> <button className="lien-btn" onClick={() => setAgain(null)}>Annuler</button></div>}
           <div role="status" aria-live="polite">{info && <p className={`alert ${info.ok ? "ok" : "err"}`}>{info.text}</p>}</div>
         </section>

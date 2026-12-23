@@ -69,13 +69,13 @@ test("Prospection : import, filtres, messages, statuts, session, terrain, opposi
   await expect(rows).toHaveCount(1);
   await page.getByRole("button", { name: "Effacer les filtres" }).click();
   for (const [label, value, n] of [["Code postal", "31300", 1], ["Secteur", "bar", 1], ["Ouverture ou reprise", "verifiee", 1], ["Ouverture ou reprise", "reprise", 1], ["Contact disponible", "email", 2],
-    ["Contact disponible", "facebook", 1], ["Contact disponible", "aucun", 1], ["Confiance Instagram", "probable", 1], ["Vue", "pret", 2], ["Vue", "a_contacter", 4], ["Vue", "contactes", 1], ["Vue", "terrain", 2], ["Vue", "interesses", 0], ["Statut", "email_envoye", 1]] as const) {
+    ["Contact disponible", "facebook", 1], ["Contact disponible", "aucun", 1], ["Confiance Instagram", "probable", 1], ["Vue", "pret", 3], ["Vue", "a_contacter", 4], ["Vue", "contactes", 1], ["Vue", "terrain", 1], ["Vue", "interesses", 0], ["Statut", "email_envoye", 1]] as const) {
     await page.getByLabel(label, { exact: true }).selectOption(value);
     await expect(rows, `${label} = ${value}`).toHaveCount(n);
     await page.getByRole("button", { name: "Effacer les filtres" }).click();
   }
   await expect(rows.first()).toContainText(`Café Ouvert ${tag}`); // meilleur score en tête
-  await expect(rows.filter({ hasText: "Bar Registre" }).getByRole("button", { name: /DM/ })).toHaveCount(0);
+  await expect(rows.filter({ hasText: "Bar Registre" }).getByRole("button", { name: /DM/ })).toHaveCount(1);
 
   // Fiche : ouvrir Instagram copie le message mais ne change pas le statut.
   await page.getByRole("link", { name: `Café Ouvert ${tag}`, exact: true }).click();
@@ -127,12 +127,17 @@ test("Prospection : import, filtres, messages, statuts, session, terrain, opposi
   await expect(page.getByRole("link", { name: "05 61 00 00 00" })).toBeVisible();
   await shot(page, "fiche");
 
-  // Refus au registre : messages bloqués, pas de déblocage pour un commercial.
+  // Refus au registre : signalé, message possible, galères propres au métier.
   await page.goto("/sales/prospection");
   await page.getByRole("link", { name: `Bar Registre ${tag}`, exact: true }).click();
   await expect(page.getByText("Refus de prospection au registre.")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Copier DM et ouvrir Instagram" })).toBeDisabled();
-  await expect(page.getByText("Débloquer cette fiche")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Copier DM et ouvrir Instagram" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "J’ai envoyé ce message" })).toBeEnabled();
+  await page.getByLabel("Variante").selectOption("dm_creux");
+  await expect(page.getByLabel("Texte")).toHaveValue(/soirs calmes/);
+  await page.getByRole("tab", { name: "Email" }).click();
+  await page.getByLabel("Variante").selectOption("email_nouveaute");
+  await expect(page.getByLabel("Texte")).toHaveValue(/concert[\s\S]*Apple Wallet[\s\S]*« stop »/);
 
   // Session : file figée, compteur, résultats.
   await page.goto("/sales/prospection/session");

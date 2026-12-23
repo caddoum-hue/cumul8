@@ -1,5 +1,6 @@
 // Modèles de messages : courts, humains, adaptés au métier et à ce qui est réellement vérifié. Aucun envoi automatique, aucune IA payante.
 import { activityOf, leadActivity, type Lead } from ".";
+import { ANGLES, ANGLE_KEYS, SOLUTION, anglesFor, painOf, type Angle } from "./galeres";
 
 export const SITE = "https://getcumul8.com/";
 export const CONTACT = "contact@getcumul8.com";
@@ -7,11 +8,14 @@ const SIGNATURE = `L'équipe Cumul8\n${SITE}\n${CONTACT}`;
 
 export type MessageKey =
   | "dm_a" | "dm_b" | "dm_c" | "email_a" | "email_b" | "email_c" | "email_objet" | "facebook"
+  | `dm_${Angle}` | `email_${Angle}`
   | "relance_4" | "relance_10" | "rep_papier" | "rep_aucun" | "rep_digital" | "rep_donnees" | "rep_stop";
 
 export const DM_KEYS = ["dm_a", "dm_b", "dm_c"] as const;
 export const EMAIL_KEYS = ["email_a", "email_b", "email_c"] as const;
+const perAngle = <P extends string>(prefix: P, f: (a: Angle) => string) => Object.fromEntries(ANGLE_KEYS.map((a) => [`${prefix}_${a}`, f(a)])) as Record<`${P}_${Angle}`, string>;
 export const MESSAGE_LABELS: Record<MessageKey, string> = {
+  ...perAngle("dm", (a) => `Galère · ${ANGLES[a]}`), ...perAngle("email", (a) => `Galère · ${ANGLES[a]}`),
   dm_a: "A · Question courte", dm_b: "B · Approche directe", dm_c: "C · Essai gratuit",
   email_a: "A · Question courte", email_b: "B · Approche directe", email_c: "C · Essai gratuit",
   email_objet: "Objet de l'email", facebook: "Message Facebook",
@@ -20,7 +24,7 @@ export const MESSAGE_LABELS: Record<MessageKey, string> = {
   rep_donnees: "S'il demande d'où vient le contact", rep_stop: "S'il ne veut plus être contacté",
 };
 
-type Input = Pick<Lead, "activity" | "sector" | "event_type" | "opening_verified" | "opening_on" | "event_on" | "data_source" | "email" | "website" | "messages">;
+type Input = Pick<Lead, "business_name" | "activity" | "sector" | "event_type" | "opening_verified" | "opening_on" | "event_on" | "data_source" | "email" | "website" | "messages">;
 
 const VISIT: Record<string, string> = {
   coffee_shop: "prendre leur café", matcha: "prendre leur matcha", bubble_tea: "prendre leur bubble tea", salon_the: "prendre leur thé",
@@ -75,7 +79,11 @@ export function buildMessages(l: Input, now = new Date()): Record<MessageKey, st
   const footer = `Pourquoi ce message : nous avons trouvé votre contact professionnel via ${origin(l)}. Pour ne plus rien recevoir de notre part, répondez simplement « stop ».`;
   const mail = (body: string) => `Bonjour,\n\n${body}\n\n${SIGNATURE}\n\n${footer}`;
   const short = q.replace(/^Petite question, v/, "V").replace(/^Félicitations pour votre ouverture ! /, "");
+  const pain = (a: Angle) => painOf(leadActivity(l), a);
   return {
+    // DM : une galère, une seule question, qui nous sommes, comment refuser. Aucun lien.
+    ...perAngle("dm", (a) => `${hello} ${congrats}${pain(a).join(" ")}\n\nNous sommes Cumul8, la carte de fidélité qui reste dans le téléphone de vos clients, sans application. ${out}`),
+    ...perAngle("email", (a) => mail(`${congrats}${pain(a)[0]}\n\n${SOLUTION[a](reward)}\n\nL'essai dure 30 jours, gratuit et sans carte bancaire. Voulez-vous voir à quoi ressemblerait votre carte ?`)),
     dm_a: `${hello} ${q}`,
     dm_b: `${hello} ${congrats}Nous sommes Cumul8, une carte de fidélité qui se range dans le téléphone de vos clients, sans application à télécharger. Est-ce que ça pourrait vous intéresser ? ${out}`,
     dm_c: `${hello} ${congrats}Avec Cumul8, vos clients gardent leur carte de fidélité dans leur téléphone, avec la récompense de votre choix (par exemple ${reward}). L'essai dure 30 jours, gratuit et sans carte bancaire. On vous montre à quoi ressemblerait la vôtre ? ${out}`,
@@ -103,11 +111,21 @@ export function messageFor(l: Input, key: MessageKey, now = new Date()): string 
 export const mailtoHref = (to: string, subject: string, body: string) =>
   `mailto:${encodeURIComponent(to).replace(/%40/g, "@")}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body.replace(/\r?\n/g, "\r\n"))}`;
 
-/** Message adapté au moment : premier contact, relance J+4, dernière relance. */
-export function suggestedKey(contactCount: number, channel: "dm" | "email" | "facebook"): MessageKey {
+/** Variantes proposées pour un commerce : ses galères de métier d'abord, puis les modèles généraux. */
+export const variantsFor = (l: Pick<Input, "activity" | "sector">, channel: "dm" | "email" | "facebook"): MessageKey[] => {
+  const pains = anglesFor(leadActivity(l)).map((a): MessageKey => `${channel === "email" ? "email" : "dm"}_${a}`);
+  return [...pains, ...(channel === "email" ? EMAIL_KEYS : channel === "facebook" ? (["facebook"] as const) : DM_KEYS), "relance_4", "relance_10"];
+};
+
+/** Message adapté au moment : premier contact (ouverture prouvée, sinon une galère du métier qui varie d'un commerce à l'autre), relances. */
+export function suggestedKey(l: Input & Pick<Lead, "contact_count">, channel: "dm" | "email" | "facebook", now = new Date()): MessageKey {
+  const contactCount = l.contact_count;
   if (contactCount >= 2) return "relance_10";
   if (contactCount === 1) return "relance_4";
-  return channel === "email" ? "email_a" : channel === "facebook" ? "facebook" : "dm_a";
+  if (canCongratulate(l, now)) return channel === "email" ? "email_a" : channel === "facebook" ? "facebook" : "dm_a";
+  const pains = anglesFor(leadActivity(l));
+  const n = [...l.business_name].reduce((s, c) => s + c.codePointAt(0)!, 0);
+  return `${channel === "email" ? "email" : "dm"}_${pains[n % pains.length]}`;
 }
 /** Relance proposée après un envoi : J+4 après le premier, J+10 depuis le premier (donc 6 jours après la relance), puis plus rien. */
 export function followUpDays(contactCountBefore: number): number | null {

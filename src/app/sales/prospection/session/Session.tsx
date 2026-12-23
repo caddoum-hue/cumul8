@@ -8,10 +8,10 @@ import { saveLeadNote, scheduleFollowUp, setLeadStatus, type Result } from "../a
 import { inDays, isDue, parisDay } from "../outils";
 
 const QUEUES: Record<string, { label: string; help: string }> = {
-  messages: { label: "À contacter par message", help: "Instagram, email ou Facebook trouvé, aucun refus." },
+  messages: { label: "À contacter par message", help: "Instagram, email ou Facebook trouvé." },
   relances: { label: "Relances du jour", help: "Relances arrivées à échéance." },
   verifier: { label: "Coordonnées à chercher ou vérifier", help: "Instagram introuvable ou à confirmer." },
-  tout: { label: "Tous les prospects non contactés", help: "Du score le plus haut au plus bas, y compris les fiches bloquées." },
+  tout: { label: "Tous les prospects non contactés", help: "Du score le plus haut au plus bas, y compris sans contact en ligne." },
 };
 
 export function Session({ leads, isAdmin, now }: { leads: Lead[]; isAdmin: boolean; now: string }) {

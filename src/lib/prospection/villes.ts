@@ -9,7 +9,7 @@ export const CITIES: City[] = [
   { key: "lyon", label: "Lyon", departement: "69", communes: ["69123", ...range(69381, 69389)], active: false },
   { key: "marseille", label: "Marseille", departement: "13", communes: ["13055", ...range(13201, 13216)], active: false },
   { key: "lille", label: "Lille", departement: "59", communes: ["59350"], active: false },
-  { key: "paris", label: "Paris", departement: "75", communes: ["75056", ...range(75101, 75120)], active: false },
+  { key: "paris", label: "Paris", departement: "75", communes: ["75056", ...range(75101, 75120)], active: true },
   { key: "nantes", label: "Nantes", departement: "44", communes: ["44109"], active: false },
   { key: "nice", label: "Nice", departement: "06", communes: ["06088"], active: false },
 ];

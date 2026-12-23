@@ -109,9 +109,13 @@ export const fetchJson: Fetcher = async (url) => {
 
 export type Discovery = { leads: Found[]; notices: number; ignored: number; failed: number; truncated: boolean };
 export const MAX_COMPANIES = 120;
+/** La page est coupée à 120 s : au-delà de ce délai, on enregistre ce qui est trouvé (grandes villes). */
+const BUDGET_MS = 85_000;
 
 /** Interroge BODACC depuis une date, puis Sirene entreprise par entreprise (5 par seconde environ, sous la limite publique de 7). */
 export async function discover(city: City, trade: Trade, since: string, today: string, get: Fetcher = fetchJson, pause = 210): Promise<Discovery> {
+  const start = Date.now();
+  let late = false;
   const records: Record<string, unknown>[] = [];
   let total = 0;
   for (let offset = 0; offset < 300; offset += 100) {
@@ -126,6 +130,7 @@ export async function discover(city: City, trade: Trade, since: string, today: s
   let ignored = 0;
   let failed = 0;
   for (const n of todo) {
+    if (Date.now() - start > BUDGET_MS) { late = true; break; }
     try {
       const search = async (q: string, extra: Record<string, string> = {}) => {
         const j = (await get(`${SIRENE}?${new URLSearchParams({ q, ...extra })}`)) as { results?: Company[] };
@@ -143,5 +148,5 @@ export async function discover(city: City, trade: Trade, since: string, today: s
       if (lead) leads.push(lead); else ignored++;
     } catch { failed++; }
   }
-  return { leads, notices: notices.length, ignored, failed, truncated: notices.length > MAX_COMPANIES || total > records.length };
+  return { leads, notices: notices.length, ignored, failed, truncated: late || notices.length > MAX_COMPANIES || total > records.length };
 }

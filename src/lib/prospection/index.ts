@@ -1,5 +1,6 @@
 // Prospection : statuts, activités, score expliqué et regroupement terrain. Aucune API payante, tout est calculé ici.
 import type { Prospect } from "@/lib/crm";
+import { CITIES } from "./villes";
 
 export const STATUSES = [
   ["nouveau", "Nouveau"], ["a_rechercher", "Coordonnées à rechercher"], ["a_contacter", "À contacter"],
@@ -69,15 +70,15 @@ export const LEAD_COLUMNS =
   "status, siren, siret, legal_name, trade_sign, naf, activity, event_type, event_on, event_source, registry_url, opening_verified, opening_on, opening_proof, opening_note, facebook, tiktok, instagram_confidence, instagram_evidence, instagram_checked_on, independent, rne_opposition, rne_unlocked_at, excluded_reason, error_note, messages, last_contact_at, last_contact_kind, contact_count";
 
 export const leadActivity = (l: Pick<Lead, "activity" | "sector">) => l.activity ?? activityFromSector(l.sector);
-/** Opposition au registre non levée : messages bloqués. */
-export const rneLocked = (l: Pick<Lead, "rne_opposition" | "rne_unlocked_at">) => Boolean(l.rne_opposition) && !l.rne_unlocked_at;
+/** Refus de prospection signalé au registre : affiché partout, ne bloque pas les messages (décision du 23/12/2026). */
+export const rneRefused = (l: Pick<Lead, "rne_opposition">) => Boolean(l.rne_opposition);
 export const hasDigital = (l: Pick<Lead, "instagram" | "email" | "facebook">) => Boolean(l.instagram || l.email || l.facebook);
 /** Messageable tout de suite : un canal, pas d'opposition, pas encore sollicité, pas écarté. */
-export const readyNow = (l: Lead) => hasDigital(l) && !rneLocked(l) && !l.opposed_at && !l.excluded_reason && TO_CONTACT.includes(l.status);
-export const needsVisit = (l: Lead) => !l.opposed_at && !l.excluded_reason && !CLOSED.includes(l.status) && (!hasDigital(l) || rneLocked(l));
+export const readyNow = (l: Lead) => hasDigital(l) && !l.opposed_at && !l.excluded_reason && TO_CONTACT.includes(l.status);
+export const needsVisit = (l: Lead) => !l.opposed_at && !l.excluded_reason && !CLOSED.includes(l.status) && !hasDigital(l);
 
-/** Villes de lancement : proximité maximale. */
-const HOME = { city: "toulouse", departement: "31" };
+/** Villes ouvertes à la prospection : proximité maximale. */
+const HOME = CITIES.filter((c) => c.active);
 export type ScoreLine = { label: string; points: number; max: number; why: string };
 
 const days = (from: string, now: Date) => Math.floor((now.getTime() - new Date(from).getTime()) / 86_400_000);
@@ -106,9 +107,9 @@ export function scoreLead(l: Pick<Lead, "activity" | "sector" | "opening_verifie
   if (l.independent === true) add("Commerce indépendant", 10, 10, "Pas de réseau ni de franchise repéré.");
   else if (l.independent === false) add("Commerce indépendant", 0, 10, "Réseau, franchise ou groupe.");
   else add("Commerce indépendant", 5, 10, "Indépendance non vérifiée.");
-  const home = (l.city ?? "").toLowerCase() === HOME.city;
-  const near = (l.postal_code ?? "").startsWith(HOME.departement);
-  add("Proximité", home ? 5 : near ? 3 : 0, 5, home ? "Dans la ville de lancement." : near ? "Dans le même département." : "Hors de la zone de lancement.");
+  const home = HOME.some((c) => c.label.toLowerCase() === (l.city ?? "").toLowerCase());
+  const near = HOME.some((c) => (l.postal_code ?? "").startsWith(c.departement));
+  add("Proximité", home ? 5 : near ? 3 : 0, 5, home ? "Dans une ville ouverte à la prospection." : near ? "Dans le même département." : "Hors des villes ouvertes.");
   const total = lines.reduce((s, x) => s + x.points, 0);
   return { total, lines, level: total >= 70 ? ("haute" as const) : total >= 50 ? ("moyenne" as const) : ("basse" as const) };
 }

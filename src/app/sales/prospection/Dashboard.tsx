@@ -4,7 +4,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { pct } from "@/lib/crm";
 import {
-  ACTIVITIES, CONFIDENCE, LEVEL_CLASS, activityOf, leadActivity, mapsSearch, needsVisit, readyNow, rneLocked, scoreLead, statusLabel, STATUSES, type Lead,
+  ACTIVITIES, CONFIDENCE, LEVEL_CLASS, activityOf, leadActivity, mapsSearch, needsVisit, readyNow, rneRefused, scoreLead, statusLabel, STATUSES, type Lead,
 } from "@/lib/prospection";
 import { buildMessages, mailtoHref, messageFor, suggestedKey } from "@/lib/prospection/messages";
 import { CITIES, TRADES } from "@/lib/prospection/villes";
@@ -108,13 +108,13 @@ export function Dashboard({ leads, now }: { leads: Lead[]; now: string }) {
         <div className="table-scroll"><table className="prosp-table">
           <thead><tr>{["Priorité", "Nom", "Secteur", "Ville", "Date", "Événement", "Instagram", "Email", "Facebook", "Plan", "Statut", "Dernier contact", "Relance", "Actions"].map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead>
           <tbody>{shown.map(({ l, score }) => {
-            const blocked = rneLocked(l) || Boolean(l.opposed_at);
+            const blocked = Boolean(l.opposed_at);
             const conf = l.instagram_confidence && CONFIDENCE[l.instagram_confidence];
-            const key = suggestedKey(l.contact_count, "email");
+            const key = suggestedKey(l, "email", date);
             return (
               <tr key={l.id}>
                 <td data-l="Priorité"><span className={`pot ${LEVEL_CLASS[score.level]}`} title={score.lines.map((x) => `${x.label} : ${x.points}/${x.max}`).join("\n")}>{score.total}</span></td>
-                <td data-l="Nom" className="nom"><Link href={`/sales/prospection/${l.id}`}>{l.business_name}</Link>{rneLocked(l) && !l.opposed_at && <small className="refus">Refus au registre</small>}<small className="muted bloc">{l.address}</small></td>
+                <td data-l="Nom" className="nom"><Link href={`/sales/prospection/${l.id}`}>{l.business_name}</Link>{rneRefused(l) && !l.opposed_at && <small className="refus">Refus au registre</small>}<small className="muted bloc">{l.address}</small></td>
                 <td data-l="Secteur">{activityOf(leadActivity(l)).label}</td>
                 <td data-l="Ville">{l.city}<small className="muted bloc">{l.postal_code}</small></td>
                 <td data-l="Date">{frDate(l.event_on) || "–"}</td>
@@ -128,7 +128,7 @@ export function Dashboard({ leads, now }: { leads: Lead[]; now: string }) {
                 <td data-l="Relance"><span className={isDue(l, today) ? "retard" : ""}>{frDate(l.next_due) || "–"}</span></td>
                 <td data-l="Actions" className="act">
                   <Link className="btn compact-btn" href={`/sales/prospection/${l.id}`}>Fiche</Link>
-                  {l.instagram && !blocked && <button className="btn secondaire compact-btn" aria-label={`Copier le DM et ouvrir Instagram : ${l.business_name}`} onClick={async () => { const ok = await copyAndOpen(messageFor(l, suggestedKey(l.contact_count, "dm"), date), instagramUrl(l.instagram!)); setCopied(ok ? `Message copié pour ${l.business_name}` : "Copie refusée par le navigateur"); }}>DM</button>}
+                  {l.instagram && !blocked && <button className="btn secondaire compact-btn" aria-label={`Copier le DM et ouvrir Instagram : ${l.business_name}`} onClick={async () => { const ok = await copyAndOpen(messageFor(l, suggestedKey(l, "dm", date), date), instagramUrl(l.instagram!)); setCopied(ok ? `Message copié pour ${l.business_name}` : "Copie refusée par le navigateur"); }}>DM</button>}
                   {l.email && !blocked && <a className="btn secondaire compact-btn" aria-label={`Préparer l’email : ${l.business_name}`} href={mailtoHref(l.email, l.messages.email_objet ?? buildMessages(l, date).email_objet, messageFor(l, key, date))}>Email</a>}
                 </td>
               </tr>
