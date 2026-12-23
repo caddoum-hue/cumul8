@@ -3,6 +3,13 @@
 Dernière mise à jour : 15/12/2026 vers 9 h (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
 
+## Accueil du nouveau gérant (23/12/2026)
+
+- Email de confirmation : annonce un deuxième email et renvoie vers `/guide` (modèle à coller dans Supabase).
+- Email de bienvenue dès l'adresse confirmée : 5 étapes, lien du guide, guide PDF joint (`public/guide-de-demarrage-cumul8.pdf`, 8 pages, refait avec les écrans actuels). Jamais envoyé à un employé invité.
+- Relance unique 2 jours après l'inscription si le commerce n'est pas créé, pas activé ou sans aucun tampon (migration `20261223170000_relance_demarrage.sql`).
+- Corrigé : image manquante dans l'email J0 de fin d'essai.
+
 ## Tranche 11 : lot P1 (20/12/2026, même PR 27, NON fusionnée)
 
 - **Aujourd'hui** (en haut de la vue d'ensemble) : tampons du jour, comparaison avec le même jour de la semaine (jusqu'à 8 semaines d'historique), nouvelles cartes, cadeaux, 4 actions au plus (proches du cadeau, absents, cadeaux oubliés, anniversaires).

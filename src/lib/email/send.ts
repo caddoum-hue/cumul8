@@ -14,7 +14,10 @@ export function emailReady() {
 
 export const looksLikeEmail = (s: string) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s.trim()) && s.trim().length <= 160;
 
-export type Email = { to: string; subject: string; html: string; text: string; replyTo?: string; tag?: string };
+export type Email = { to: string; subject: string; html: string; text: string; replyTo?: string; tag?: string;
+  /** Pièces jointes, téléchargées par Resend à leur adresse publique au moment de l'envoi. */
+  attachments?: { filename: string; path: string }[];
+};
 
 /** Envoie un email. Ne lève jamais : un échec est journalisé et renvoie false. */
 export async function sendEmail(m: Email): Promise<boolean> {
@@ -29,7 +32,7 @@ export async function sendEmail(m: Email): Promise<boolean> {
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: EMAIL_FROM, to: [m.to.trim()], subject: m.subject, html: m.html, text: m.text,
-        reply_to: m.replyTo ?? REPLY_TO, tags: m.tag ? [{ name: "type", value: m.tag }] : undefined,
+        reply_to: m.replyTo ?? REPLY_TO, tags: m.tag ? [{ name: "type", value: m.tag }] : undefined, attachments: m.attachments,
       }),
       signal: AbortSignal.timeout(10_000),
     });
