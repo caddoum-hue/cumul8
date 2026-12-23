@@ -17,7 +17,7 @@ async function login(page: import("@playwright/test").Page, email: string, passw
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Mot de passe").fill(password);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page).toHaveURL(/manager$/);
+  await expect(page).toHaveURL(/\/manager(\/[0-9a-f-]{36}(\/scan)?)?$/);
 }
 
 test("CRM : import CSV avec doublons, pipeline filtré, fiche, journal, relance, terrain mobile, tableau de bord", async ({ browser }) => {

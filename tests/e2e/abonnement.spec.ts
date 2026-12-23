@@ -10,7 +10,7 @@ test("lien des emails de fin d'essai : connexion demandée, puis arrivée direct
   await page.getByLabel("Mot de passe").fill(u.password);
   await page.getByRole("button", { name: "Se connecter" }).click();
   await expect(page).toHaveURL(`/manager/${id}/abonnement`);
-  await expect(page.getByRole("heading", { name: "Abonnement" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Abonnement", exact: true })).toBeVisible();
   await page.goto(`/manager/${id}`);
-  await expect(page.getByTestId("etapes")).toContainText("2 sur 5");
+  await expect(page.getByTestId("etapes")).toContainText("3 sur 7");
 });

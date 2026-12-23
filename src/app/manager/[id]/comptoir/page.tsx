@@ -1,6 +1,8 @@
 import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 import { SITE_URL } from "@/lib/env";
+import { Entete } from "@/components/espace/ui";
+import { OngletsEquipe } from "../equipe/OngletsEquipe";
 import { AddStaffForm, PairingBox, RemoveButton } from "./ComptoirForms";
 
 type State = {
@@ -19,20 +21,15 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!est) notFound();
   const { data, error } = await sb.rpc("owner_counter_state", { p_est: id });
   if (error) {
-    if (error.message.includes("forbidden")) notFound();
+    if (error.message.includes("forbidden")) redirect(`/manager/${id}/scan`);
     return <p className="alert info">Le mode comptoir n’est pas encore disponible sur ce serveur.</p>;
   }
   const s = data as State;
   const url = `${SITE_URL.replace(/^https?:\/\//, "")}/comptoir`;
   return (
     <div className="comptoir-gestion" data-testid="comptoir-gestion">
-      <div className="entete-page">
-        <div>
-          <p className="kicker" style={{ margin: 0 }}>{est.name}</p>
-          <h1>Mode comptoir</h1>
-          <p className="muted">Une tablette posée au comptoir, partagée par l’équipe. Chaque employé tape son code à 4 chiffres : vous savez qui a donné chaque tampon et chaque cadeau. La tablette n’ouvre jamais votre espace gérant.</p>
-        </div>
-      </div>
+      <Entete titre="Mode comptoir" sous="Une tablette partagée par l’équipe : chacun tape son code à 4 chiffres. Elle n’ouvre jamais votre espace gérant." />
+      <OngletsEquipe id={id} actif="comptoir" />
 
       <section className="card">
         <h2>1. Les codes de votre équipe</h2>

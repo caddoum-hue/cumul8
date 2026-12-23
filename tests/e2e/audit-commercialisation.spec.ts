@@ -44,7 +44,7 @@ async function login(p: Page, email: string, password: string) {
   await p.getByLabel("Email").fill(email);
   await p.getByLabel("Mot de passe").fill(password);
   await p.getByRole("button", { name: "Se connecter" }).click();
-  await expect(p).toHaveURL(/manager$/);
+  await expect(p).toHaveURL(/\/manager(\/[0-9a-f-]{36}(\/scan)?)?$/);
 }
 
 test("A. landing bureau, mobile, navigateurs Instagram et TikTok", async ({ browser }) => {
@@ -125,12 +125,13 @@ test("C. programme, personnalisation, QR, affiche, carte, scan, tampon, annulati
   await expect(op).toHaveURL(/\/manager\/[0-9a-f-]{36}$/);
   const estId = op.url().split("/").pop()!;
   await op.getByRole("button", { name: /Activer/ }).click();
-  await expect(op.getByText(/Programme actif/)).toBeVisible();
+  await expect(op.getByTestId("etapes")).toContainText("3 sur 7");
+  await op.goto(`/manager/${estId}/parametres`);
   await op.getByLabel(/Délai minimal/).fill("0");
   await op.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(op.getByText("Enregistré.")).toBeVisible();
   await shot(op, "C2-espace-gerant", true);
-  const slug = (await op.getByRole("link", { name: "Page client" }).getAttribute("href"))!.split("/").pop()!;
+  const [{ slug }] = await sql<{ slug: string }>("select slug from public.establishments where id=$1", [estId]);
   note("programme", "fonctionnel (local)", "création + activation (essai 30 j) + réglages");
 
   await op.goto(`/manager/${estId}/carte`);
@@ -155,7 +156,6 @@ test("C. programme, personnalisation, QR, affiche, carte, scan, tampon, annulati
   const walletBtns = await cp.getByText(/Apple Wallet|Google Wallet/).count();
   note("carte-client", "fonctionnel (local)", `carte créée sans compte ; boutons Wallet visibles en local : ${walletBtns} (attendu 0 sans configuration)`);
 
-  op.on("dialog", (dl) => void dl.accept(dl.type() === "prompt" ? "Erreur de saisie audit" : undefined));
   const stamp = async () => {
     await op.goto(`/manager/${estId}/scan`);
     await cp.getByRole("button", { name: /Afficher un code/ }).click();
@@ -173,15 +173,17 @@ test("C. programme, personnalisation, QR, affiche, carte, scan, tampon, annulati
   note("scan-tampon", "fonctionnel (local)", "code manuel 6 chiffres → tampon, client mis à jour en direct ; scan caméra couvert par parcours.spec.ts (caméra simulée)");
 
   // Annulation depuis « Derniers mouvements ».
-  await op.goto(`/manager/${estId}`);
+  await op.goto(`/manager/${estId}/statistiques`);
   const mvts = op.locator("section", { has: op.getByRole("heading", { name: "Derniers mouvements" }) });
   await mvts.getByRole("button", { name: "Annuler" }).first().click();
+  await op.getByLabel("Motif de l’annulation").fill("Erreur de saisie audit");
+  await op.getByRole("button", { name: "Annuler le tampon" }).click();
   await expect(op.getByText("Tampon annulé et journalisé.")).toBeVisible();
   await mvts.scrollIntoViewIfNeeded();
   await shot(op, "C9-tampon-annule");
   await cp.reload();
   await expect(cp.getByTestId("progress")).toContainText("0 / 3");
-  note("annulation-tampon", "fonctionnel (local)", "annulation motivée (fenêtre prompt du navigateur), carte client revenue à 0/3");
+  note("annulation-tampon", "fonctionnel (local)", "annulation motivée (fenêtre de confirmation), carte client revenue à 0/3");
 
   for (let i = 0; i < 3; i++) {
     await stamp();
@@ -194,11 +196,12 @@ test("C. programme, personnalisation, QR, affiche, carte, scan, tampon, annulati
   await shot(cp, "C11-cadeau-disponible-client", true);
   await stamp();
   await op.getByRole("button", { name: "Remettre le cadeau" }).click();
+  await op.getByRole("button", { name: "Oui, je la remets" }).click();
   await expect(op.getByTestId("scan-done")).toContainText("Cadeau remis");
   await shot(op, "C12-cadeau-remis");
   note("cadeau", "fonctionnel (local)", "déblocage au seuil puis remise confirmée");
 
-  await op.goto(`/manager/${estId}`);
+  await op.goto(`/manager/${estId}/statistiques`);
   await shot(op, "C13-statistiques", true);
   const stats = await op.locator("body").innerText();
   note("statistiques", /Cartes créées|cartes créées/i.test(stats) ? "fonctionnel (local)" : "anomalie", "tableau de bord gérant affiché après activité");
@@ -220,7 +223,7 @@ test("D. invitation et retrait d'un vendeur", async ({ browser }) => {
   const est = await newEstablishment(owner.client, { threshold: 5 });
   const op = await (await browser.newContext()).newPage();
   await login(op, owner.email, owner.password);
-  await op.goto(`/manager/${est.id}`);
+  await op.goto(`/manager/${est.id}/equipe`);
   await op.getByLabel("Email de l’employé").fill(staff.email);
   await op.getByRole("button", { name: "Créer une invitation" }).click();
   const linkEl = op.locator("text=/invitation#t=/").first();
@@ -238,8 +241,9 @@ test("D. invitation et retrait d'un vendeur", async ({ browser }) => {
   await shot(sp, "D2-invitation-acceptee");
   await op.reload();
   const accepted = await sql<{ n: number }>("select count(*)::int n from public.memberships where establishment_id=$1 and user_id=$2 and revoked_at is null", [est.id, staff.id]);
-  const row = equipe.getByRole("row").filter({ hasText: /Employé/ }).filter({ hasText: /Actif/ });
+  const row = equipe.getByRole("listitem").filter({ hasText: /Employé/ });
   await row.getByRole("button", { name: "Révoquer" }).click();
+  await op.getByRole("button", { name: "Retirer l’accès" }).click();
   await expect(equipe.getByText("Révoqué")).toBeVisible();
   await shot(op, "D3-vendeur-revoque");
   const scanAfter = await sp.goto(`/manager/${est.id}/scan`);
@@ -253,12 +257,13 @@ test("E. facturation, fin d'essai, Wallet et messages (configuration locale)", a
   const est = await newEstablishment(owner.client, { threshold: 3, cooldown: 0 });
   const op = await (await browser.newContext()).newPage();
   await login(op, owner.email, owner.password);
-  await op.goto(`/manager/${est.id}`);
-  const abo = op.locator("section", { has: op.getByRole("heading", { name: "Abonnement" }) });
+  await op.goto(`/manager/${est.id}/abonnement`);
+  const abo = op.locator("main");
   await abo.scrollIntoViewIfNeeded();
   await shot(op, "E1-abonnement-sans-stripe");
   note("facturation-ui", "bloqué (configuration externe)", `texte affiché sans clés Stripe : « ${(await abo.innerText()).replace(/\s+/g, " ").slice(0, 200)} »`);
 
+  await op.goto(`/manager/${est.id}/campagnes`);
   const msgs = op.locator("#messages");
   if (await msgs.count()) { await msgs.scrollIntoViewIfNeeded(); await shot(op, "E2-messages-clients"); }
   note("messages-ui", "info", (await msgs.innerText().catch(() => "section absente")).replace(/\s+/g, " ").slice(0, 300));
@@ -266,7 +271,7 @@ test("E. facturation, fin d'essai, Wallet et messages (configuration locale)", a
   // Fin d'essai : on recule la date de fin, puis on tente un tampon et une création de carte.
   const card = await newCard(est.slug);
   await sql("update public.establishments set trial_ends_at = now() - interval '1 day' where id=$1", [est.id]);
-  await op.reload();
+  await op.goto(`/manager/${est.id}`);
   await shot(op, "E3-fin-essai-gerant", true);
   const look = await owner.client.rpc("staff_lookup", { p_est: est.id, p_scan_token: card.scan });
   let stampErr = "";

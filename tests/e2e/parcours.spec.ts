@@ -61,11 +61,12 @@ test("parcours complet : inscription gérant → carte → tampons → cadeau �
   await expect(owner).toHaveURL(/\/manager\/[0-9a-f-]{36}$/);
   const estId = owner.url().split("/").pop()!;
   await owner.getByRole("button", { name: /Activer/ }).click();
-  await expect(owner.getByText(/Programme actif/)).toBeVisible();
+  await expect(owner.getByTestId("etapes")).toContainText("3 sur 7");
+  await owner.goto(`/manager/${estId}/parametres`);
   await owner.getByLabel(/Délai minimal/).fill("0");
   await owner.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await expect(owner.getByText("Enregistré.")).toBeVisible();
-  const slug = (await owner.getByRole("link", { name: "Page client" }).getAttribute("href"))!.split("/").pop()!;
+  const [{ slug }] = await sql<{ slug: string }>("select slug from public.establishments where id=$1", [estId]);
 
   // Affiche A5 avec QR public.
   await owner.goto(`/manager/${estId}/affiche`);
@@ -115,10 +116,10 @@ test("parcours complet : inscription gérant → carte → tampons → cadeau �
   await expect(customer.getByTestId("progress")).toContainText("0 / 3");
 
   // 7. Remise du cadeau, confirmée par le vendeur.
-  owner.on("dialog", (d) => void d.accept());
   await owner.getByRole("button", { name: "Client suivant" }).click();
   await lookupByCode(owner, await shortCode(customer));
   await owner.getByRole("button", { name: "Remettre le cadeau" }).click();
+  await owner.getByRole("dialog").getByRole("button", { name: "Oui, je la remets" }).click();
   await expect(owner.getByTestId("scan-done")).toContainText("Cadeau remis");
   await expect(customer.getByTestId("rewards")).toHaveCount(0, { timeout: 10_000 });
 
@@ -166,10 +167,11 @@ test("le scanner caméra lit le QR de la carte, et refuse le QR public de l'affi
     await page.getByLabel("Email").fill(owner.email);
     await page.getByLabel("Mot de passe").fill(owner.password);
     await page.getByRole("button", { name: "Se connecter" }).click();
-    await expect(page).toHaveURL(/\/manager$/);
+    await expect(page).toHaveURL(/\/manager(\/[0-9a-f-]{36}(\/scan)?)?$/);
     await page.goto(`/manager/${est.id}/scan`);
     const t0 = Date.now();
-    await page.getByRole("button", { name: /Scanner la carte/ }).click();
+    // Caméra déjà autorisée : elle démarre seule. Sinon, un appui suffit.
+    await page.getByRole("button", { name: /Scanner la carte/ }).click({ timeout: 1500 }).catch(() => undefined);
     return { b, page, t0 };
   };
 

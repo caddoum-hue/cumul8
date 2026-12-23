@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useState } from "react";
-import { cancelScheduled, sendPromo, setLocation, setReviewUrl, updateMessageSettings } from "../actions";
-import { GROUPS } from "./groupes";
+import { cancelScheduled, sendPromo, setLocation, setReviewUrl, updateMessageSettings } from "../../actions";
+import { GROUPS } from "../groupes";
 
 type State = { error?: string; ok?: string } | undefined;
 
@@ -27,12 +27,12 @@ export function NotifPreview({ name, text }: { name: string; text: string }) {
   );
 }
 
-export function PromoForm({ estId, name, groups, disabled, hint }: {
-  estId: string; name: string; groups: Record<string, number>; disabled: boolean; hint?: string;
+export function PromoForm({ estId, name, groups, disabled, hint, initial = "all" }: {
+  estId: string; name: string; groups: Record<string, number>; disabled: boolean; hint?: string; initial?: string;
 }) {
   const [state, action, pending] = useActionState(sendPromo, undefined);
   const [text, setText] = useState("");
-  const [audience, setAudience] = useState("all");
+  const [audience, setAudience] = useState(initial);
   const [confirming, setConfirming] = useState(false);
   const [when, setWhen] = useState<"now" | "later">("now");
   const [date, setDate] = useState("");
@@ -117,14 +117,16 @@ function AutoBlock({ title, name, enabledName, enabled, textName, text, onText, 
   onText: (v: string) => void; help: string; preview: string; children?: React.ReactNode;
 }) {
   return (
-    <fieldset className="auto-bloc">
-      <legend>{title}</legend>
-      <label className="case"><input type="checkbox" name={enabledName} defaultChecked={enabled} /> Activé</label>
+    <fieldset className="auto-bloc g-auto">
+      <legend className="visually-hidden">{title}</legend>
+      <div className="g-auto-tete"><b>{title}</b><label className="g-inter"><input type="checkbox" role="switch" name={enabledName} defaultChecked={enabled} aria-label={title} /><span aria-hidden="true" /></label></div>
+      <NotifPreview name={name} text={preview} />
+      <details className="g-details" onInvalidCapture={(e) => { e.currentTarget.open = true; }}><summary>Modifier le message</summary>
       {children}
       <label htmlFor={textName}>Texte</label>
       <textarea id={textName} name={textName} rows={2} maxLength={140} required value={text} onChange={(e) => onText(e.target.value)} />
       <p className="small muted" style={{ margin: "4px 0 0" }}>{help}</p>
-      <NotifPreview name={name} text={preview} />
+      </details>
     </fieldset>
   );
 }

@@ -1,8 +1,11 @@
 "use client";
 import { Mascotte } from "@/components/Logo";
+import { useConfirmer } from "@/components/espace/Confirmer";
+import { Ico } from "@/components/espace/Ico";
 import { useCallback, useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
 import type { StaffCard } from "@/lib/types";
+import "./scanner.css";
 import { addStamp, lookupCard, redeemReward, type ActionResult } from "../../actions";
 
 /** Actions du comptoir : par défaut celles du membre connecté ; la tablette en mode comptoir fournit les siennes (code employé). */
@@ -37,6 +40,7 @@ export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onA
   const [pending, setPending] = useState<Pending>(null); // action à rejouer avec la même clé en cas d'échec réseau
   const [cooldownBlocked, setCooldownBlocked] = useState(false);
   const [overrideReason, setOverrideReason] = useState("");
+  const [boite, confirmer] = useConfirmer();
 
   const stopCamera = useCallback(() => {
     streamRef.current?.getTracks().forEach((t) => t.stop());
@@ -67,6 +71,15 @@ export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onA
       setCamera("denied");
     }
   }, []);
+
+  // Caméra déjà autorisée sur cet appareil : elle s'ouvre toute seule, un geste de moins en caisse.
+  useEffect(() => {
+    let annule = false;
+    navigator.permissions?.query({ name: "camera" as PermissionName })
+      .then((p) => { if (!annule && p.state === "granted") void startCamera(); })
+      .catch(() => {}); // navigateur sans cette information : le bouton reste là
+    return () => { annule = true; };
+  }, [startCamera]);
 
   // Boucle de décodage : BarcodeDetector natif si disponible (Android), sinon jsQR (iPhone).
   useEffect(() => {
@@ -122,7 +135,7 @@ export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onA
     setCard(r.data);
     if (p.kind === "stamp") {
       setDone(r.data.reward_earned
-        ? `Tampon ajouté. 🎁 Cadeau débloqué : ${r.data.reward_label} !`
+        ? `Tampon ajouté. Cadeau débloqué : ${r.data.reward_label} !`
         : `Tampon ajouté : ${r.data.stamp_balance} / ${r.data.threshold}.`);
     } else {
       setDone(`Cadeau remis : ${r.data.reward_label}.`);
@@ -133,12 +146,11 @@ export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onA
   const next = () => { setCard(null); setDone(null); setError(null); setPending(null); setManual(""); setPhase("scan"); void startCamera(); };
 
   return (
-    <div style={{ maxWidth: 520, margin: "0 auto" }}>
-      <div className="entete-page" style={{ paddingTop: 8 }}>
-        <div>
-          <p className="kicker" style={{ margin: 0 }}>{kicker}</p>
-          <h1 style={{ fontSize: "1.6rem" }}>{estName}</h1>
-        </div>
+    <div className="scn">
+      {boite}
+      <div className="scn-tete">
+        <p className="kicker">{kicker}</p>
+        <h1>{estName}</h1>
       </div>
       <div role="status" aria-live="assertive">
         {error && <p className="alert err" data-testid="scan-error">{error}</p>}
@@ -147,12 +159,16 @@ export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onA
       </div>
 
       {(phase === "scan" || (phase === "busy" && !card)) && (
-        <section className="card">
-          <video ref={videoRef} className="video" playsInline muted style={{ display: camera === "on" ? "block" : "none" }} />
+        <section className="card scn-carte">
+          <div className="scn-viseur" data-on={camera === "on"}>
+            <video ref={videoRef} playsInline muted style={{ display: camera === "on" ? "block" : "none" }} />
+            <span className="scn-coins" aria-hidden="true" />
+            {camera !== "on" && (
+              <button type="button" className="scn-lancer" onClick={startCamera}><i><Ico n="scanner" size={34} stroke={2} /></i>Scanner la carte du client</button>
+            )}
+            {camera === "on" && <p>{phase === "busy" ? "Carte lue, un instant…" : "Visez le QR code du client"}</p>}
+          </div>
           <canvas ref={canvasRef} hidden />
-          {camera !== "on" && (
-            <button className="btn large succes" onClick={startCamera}>📷 Scanner la carte du client</button>
-          )}
           {camera === "denied" && <p className="alert info">Caméra refusée ou indisponible. Autorisez-la dans les réglages du navigateur, ou saisissez le code affiché par le client.</p>}
           {camera === "unsupported" && <p className="alert info">Ce navigateur ne permet pas d’utiliser la caméra. Saisissez le code affiché par le client.</p>}
           <form onSubmit={(e) => { e.preventDefault(); void lookup({ code: manual }); }} style={{ marginTop: 14 }}>
@@ -174,7 +190,7 @@ export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onA
                 {card.stamp_balance} / {card.threshold} <span style={{ fontSize: "1rem", fontWeight: 500, color: "var(--gris)", letterSpacing: 0 }}>tampons</span>
               </div>
             </div>
-            {card.rewards_available.length > 0 && <span className="tag accent">🎁 Cadeau</span>}
+            {card.rewards_available.length > 0 && <span className="tag accent">Cadeau à remettre</span>}
           </div>
           <div style={{ height: 8, borderRadius: 99, background: "var(--sable)", marginTop: 10, overflow: "hidden" }} aria-hidden="true">
             <div style={{ height: "100%", width: `${(card.stamp_balance / card.threshold) * 100}%`, background: "var(--matcha)", borderRadius: 99 }} />
@@ -182,11 +198,11 @@ export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onA
 
           {card.rewards_available.length > 0 && (
             <div style={{ marginTop: 12 }}>
-              <p className="alert info" style={{ background: "var(--tomate-pale)", borderColor: "#FFC9B6", color: "var(--encre)" }}><strong>🎁 Cadeau disponible :</strong> {card.reward_label}</p>
+              <p className="alert info" style={{ background: "var(--tomate-pale)", borderColor: "#FFC9B6", color: "var(--encre)" }}><strong>Cadeau disponible :</strong> {card.reward_label}</p>
               {card.rewards_available.map((rw) => (
-                <button key={rw.id} className="btn secondaire" style={{ width: "100%", marginBottom: 8 }} disabled={phase === "busy"}
-                  onClick={() => {
-                    if (!window.confirm(`Remettre maintenant : ${rw.label} ?`)) return;
+                <button key={rw.id} className="btn accent large" style={{ marginBottom: 8 }} disabled={phase === "busy"}
+                  onClick={async () => {
+                    if (await confirmer({ titre: `Remettre : ${rw.label} ?`, texte: "La récompense sera marquée comme utilisée sur la carte du client.", oui: "Oui, je la remets", non: "Pas maintenant" }) === null) return;
                     const p = pending?.kind === "redeem" && pending.rewardId === rw.id ? pending : { kind: "redeem" as const, key: crypto.randomUUID(), rewardId: rw.id };
                     void runAction(p);
                   }}>Remettre le cadeau</button>
@@ -218,7 +234,7 @@ export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onA
               <p className="alert info">Programme inactif ou essai terminé : plus de nouveaux tampons. Les cadeaux déjà gagnés restent utilisables.</p>
             )
           )}
-          <button className="btn secondaire" style={{ width: "100%", marginTop: 12 }} onClick={next}>Client suivant</button>
+          <button className={`btn large${phase === "done" ? "" : " secondaire"}`} style={{ marginTop: 12 }} onClick={next}>Client suivant</button>
         </section>
       )}
     </div>

@@ -18,7 +18,7 @@ async function login(page: Page, email: string, password: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Mot de passe").fill(password);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page).toHaveURL(/manager$/);
+  await expect(page).toHaveURL(/\/manager(\/[0-9a-f-]{36}(\/scan)?)?$/);
 }
 const shot = (page: Page, name: string) => (CAPTURES ? page.screenshot({ path: `test-results/prosp-${name}.png`, fullPage: true }) : Promise.resolve());
 

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { currentUser } from "@/lib/supabase/server";
 import { billingConfig, billingReady, stripe } from "@/lib/billing/server";
 import { SITE_URL } from "@/lib/env";
+import { ABONNEMENT_FINI, premierPrelevement } from "@/lib/essai";
 
 async function requireOwner(estId: string) {
   if (!z.string().uuid().safeParse(estId).success) throw new Error("invalid_input");
@@ -14,32 +15,58 @@ async function requireOwner(estId: string) {
   return { sb, user };
 }
 
+export type EtatPaiement = { error: string } | undefined;
+const INDISPONIBLE = "La page de paiement ne s’ouvre pas pour le moment. Rien n’a été prélevé. Réessayez dans un instant, ou écrivez-nous à contact@getcumul8.com.";
+
 /** Le gérant choisit explicitement de souscrire. Prix fixés côté serveur, jamais par le navigateur. */
-export async function startCheckout(form: FormData) {
+export async function startCheckout(_: EtatPaiement, form: FormData): Promise<EtatPaiement> {
   const estId = String(form.get("est"));
   const plan = form.get("plan") === "yearly" ? "yearly" : "monthly";
-  if (!billingReady()) throw new Error("billing_disabled");
-  const { user } = await requireOwner(estId);
-  const session = await stripe().checkout.sessions.create({
-    mode: "subscription",
-    line_items: [{ price: plan === "yearly" ? billingConfig.priceYearly : billingConfig.priceMonthly, quantity: 1 }],
-    client_reference_id: estId,
-    customer_email: user.email,
-    subscription_data: { metadata: { establishment_id: estId } },
-    metadata: { establishment_id: estId },
-    // Le retour ne vaut pas activation : seul le webhook signé met à jour l'abonnement.
-    success_url: `${SITE_URL}/manager/${estId}?abonnement=retour`,
-    cancel_url: `${SITE_URL}/manager/${estId}`,
-  });
-  redirect(session.url!);
+  if (!billingReady()) return { error: INDISPONIBLE };
+  const { sb, user } = await requireOwner(estId);
+  // Règle proposée, éteinte par défaut (BILLING_TRIAL_PRESERVED) : jours gratuits conservés, et jamais deux abonnements pour un commerce.
+  let debut: Date | null = null;
+  if (billingConfig.trialPreserved) {
+    const [{ data: est }, { data: sub }] = await Promise.all([
+      sb.from("establishments").select("trial_ends_at").eq("id", estId).maybeSingle(),
+      sb.from("billing_subscriptions").select("stripe_status").eq("establishment_id", estId).maybeSingle(),
+    ]);
+    if (sub && !ABONNEMENT_FINI.includes(sub.stripe_status)) redirect(`/manager/${estId}/abonnement`);
+    debut = premierPrelevement(est?.trial_ends_at ? new Date(est.trial_ends_at) : null, true);
+  }
+  let url: string | null = null;
+  try {
+    const session = await stripe().checkout.sessions.create({
+      mode: "subscription",
+      line_items: [{ price: plan === "yearly" ? billingConfig.priceYearly : billingConfig.priceMonthly, quantity: 1 }],
+      client_reference_id: estId,
+      customer_email: user.email,
+      subscription_data: { metadata: { establishment_id: estId }, ...(debut ? { trial_end: Math.ceil(debut.getTime() / 1000) } : {}) },
+      metadata: { establishment_id: estId },
+      // Le retour ne vaut pas activation : seul le webhook signé met à jour l'abonnement.
+      success_url: `${SITE_URL}/manager/${estId}/abonnement?retour=1`,
+      cancel_url: `${SITE_URL}/manager/${estId}/abonnement`,
+    });
+    url = session.url;
+  } catch (e) {
+    console.error("[stripe] checkout", e);
+  }
+  if (!url) return { error: INDISPONIBLE };
+  redirect(url);
 }
 
-export async function openPortal(form: FormData) {
+export async function openPortal(_: EtatPaiement, form: FormData): Promise<EtatPaiement> {
   const estId = String(form.get("est"));
-  if (!billingReady()) throw new Error("billing_disabled");
+  if (!billingReady()) return { error: INDISPONIBLE };
   const { sb } = await requireOwner(estId);
   const { data } = await sb.from("billing_subscriptions").select("stripe_customer_id").eq("establishment_id", estId).maybeSingle();
-  if (!data) throw new Error("not_found");
-  const portal = await stripe().billingPortal.sessions.create({ customer: data.stripe_customer_id, return_url: `${SITE_URL}/manager/${estId}` });
-  redirect(portal.url);
+  if (!data) return { error: "Aucun abonnement à gérer pour cet établissement." };
+  let url: string | null = null;
+  try {
+    url = (await stripe().billingPortal.sessions.create({ customer: data.stripe_customer_id, return_url: `${SITE_URL}/manager/${estId}/abonnement` })).url;
+  } catch (e) {
+    console.error("[stripe] portail", e);
+  }
+  if (!url) return { error: "Votre espace de facturation ne s’ouvre pas pour le moment. Réessayez dans un instant, ou écrivez-nous à contact@getcumul8.com." };
+  redirect(url);
 }

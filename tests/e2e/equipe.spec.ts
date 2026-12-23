@@ -18,16 +18,15 @@ test("équipe : le gérant voit ses employés sur mobile et peut en révoquer un
   await page.getByLabel("Email").fill(owner.email);
   await page.getByLabel("Mot de passe").fill(owner.password);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page).toHaveURL(/manager$/);
-  await page.goto(`/manager/${est.id}`);
+  await expect(page).toHaveURL(/\/manager(\/[0-9a-f-]{36}(\/scan)?)?$/);
+  await page.goto(`/manager/${est.id}/equipe`);
 
   const equipe = page.locator("section", { has: page.getByRole("heading", { name: "Équipe" }) });
-  const ligneGerant = equipe.getByRole("row", { name: /Kader \(vous\)/ });
-  const ligneEmploye = equipe.getByRole("row", { name: /Sofia/ });
+  const ligneGerant = equipe.getByRole("listitem").filter({ hasText: "Kader (vous)" });
+  const ligneEmploye = equipe.getByRole("listitem").filter({ hasText: "Sofia" });
   await expect(ligneGerant).toContainText("Gérant");
   await expect(ligneGerant.getByRole("button", { name: "Révoquer" })).toHaveCount(0);
   await expect(ligneEmploye).toContainText("Employé");
-  await expect(ligneEmploye).toContainText("Actif");
 
   // Le bouton est bien visible et cliquable sur un écran de téléphone.
   const bouton = ligneEmploye.getByRole("button", { name: "Révoquer" });
@@ -35,6 +34,7 @@ test("équipe : le gérant voit ses employés sur mobile et peut en révoquer un
   await expect(bouton).toBeInViewport();
   if (process.env.CAPTURES) await equipe.screenshot({ path: "test-results/equipe-mobile-avant.png" });
   await bouton.click();
+  await page.getByRole("dialog").getByRole("button", { name: "Retirer l’accès" }).click();
 
   await expect(ligneEmploye).toContainText("Révoqué");
   await expect(ligneEmploye.getByRole("button", { name: "Révoquer" })).toHaveCount(0);

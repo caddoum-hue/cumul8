@@ -31,7 +31,7 @@ test("le gérant règle ses relances et le client donne son anniversaire", async
   await p.getByLabel("Email").fill(owner.email);
   await p.getByLabel("Mot de passe").fill(owner.password);
   await p.getByRole("button", { name: "Se connecter" }).click();
-  await expect(p).toHaveURL(/manager$/);
+  await expect(p).toHaveURL(/\/manager(\/[0-9a-f-]{36}(\/scan)?)?$/);
   await p.goto(`/manager/${est.id}#messages`);
   await expect(p.getByTestId("groupe-proches")).toHaveText("1");
   await expect(p.getByTestId("groupe-all")).toHaveText("2");
@@ -45,17 +45,19 @@ test("le gérant règle ses relances et le client donne son anniversaire", async
   await expect(p.getByText(/Message envoyé à 1 client/)).toBeVisible();
 
   // Anniversaire activé, avis Google, proximité (le géocodage public n'est pas joignable ici : position posée en base).
+  await p.goto(`/manager/${est.id}/campagnes?onglet=automatiques`);
+  await p.getByRole("group", { name: "Anniversaire" }).getByText("Modifier le message").click();
   await p.getByLabel("Cadeau d’anniversaire annoncé").fill("un café offert");
   await p.locator("input[name=birthday_enabled]").check();
   await p.getByRole("button", { name: "Enregistrer les messages automatiques" }).click();
   await expect(p.getByText("Messages automatiques enregistrés.")).toBeVisible();
+  await p.goto(`/manager/${est.id}/campagnes?onglet=avis`);
   await p.getByLabel("Lien d’avis de votre fiche Google").fill("https://g.page/r/CQx-test/review");
   await p.getByRole("button", { name: "Enregistrer le lien" }).click();
   await expect(p.getByText(/Lien d’avis enregistré/)).toBeVisible();
   await rpc(owner.client, "owner_set_location", { p_est: est.id, p_address: "12 Rue des Lois 31000 Toulouse", p_lat: 43.6047, p_lng: 1.4442, p_text: null });
-  await p.reload();
+  await p.goto(`/manager/${est.id}/campagnes?onglet=proximite`);
   await expect(p.getByTestId("loc-address")).toHaveValue("12 Rue des Lois 31000 Toulouse");
-  await p.locator("#proximite").scrollIntoViewIfNeeded();
   await shot(p, "r2-gerant-page-complete");
   expect(await noOverflow(p)).toEqual([]);
 

@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState, useTransition } from "react";
+import { useConfirmer } from "@/components/espace/Confirmer";
 import { addCounterStaff, createCounterPairing, pairThisDevice, removeCounterStaff, revokeCounterDevice } from "../../actions";
 
 type State = { error?: string; ok?: string } | undefined;
@@ -35,11 +36,16 @@ export function AddStaffForm({ estId }: { estId: string }) {
 export function RemoveButton({ estId, kind, id, label }: { estId: string; kind: "staff" | "device"; id: string; label: string }) {
   const [pending, start] = useTransition();
   const [err, setErr] = useState<string | null>(null);
+  const [boite, confirmer] = useConfirmer();
   return (
     <>
+      {boite}
       <button type="button" className="btn secondaire compact" disabled={pending} aria-label={label}
-        onClick={() => {
-          if (!window.confirm(kind === "staff" ? "Retirer ce code ? L’historique de ses tampons est conservé." : "Délier cette tablette ? Il faudra un nouveau code pour la relier.")) return;
+        onClick={async () => {
+          const ok = await confirmer(kind === "staff"
+            ? { titre: "Retirer ce code ?", texte: "L’historique de ses tampons est conservé.", oui: "Retirer le code", danger: true }
+            : { titre: "Délier cette tablette ?", texte: "Il faudra un nouveau code pour la relier.", oui: "Délier", danger: true });
+          if (ok === null) return;
           start(async () => {
             const r = kind === "staff" ? await removeCounterStaff(estId, id) : await revokeCounterDevice(estId, id);
             setErr(r.ok ? null : r.error);
@@ -75,7 +81,7 @@ export function PairingBox({ estId, url }: { estId: string; url: string }) {
         </div>
         <form action={hereAction}>
           <h3>Sur cet appareil</h3>
-          <p className="small">Vous êtes sur la tablette du comptoir ? Reliez-la directement. Vous serez déconnecté de votre espace gérant sur cet appareil.</p>
+          <p className="small">Vous êtes sur la tablette du comptoir ? Reliez-la directement. Vous serez déconnecté de votre espace gérant sur cet appareil.</p>
           <input type="hidden" name="est" value={estId} />
           <input type="hidden" name="label" value={label} />
           <button className="btn secondaire" disabled={herePending}>Utiliser cet appareil comme comptoir</button>

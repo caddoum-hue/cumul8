@@ -78,7 +78,7 @@ export async function createEstablishment(_: FormState, form: FormData): Promise
 export async function activateEstablishment(estId: string): Promise<ActionResult> {
   if (!uuid.safeParse(estId).success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
   const r = await call<null>("activate_establishment", { p_est: estId });
-  revalidatePath(`/manager/${estId}`);
+  revalidatePath(`/manager/${estId}`, "layout");
   return r;
 }
 
@@ -92,7 +92,7 @@ export async function updateProgram(_: FormState, form: FormData): Promise<FormS
     p_est: p.data.est, p_eligible_purchase: p.data.eligible, p_threshold: p.data.threshold,
     p_reward_label: p.data.reward, p_conditions: p.data.conditions,
   });
-  revalidatePath(`/manager/${p.data.est}`);
+  revalidatePath(`/manager/${p.data.est}`, "layout");
   if (r.ok) syncAllWalletAfter();
   return r.ok ? { ok: "Programme mis à jour." } : { error: r.error };
 }
@@ -108,7 +108,7 @@ export async function updateEstablishment(_: FormState, form: FormData): Promise
     p_est: p.data.est, p_name: p.data.name, p_city: p.data.city, p_brand_color: p.data.brand,
     p_accent_color: p.data.accent, p_poster_phrase: p.data.phrase, p_scan_cooldown_seconds: p.data.cooldown,
   });
-  revalidatePath(`/manager/${p.data.est}`);
+  revalidatePath(`/manager/${p.data.est}`, "layout");
   if (r.ok) syncAllWalletAfter();
   return r.ok ? { ok: "Enregistré." } : { error: r.error };
 }
@@ -118,7 +118,7 @@ export async function inviteStaff(_: { error?: string; ok?: string; link?: strin
   if (!p.success) return { error: "Adresse email invalide." };
   const r = await call<string>("create_invitation", { p_est: p.data.est, p_email: p.data.email });
   if (!r.ok) return { error: r.error };
-  revalidatePath(`/manager/${p.data.est}`);
+  revalidatePath(`/manager/${p.data.est}`, "layout");
   const link = `${SITE_URL}/invitation#t=${r.data}`;
   // L'invitation part aussi par email (si Resend est configuré) ; le lien reste affiché en secours.
   const sb = await supabaseServer();
@@ -138,14 +138,14 @@ export async function inviteStaff(_: { error?: string; ok?: string; link?: strin
 export async function revokeMember(estId: string, userId: string): Promise<ActionResult> {
   if (!uuid.safeParse(estId).success || !uuid.safeParse(userId).success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
   const r = await call<null>("revoke_member", { p_est: estId, p_user: userId });
-  revalidatePath(`/manager/${estId}`);
+  revalidatePath(`/manager/${estId}`, "layout");
   return r;
 }
 
 export async function revokeInvitation(estId: string, invId: string): Promise<ActionResult> {
   if (!uuid.safeParse(estId).success || !uuid.safeParse(invId).success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
   const r = await call<null>("revoke_invitation", { p_est: estId, p_invitation: invId });
-  revalidatePath(`/manager/${estId}`);
+  revalidatePath(`/manager/${estId}`, "layout");
   return r;
 }
 
@@ -159,7 +159,7 @@ export async function reverseStamp(estId: string, eventId: number, reason: strin
     .safeParse({ est: estId, ev: eventId, reason, key });
   if (!p.success) return { ok: false, code: "invalid_input", error: "Indiquez un motif (3 caractères minimum)." };
   const r = await call<StaffCard>("owner_reverse_stamp", { p_est: p.data.est, p_event_id: p.data.ev, p_reason: p.data.reason, p_idempotency_key: p.data.key });
-  revalidatePath(`/manager/${estId}`);
+  revalidatePath(`/manager/${estId}`, "layout");
   return syncWalletAfter(r);
 }
 
@@ -210,7 +210,7 @@ export async function sendPromo(_: FormState, form: FormData): Promise<FormState
     const msg = frenchError(d.error);
     return { error: d.next_at ? `${msg} Prochain envoi possible ${parisDate(d.next_at)}.` : msg };
   }
-  revalidatePath(`/manager/${p.data.est}`);
+  revalidatePath(`/manager/${p.data.est}`, "layout");
   if (d.scheduled_for) return { ok: `Message programmé pour le ${parisDate(d.scheduled_for).replace(/ à .*/, "")}, il partira le matin vers 10 h.` };
   after(async () => {
     try { await syncAllPending(25_000); } catch (e) { console.error("[wallet] promo", e); }
@@ -239,7 +239,7 @@ export async function updateMessageSettings(_: FormState, form: FormData): Promi
     p_almost_enabled: d.almost_enabled === "on", p_almost_text: d.almost_text,
     p_birthday_enabled: d.birthday_enabled === "on", p_birthday_text: d.birthday_text, p_birthday_gift: d.birthday_gift,
   });
-  revalidatePath(`/manager/${d.est}`);
+  revalidatePath(`/manager/${d.est}`, "layout");
   return r.ok ? { ok: "Messages automatiques enregistrés." } : { error: r.error };
 }
 
@@ -252,7 +252,7 @@ export async function setReviewUrl(_: FormState, form: FormData): Promise<FormSt
     return { error: "Collez le lien d’avis donné par votre fiche Google (il commence par https://g.page/ ou https://search.google.com/)." };
   }
   const r = await call("owner_set_review_url", { p_est: p.data.est, p_url: url });
-  revalidatePath(`/manager/${p.data.est}`);
+  revalidatePath(`/manager/${p.data.est}`, "layout");
   if (!r.ok) return { error: r.error };
   after(async () => { try { await syncAllPending(25_000); } catch (e) { console.error("[wallet] avis", e); } });
   return { ok: url ? "Lien d’avis enregistré. Il apparaît sur la carte de vos clients." : "Lien d’avis retiré." };
@@ -280,7 +280,7 @@ export async function setLocation(_: FormState, form: FormData): Promise<FormSta
     }
   }
   const r = await call("owner_set_location", { p_est: est, p_address: label || null, p_lat: lat, p_lng: lng, p_text: text || null });
-  revalidatePath(`/manager/${est}`);
+  revalidatePath(`/manager/${est}`, "layout");
   if (!r.ok) return { error: r.error };
   after(async () => { try { await syncAllPending(25_000); } catch (e) { console.error("[wallet] proximité", e); } });
   return { ok: label ? `Adresse enregistrée : ${label}. Les cartes Wallet de vos clients sont mises à jour.` : "Notification de proximité retirée." };
@@ -289,7 +289,7 @@ export async function setLocation(_: FormState, form: FormData): Promise<FormSta
 export async function cancelScheduled(estId: string, messageId: string): Promise<FormState> {
   if (!uuid.safeParse(estId).success || !uuid.safeParse(messageId).success) return { error: frenchError("not_found") };
   const r = await call("owner_cancel_scheduled", { p_est: estId, p_message: messageId });
-  revalidatePath(`/manager/${estId}`);
+  revalidatePath(`/manager/${estId}`, "layout");
   return r.ok ? { ok: "Message programmé annulé." } : { error: r.error };
 }
 
@@ -301,21 +301,21 @@ export async function addCounterStaff(_: FormState, form: FormData): Promise<For
   const sb = await supabaseServer();
   const { error } = await sb.rpc("owner_counter_staff_add", { p_est: p.data.est, p_label: p.data.label, p_pin: p.data.pin });
   if (error) return { error: frenchError(errorCode(error.message)) };
-  revalidatePath(`/manager/${p.data.est}/comptoir`);
+  revalidatePath(`/manager/${p.data.est}`, "layout");
   return { ok: `Code ajouté pour ${p.data.label}.` };
 }
 
 export async function removeCounterStaff(estId: string, staffId: string): Promise<ActionResult> {
   if (!uuid.safeParse(estId).success || !uuid.safeParse(staffId).success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
   const r = await call<null>("owner_counter_staff_remove", { p_est: estId, p_staff: staffId });
-  revalidatePath(`/manager/${estId}/comptoir`);
+  revalidatePath(`/manager/${estId}`, "layout");
   return r;
 }
 
 export async function revokeCounterDevice(estId: string, deviceId: string): Promise<ActionResult> {
   if (!uuid.safeParse(estId).success || !uuid.safeParse(deviceId).success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
   const r = await call<null>("owner_counter_device_revoke", { p_est: estId, p_device: deviceId });
-  revalidatePath(`/manager/${estId}/comptoir`);
+  revalidatePath(`/manager/${estId}`, "layout");
   return r;
 }
 
@@ -338,4 +338,11 @@ export async function pairThisDevice(_: FormState, form: FormData): Promise<Form
   await setCounterToken(token);
   await sb.auth.signOut({ scope: "local" });
   redirect("/comptoir");
+}
+
+/** Première impression de l'affiche ou premier téléchargement du QR code : valide l'étape de démarrage. */
+export async function markKit(estId: string): Promise<void> {
+  if (!uuid.safeParse(estId).success) return;
+  await call("owner_mark_kit", { p_est: estId });
+  revalidatePath(`/manager/${estId}`, "layout");
 }

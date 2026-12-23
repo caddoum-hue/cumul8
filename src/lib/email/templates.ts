@@ -91,10 +91,10 @@ const GUIDE_URL = `${SITE_URL}/guide`;
 // Mêmes étapes et mêmes libellés de boutons que l'application et que le guide PDF.
 const ETAPES: [string, string][] = [
   [TITRES_ETAPES.etablissement, "Son nom, l’achat qui donne un tampon, le nombre de tampons et le cadeau."],
-  [TITRES_ETAPES.carte, "Onglet « Ma carte » : logo, photo, couleurs. L’aperçu change en direct."],
-  [TITRES_ETAPES.activation, `Bouton « Activer et démarrer l’essai de ${PRICES.trialDays} jours », en haut de l’onglet « Accueil ».`],
-  [TITRES_ETAPES.affiche, "Onglet « Affiches ». Posez-la près de la caisse : vos clients la scannent pour créer leur carte."],
-  [TITRES_ETAPES.tampon, "Onglet « Scanner », sur le téléphone du comptoir. Entraînez-vous d’abord avec votre propre téléphone."],
+  [TITRES_ETAPES.carte, "Menu « Ma carte » : logo, photo, couleurs. L’aperçu change en direct."],
+  [TITRES_ETAPES.activation, `Bouton « Activer et démarrer l’essai de ${PRICES.trialDays} jours », en haut de votre tableau de bord.`],
+  [TITRES_ETAPES.affiche, "Menu « Affiches et QR code ». Posez-la près de la caisse : vos clients la scannent pour créer leur carte."],
+  [TITRES_ETAPES.tampon, "Bouton « Scanner », sur le téléphone du comptoir. Entraînez-vous d’abord avec votre propre téléphone."],
 ];
 
 export function welcome(o: { to: string; firstName?: string | null }): Email {
@@ -135,13 +135,13 @@ export function onboardingReminder(o: { kind: OnboardingKind; to: string; firstN
     activer: {
       subject: `Plus qu’un bouton pour ouvrir votre carte · ${nom}`, title: "Votre carte est prête, ouvrez-la",
       body: p(`La carte de <strong>${esc(nom)}</strong> est créée, mais vos clients ne peuvent pas encore l’avoir.`)
-        + p(`Dans l’onglet « Accueil », touchez « Activer et démarrer l’essai de ${PRICES.trialDays} jours ». Imprimez ensuite votre affiche et posez-la près de la caisse. Aucune carte bancaire n’est demandée.`),
+        + p(`En haut de votre tableau de bord, touchez « Activer et démarrer l’essai de ${PRICES.trialDays} jours ». Imprimez ensuite votre affiche et posez-la près de la caisse. Aucune carte bancaire n’est demandée.`),
       label: "Activer ma carte", url: espace,
     },
     tampon: {
       subject: `Donnez votre premier tampon · ${nom}`, title: "Et si vous donniez votre premier tampon ?",
       body: p(`La carte de <strong>${esc(nom)}</strong> est ouverte, mais aucun tampon n’a encore été donné. Faites l’essai avec votre propre téléphone, en deux minutes :`)
-        + p("<strong>1.</strong> Scannez votre affiche avec l’appareil photo et touchez « Créer ma carte ».<br><strong>2.</strong> Sur le téléphone du comptoir, ouvrez l’onglet « Scanner » et visez le QR code de la carte.<br><strong>3.</strong> Touchez « Achat confirmé : ajouter 1 tampon ».")
+        + p("<strong>1.</strong> Scannez votre affiche avec l’appareil photo et touchez « Créer ma carte ».<br><strong>2.</strong> Sur le téléphone du comptoir, touchez « Scanner » et visez le QR code de la carte.<br><strong>3.</strong> Touchez « Achat confirmé : ajouter 1 tampon ».")
         + p("Ensuite, proposez la carte à chaque client au moment de payer : « Vous voulez la carte de fidélité ? Scannez juste ici. »"),
       label: "Ouvrir mon scanner", url: `${espace}/scan`,
     },

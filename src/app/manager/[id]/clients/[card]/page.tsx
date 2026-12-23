@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
+import { Entete } from "@/components/espace/ui";
 import { GROUPS } from "../../groupes";
 
 export const metadata: Metadata = { title: "Fiche client", robots: { index: false, follow: false } };
@@ -26,14 +27,9 @@ export default async function Page({ params }: { params: Promise<{ id: string; c
   const d = data as Detail;
   return (
     <>
-      <p><Link href={`/manager/${id}/clients`}>← Tous les clients</Link></p>
-      <div className="entete-page">
-        <div>
-          <p className="kicker">Fiche client</p>
-          <h1>Carte <span className="cl-ref">{d.card_ref}</span></h1>
-          <p className="entete-sous">Créée le {fmt(d.created_at)}{d.revoked_at && " · carte remplacée (récupérée sur un autre téléphone)"}</p>
-        </div>
-      </div>
+      <Entete titre={<>Carte <span className="cl-ref">{d.card_ref}</span></>} sous={<>Créée le {fmt(d.created_at)}{d.revoked_at && ", remplacée depuis (récupérée sur un autre téléphone)"}</>}>
+        <Link className="btn secondaire compact" href={`/manager/${id}/clients`}>Tous les clients</Link>
+      </Entete>
       <section className="card">
         <div className="stat-ligne">
           <span>Tampons : <strong>{d.stamp_balance} / {d.threshold}</strong></span>

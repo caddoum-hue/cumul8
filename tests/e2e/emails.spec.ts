@@ -39,7 +39,7 @@ test("mot de passe oublié : email reçu, lien valide, nouveau mot de passe acce
   await p2.getByLabel("Email").fill(u.email);
   await p2.getByLabel("Mot de passe").fill(nouveau);
   await p2.getByRole("button", { name: "Se connecter" }).click();
-  await expect(p2).toHaveURL(/manager$/);
+  await expect(p2).toHaveURL(/\/manager(\/[0-9a-f-]{36}(\/scan)?)?$/);
 });
 
 test("un email inconnu reçoit la même réponse (pas de fuite de comptes)", async ({ page }) => {

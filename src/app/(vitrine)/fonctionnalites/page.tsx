@@ -73,7 +73,7 @@ export default function Fonctionnalites() {
               <p>Importez votre logo et une photo de votre boutique, choisissez vos couleurs et le pictogramme des tampons. L’aperçu montre la carte telle que vos clients la verront.</p>
               <Liste items={["Aperçu en direct : iPhone, Android et navigateur", "Les changements s’appliquent aussi aux cartes déjà installées", "14 pictogrammes de tampons : café, pizza, ciseaux, fleur…"]} />
             </div>
-            <div className="v-bloc-vis"><Capture src="/vitrine/personnaliser.webp" alt="Écran Personnaliser ma carte de Cumul8" w={600} h={1026} /></div>
+            <div className="v-bloc-vis"><Capture src="/vitrine/personnaliser.webp" alt="Écran Personnaliser ma carte de Cumul8" w={600} h={1022} /></div>
           </div>
           <div className="v-bloc inverse">
             <div>
@@ -101,7 +101,7 @@ export default function Fonctionnalites() {
               <p>{N.kitDiffusion ? "Cumul8 prépare vos supports avec votre QR code, votre nom et votre règle de fidélité. Vous les imprimez vous-même et les posez près de la caisse, sur les tables ou en vitrine." : "Cumul8 génère une affiche A5 avec votre QR code, votre nom et votre règle de fidélité. Vous l’imprimez et la posez près de la caisse."}</p>
               <Liste items={[...(N.kitDiffusion ? ["Affiches A5, A4 et A6, chevalet en papier à plier", "Visuels story et publication avec votre QR code, pour vos réseaux"] : ["Format A5, sur votre imprimante"]), "Le même QR code pour tous vos clients", "Scanner l’affiche ouvre la carte, sans ajouter de tampon"]} />
             </div>
-            <div className="v-bloc-vis"><Capture src="/vitrine/affiche.webp" alt="Affiche A5 générée par Cumul8, QR code flouté" w={600} h={949} /></div>
+            <div className="v-bloc-vis"><Capture src="/vitrine/affiche.webp" alt="Affiche A5 générée par Cumul8, QR code flouté" w={600} h={577} /></div>
           </div>
         </div>
       </section>
@@ -115,7 +115,7 @@ export default function Fonctionnalites() {
               <p>Votre équipe ouvre le scanner sur le téléphone ou la tablette de la boutique et vise la carte du client. Elle confirme l’achat : le tampon s’ajoute en direct sur la carte.</p>
               <Liste items={[N.modeComptoir ? "Mode comptoir : une tablette partagée, un code à 4 chiffres par employé, chaque tampon attribué à son auteur" : "Toute votre équipe au comptoir, chacun avec son accès", ...(N.modeComptoir ? ["La tablette du comptoir n’ouvre jamais votre espace gérant", "N’importe quelle tablette ou téléphone avec caméra (non fourni)"] : []), "Protection contre le double tampon, annulation possible", "Saisie du code si l’appareil photo ne lit pas la carte"]} />
             </div>
-            <div className="v-bloc-vis"><Capture src="/vitrine/tampon.webp" alt="Écran du scanner Cumul8 : tampon ajouté" w={600} h={718} /></div>
+            <div className="v-bloc-vis"><Capture src="/vitrine/tampon.webp" alt="Écran du scanner Cumul8 : tampon ajouté" w={600} h={677} /></div>
           </div>
           <div className="v-bloc inverse">
             <div>
@@ -204,7 +204,7 @@ export default function Fonctionnalites() {
               <p>Cartes créées, premières visites, clients revenus un autre jour, tampons, cadeaux gagnés et utilisés, taux de deuxième visite à 30 jours. Sur la période de votre choix.</p>
               <Liste items={["Des chiffres observés, pas des estimations", ...(N.suiviRetours ? ["Après chaque message : combien de clients sont revenus dans les 7 jours"] : []), "Export CSV des cartes et des mouvements", "Gestion de l’équipe : invitations et accès révocables"]} />
             </div>
-            <div className="v-bloc-vis"><Capture src="/vitrine/statistiques.webp" alt="Tableau de bord Cumul8" w={600} h={1333} /></div>
+            <div className="v-bloc-vis"><Capture src="/vitrine/statistiques.webp" alt="Tableau de bord Cumul8" w={600} h={1022} /></div>
           </div>
           {(N.aujourdhui || N.espaceClients) && (
             <div className="v-bloc inverse">
