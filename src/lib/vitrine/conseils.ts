@@ -30,7 +30,7 @@ export const CONSEILS: Conseil[] = [
           ["Fraude", "Un tampon s’imite facilement", "Seule votre équipe peut valider"],
           ["Suivi", "Aucun", "Passages, retours, cadeaux utilisés"],
           ["Garder le contact", "Impossible", "Messages aux clients qui ont ajouté la carte à leur Wallet"],
-          ["Coût", "Réimpressions", "Abonnement mensuel"],
+          ["Coût", "Cartes à imprimer", "Abonnement mensuel"],
         ],
       } },
       { titre: "Quand le papier reste un bon choix", paragraphes: ["Il n’y a pas de honte à garder le papier. Il est même préférable dans certains cas."], points: [
