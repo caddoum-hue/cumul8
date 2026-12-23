@@ -7,13 +7,13 @@ import { activateEstablishment, revokeInvitation, revokeMember, reverseStamp } f
 
 const fmt = (d: string) => new Date(d).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" });
 
-export function ActivateButton({ estId }: { estId: string }) {
+export function ActivateButton({ estId, secondaire }: { estId: string; secondaire?: boolean }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   return (
     <>
-      <button className="btn" disabled={pending} onClick={() => start(async () => {
+      <button className={`btn compact${secondaire ? " secondaire" : ""}`} disabled={pending} onClick={() => start(async () => {
         const r = await activateEstablishment(estId);
         if (r.ok) router.refresh(); else setError(r.error);
       })}>{pending ? "Activation…" : "Activer et démarrer l’essai de 30 jours"}</button>
@@ -77,6 +77,7 @@ export function EventsTable({ estId, events }: { estId: string; events: Ev[] }) 
   const [pending, start] = useTransition();
   const [boite, confirmer] = useConfirmer();
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [tout, setTout] = useState(false);
   const router = useRouter();
   if (events.length === 0) return <p className="muted">Aucun mouvement pour l’instant. Le premier apparaîtra dès votre premier scan.</p>;
   const reverse = async (ev: Ev) => {
@@ -97,7 +98,7 @@ export function EventsTable({ estId, events }: { estId: string; events: Ev[] }) 
       <div className="table-defile"><table>
         <thead><tr><th>Date</th><th>Carte</th><th>Mouvement</th><th /></tr></thead>
         <tbody>
-          {events.map((e) => (
+          {(tout ? events : events.slice(0, 8)).map((e) => (
             <tr key={e.id}>
               <td>{fmt(e.created_at)}</td>
               <td className="small">{e.card_id.replace(/-/g, "").slice(0, 6).toUpperCase()}</td>
@@ -109,6 +110,7 @@ export function EventsTable({ estId, events }: { estId: string; events: Ev[] }) 
           ))}
         </tbody>
       </table></div>
+      {!tout && events.length > 8 && <button type="button" className="btn secondaire compact" style={{ marginTop: 12 }} onClick={() => setTout(true)}>Voir les {events.length - 8} précédents</button>}
     </>
   );
 }

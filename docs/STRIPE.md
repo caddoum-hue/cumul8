@@ -29,3 +29,14 @@ La souscription reste masquée tant que `BILLING_ENABLED` n'est pas `true`. Aucu
 - Déduplication par identifiant d'événement ; événements en retard ignorés (horodatage).
 - L'abonnement n'est jamais activé par la page de retour, uniquement par le webhook.
 - MRR HT = mensuels actifs + annuels actifs / 12, hors démo.
+
+## Date du premier prélèvement (proposition du 23/12/2026, éteinte)
+
+Aujourd'hui, souscrire pendant l'essai prélève tout de suite : les jours gratuits restants sont perdus. La page Abonnement le dit clairement.
+
+Avec `BILLING_TRIAL_PRESERVED=true`, `startCheckout` envoie `subscription_data.trial_end` = fin de l'essai Cumul8 :
+- carte enregistrée à la souscription, premier débit le jour de la fin de l'essai ; résilier avant ne coûte rien ;
+- Stripe exige au moins 48 h d'avance : dans les deux derniers jours, le débit glisse de 48 h (`premierPrelevement`, `src/lib/essai.ts`) ;
+- un commerce déjà abonné ne peut pas souscrire deux fois.
+
+À faire avant d'activer, dans cet ordre : accord de Kader ; phrase à ajouter aux CGV (art. 3 et 6) ; dans l'Admin et les commissions Sales, ne pas compter un abonnement `trialing` comme encaissé (`billing_apply_subscription` le range en `active`) ; un essai complet en mode test.

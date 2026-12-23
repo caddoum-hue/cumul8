@@ -20,10 +20,10 @@ test("le gérant personnalise sa carte et le client la voit", async ({ browser, 
   await p.getByLabel("Email").fill(owner.email);
   await p.getByLabel("Mot de passe").fill(owner.password);
   await p.getByRole("button", { name: "Se connecter" }).click();
-  await expect(p).toHaveURL(/manager$/);
+  await expect(p).toHaveURL(/\/manager(\/[0-9a-f-]{36}(\/scan)?)?$/);
   await p.goto(`/manager/${est.id}`);
   await p.getByTestId("personnaliser").click();
-  await expect(p.getByRole("heading", { name: "Personnaliser ma carte" })).toBeVisible();
+  await expect(p.getByRole("heading", { name: "Ma carte", exact: true })).toBeVisible();
   await shot(p, "c1-editeur-avant");
 
   await p.getByTestId("upload-logo").setInputFiles(path.join(__dirname, "fixtures/logo-test.png"));

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Ico } from "@/components/espace/Ico";
 import { Entete, EtatVide, SousOnglets } from "@/components/espace/ui";
-import { exigerGerant } from "../espace";
+import { exigerGerant, joursDepuis } from "../espace";
 
 const fmt = (d: string) => new Date(d).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "long" });
 const depuis = (iso: string) => { const j = Math.floor((Date.now() - Date.parse(iso)) / 86_400_000); return j <= 0 ? "aujourd’hui" : j === 1 ? "hier" : `il y a ${j} jours`; };
@@ -46,7 +46,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <li key={r.id}>
                 <span className="g-pic reward_redeemed"><Ico n="cadeau" size={18} /></span>
                 <Link href={`${base}/clients/${r.card_id}`}><b>{r.reward_label}</b><small>Carte {r.card_id.replace(/-/g, "").slice(0, 6).toUpperCase()}, gagnée {depuis(r.created_at)}</small></Link>
-                {remises ? <time>Remise le {fmt(r.redeemed_at!)}</time> : Date.now() - Date.parse(r.created_at) > 7 * 86_400_000 ? <span className="tag accent">Plus de 7 jours</span> : null}
+                {remises ? <time>Remise le {fmt(r.redeemed_at!)}</time> : joursDepuis(r.created_at) > 7 ? <span className="tag accent">Plus de 7 jours</span> : null}
               </li>
             ))}
           </ul>

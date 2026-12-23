@@ -26,7 +26,7 @@ test("captures", async ({ browser }) => {
   await d.getByLabel("Email").fill(owner.email);
   await d.getByLabel("Mot de passe").fill(owner.password);
   await d.getByRole("button", { name: "Se connecter" }).click();
-  await expect(d).toHaveURL(/manager$/);
+  await expect(d).toHaveURL(/\/manager(\/[0-9a-f-]{36}(\/scan)?)?$/);
   await d.goto(`/manager/${est.id}`);
   await d.screenshot({ path: `${out}/4-bureau-manager.png`, fullPage: true });
   await d.goto(`/manager/${est.id}/affiche`);

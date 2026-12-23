@@ -52,3 +52,8 @@ export async function situationEssai(id: string): Promise<SituationEssai | null>
     clients: a?.clients ?? 0, revenus: a?.revenus ?? 0, joursConserves: billingConfig.trialPreserved,
   };
 }
+
+/** Âge d'une date en jours (0 si absente). */
+export const joursDepuis = (iso: string | null) => (iso ? (Date.now() - Date.parse(iso)) / 86_400_000 : 0);
+/** Date d'il y a n jours. */
+export const ilYaJours = (n: number) => new Date(Date.now() - n * 86_400_000);

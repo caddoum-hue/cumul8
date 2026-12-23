@@ -15,7 +15,7 @@ async function login(p: Page, u: { email: string; password: string }) {
   await p.getByLabel("Email").fill(u.email);
   await p.getByLabel("Mot de passe").fill(u.password);
   await p.getByRole("button", { name: "Se connecter" }).click();
-  await expect(p).toHaveURL(/manager$/);
+  await expect(p).toHaveURL(/\/manager(\/[0-9a-f-]{36}(\/scan)?)?$/);
 }
 
 test("aujourd'hui, clients, message programmé, kit de diffusion", async ({ browser }) => {

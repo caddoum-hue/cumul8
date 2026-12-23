@@ -119,7 +119,7 @@ function AutoBlock({ title, name, enabledName, enabled, textName, text, onText, 
   return (
     <fieldset className="auto-bloc g-auto">
       <legend className="visually-hidden">{title}</legend>
-      <div className="g-auto-tete"><b>{title}</b><label className="g-inter"><input type="checkbox" role="switch" name={enabledName} defaultChecked={enabled} aria-label={`${title} : activé`} /><span aria-hidden="true" /></label></div>
+      <div className="g-auto-tete"><b>{title}</b><label className="g-inter"><input type="checkbox" role="switch" name={enabledName} defaultChecked={enabled} aria-label={title} /><span aria-hidden="true" /></label></div>
       <NotifPreview name={name} text={preview} />
       <details className="g-details" onInvalidCapture={(e) => { e.currentTarget.open = true; }}><summary>Modifier le message</summary>
       {children}

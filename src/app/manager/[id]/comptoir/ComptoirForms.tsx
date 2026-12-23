@@ -81,7 +81,7 @@ export function PairingBox({ estId, url }: { estId: string; url: string }) {
         </div>
         <form action={hereAction}>
           <h3>Sur cet appareil</h3>
-          <p className="small">Vous êtes sur la tablette du comptoir ? Reliez-la directement. Vous serez déconnecté de votre espace gérant sur cet appareil.</p>
+          <p className="small">Vous êtes sur la tablette du comptoir ? Reliez-la directement. Vous serez déconnecté de votre espace gérant sur cet appareil.</p>
           <input type="hidden" name="est" value={estId} />
           <input type="hidden" name="label" value={label} />
           <button className="btn secondaire" disabled={herePending}>Utiliser cet appareil comme comptoir</button>

@@ -172,10 +172,10 @@ test("export CSV : gérant uniquement, formules neutralisées", async ({ browser
   await page.getByLabel("Email").fill(owner.email);
   await page.getByLabel("Mot de passe").fill(owner.password);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page).toHaveURL(/manager$/);
-  await page.goto(`/manager/${est.id}`);
+  await expect(page).toHaveURL(/\/manager(\/[0-9a-f-]{36}(\/scan)?)?$/);
+  await page.goto(`/manager/${est.id}/statistiques`);
   await expect(page.getByText("Taux de deuxième visite à 30 jours")).toBeVisible();
-  await expect(page.getByText("Recul insuffisant")).toBeVisible();
+  await expect(page.getByText("Bientôt")).toBeVisible();
   const csv = await (await ctx.request.get(`/manager/${est.id}/export?type=cartes`)).text();
   expect(csv).toContain("carte;creee_le;tampons_cycle_en_cours");
   expect(csv).toMatch(/;1;0;0;/);
@@ -188,6 +188,6 @@ test("export CSV : gérant uniquement, formules neutralisées", async ({ browser
   await p2.getByLabel("Email").fill(intruder.email);
   await p2.getByLabel("Mot de passe").fill(intruder.password);
   await p2.getByRole("button", { name: "Se connecter" }).click();
-  await expect(p2).toHaveURL(/manager$/);
+  await expect(p2).toHaveURL(/\/manager(\/[0-9a-f-]{36}(\/scan)?)?$/);
   expect((await ctx2.request.get(`/manager/${est.id}/export?type=cartes`)).status()).toBe(403);
 });

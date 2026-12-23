@@ -84,3 +84,6 @@ export function premierPrelevement(finEssai: Date | null, conserve: boolean, mai
   if (!conserve || !finEssai || finEssai.getTime() <= maintenant.getTime()) return null;
   return new Date(Math.max(finEssai.getTime(), maintenant.getTime() + MINIMUM_STRIPE));
 }
+
+/** Statuts Stripe d'un abonnement qui n'existe plus : le commerçant peut souscrire de nouveau. */
+export const ABONNEMENT_FINI = ["canceled", "incomplete_expired"];

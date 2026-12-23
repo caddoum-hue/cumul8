@@ -21,7 +21,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!est) notFound();
   const { data, error } = await sb.rpc("owner_counter_state", { p_est: id });
   if (error) {
-    if (error.message.includes("forbidden")) notFound();
+    if (error.message.includes("forbidden")) redirect(`/manager/${id}/scan`);
     return <p className="alert info">Le mode comptoir n’est pas encore disponible sur ce serveur.</p>;
   }
   const s = data as State;

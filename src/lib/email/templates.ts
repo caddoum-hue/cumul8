@@ -1,5 +1,6 @@
 import { SITE_URL } from "@/lib/env";
 import { PRICES, euros } from "@/lib/pricing";
+import { TITRES_ETAPES } from "@/lib/demarrage";
 import type { Email } from "./send";
 
 // Modèles d'emails, même mise en page que les emails d'inscription (supabase/templates).
@@ -89,11 +90,11 @@ const GUIDE_URL = `${SITE_URL}/guide`;
 
 // Mêmes étapes et mêmes libellés de boutons que l'application et que le guide PDF.
 const ETAPES: [string, string][] = [
-  ["Créez votre établissement", "Son nom, l’achat qui donne un tampon, le nombre de tampons et le cadeau."],
-  ["Personnalisez votre carte", "Onglet « Ma carte » : logo, photo, couleurs. L’aperçu change en direct."],
-  ["Activez votre programme", `Bouton « Activer et démarrer l’essai de ${PRICES.trialDays} jours », en haut de l’onglet « Accueil ».`],
-  ["Imprimez votre affiche", "Onglet « Affiches ». Posez-la près de la caisse : vos clients la scannent pour créer leur carte."],
-  ["Donnez votre premier tampon", "Onglet « Scanner », sur le téléphone du comptoir. Entraînez-vous d’abord avec votre propre téléphone."],
+  [TITRES_ETAPES.etablissement, "Son nom, l’achat qui donne un tampon, le nombre de tampons et le cadeau."],
+  [TITRES_ETAPES.carte, "Menu « Ma carte » : logo, photo, couleurs. L’aperçu change en direct."],
+  [TITRES_ETAPES.activation, `Bouton « Activer et démarrer l’essai de ${PRICES.trialDays} jours », en haut de votre tableau de bord.`],
+  [TITRES_ETAPES.affiche, "Menu « Affiches et QR code ». Posez-la près de la caisse : vos clients la scannent pour créer leur carte."],
+  [TITRES_ETAPES.tampon, "Bouton « Scanner », sur le téléphone du comptoir. Entraînez-vous d’abord avec votre propre téléphone."],
 ];
 
 export function welcome(o: { to: string; firstName?: string | null }): Email {
@@ -134,13 +135,13 @@ export function onboardingReminder(o: { kind: OnboardingKind; to: string; firstN
     activer: {
       subject: `Plus qu’un bouton pour ouvrir votre carte · ${nom}`, title: "Votre carte est prête, ouvrez-la",
       body: p(`La carte de <strong>${esc(nom)}</strong> est créée, mais vos clients ne peuvent pas encore l’avoir.`)
-        + p(`Dans l’onglet « Accueil », touchez « Activer et démarrer l’essai de ${PRICES.trialDays} jours ». Imprimez ensuite votre affiche et posez-la près de la caisse. Aucune carte bancaire n’est demandée.`),
+        + p(`En haut de votre tableau de bord, touchez « Activer et démarrer l’essai de ${PRICES.trialDays} jours ». Imprimez ensuite votre affiche et posez-la près de la caisse. Aucune carte bancaire n’est demandée.`),
       label: "Activer ma carte", url: espace,
     },
     tampon: {
       subject: `Donnez votre premier tampon · ${nom}`, title: "Et si vous donniez votre premier tampon ?",
       body: p(`La carte de <strong>${esc(nom)}</strong> est ouverte, mais aucun tampon n’a encore été donné. Faites l’essai avec votre propre téléphone, en deux minutes :`)
-        + p("<strong>1.</strong> Scannez votre affiche avec l’appareil photo et touchez « Créer ma carte ».<br><strong>2.</strong> Sur le téléphone du comptoir, ouvrez l’onglet « Scanner » et visez le QR code de la carte.<br><strong>3.</strong> Touchez « Achat confirmé : ajouter 1 tampon ».")
+        + p("<strong>1.</strong> Scannez votre affiche avec l’appareil photo et touchez « Créer ma carte ».<br><strong>2.</strong> Sur le téléphone du comptoir, touchez « Scanner » et visez le QR code de la carte.<br><strong>3.</strong> Touchez « Achat confirmé : ajouter 1 tampon ».")
         + p("Ensuite, proposez la carte à chaque client au moment de payer : « Vous voulez la carte de fidélité ? Scannez juste ici. »"),
       label: "Ouvrir mon scanner", url: `${espace}/scan`,
     },
@@ -164,7 +165,7 @@ export type TrialKind = "j7" | "j1" | "j0";
 export function trialReminder(o: { kind: TrialKind; to: string; firstName?: string | null; business: string; estId: string; endsAt: Date }): Email {
   const hello = p(`Bonjour${o.firstName ? ` ${esc(o.firstName)}` : ""},`);
   const prix = `${euros(PRICES.monthlyCents)} par mois ou ${euros(PRICES.yearlyCents)} par an, sans engagement pour le mensuel`;
-  const url = `${SITE_URL}/manager/${o.estId}#abonnement`;
+  const url = `${SITE_URL}/manager/${o.estId}/abonnement`;
   const end = dateFr(o.endsAt);
   const c = {
     j7: {

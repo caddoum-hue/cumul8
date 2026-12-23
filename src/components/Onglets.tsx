@@ -17,20 +17,3 @@ export function Onglets({ items, label }: { items: Onglet[]; label: string }) {
     </nav>
   );
 }
-
-/** Onglets d'un établissement (vue d'ensemble, carte, affiche, scanner), visibles sous /manager/[id]. */
-export function OngletsEtablissement() {
-  const path = usePathname() ?? "";
-  const m = path.match(/^\/manager\/([0-9a-f-]{36})/);
-  if (!m) return null;
-  const base = `/manager/${m[1]}`;
-  return (
-    <Onglets label="Mon établissement" items={[
-      { href: base, label: "Accueil", exact: true },
-      { href: `${base}/clients`, label: "Clients" },
-      { href: `${base}/carte`, label: "Ma carte" },
-      { href: `${base}/affiche`, label: "Affiches" },
-      { href: `${base}/scan`, label: "Scanner" },
-    ]} />
-  );
-}

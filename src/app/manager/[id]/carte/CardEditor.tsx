@@ -293,8 +293,8 @@ export function CardEditor({ d }: { d: DesignData }) {
           </div>
         </section>
 
-        <section className="card">
-          <h2>Programme</h2>
+        <section className="card" id="programme">
+          <h2>Récompense</h2>
           <label htmlFor="ce-achat">Achat qui donne un tampon</label>
           <input id="ce-achat" name="eligible" value={eligible} onChange={(e) => setEligible(e.target.value)} required maxLength={120} />
           <label htmlFor="ce-seuil">Nombre de tampons pour le cadeau</label>

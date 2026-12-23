@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
+import { Entete, EtatVide } from "@/components/espace/ui";
 import { GROUPS } from "../groupes";
 
 export const metadata: Metadata = { title: "Clients", robots: { index: false, follow: false } };
@@ -12,7 +13,7 @@ type Row = {
 };
 type Data = { groups: Record<string, number>; total: number; rows: Row[] };
 
-const PAGE = 50;
+const PAGE = 15;
 const depuis = (iso: string) => {
   const j = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000);
   return j <= 0 ? "aujourd’hui" : j === 1 ? "hier" : `il y a ${j} jours`;
@@ -32,13 +33,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const help = GROUPS.find((x) => x.key === g)?.help.replace("ajoutées à un Wallet", "");
   return (
     <>
-      <div className="entete-page">
-        <div>
-          <p className="kicker">Clients</p>
-          <h1>Vos clients</h1>
-          <p className="entete-sous">Chaque carte est un client. Cumul8 ne demande ni nom ni téléphone : vous voyez ses passages, ses tampons et ses cadeaux.</p>
-        </div>
-      </div>
+      <Entete titre="Mes clients" sous="Chaque carte est un client. Cumul8 ne demande ni nom ni téléphone : vous voyez ses passages, ses tampons et ses récompenses." />
       <section className="card">
         <nav className="cl-filtres" aria-label="Groupes de clients">
           {GROUPS.map((x) => (
@@ -48,7 +43,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           ))}
         </nav>
         <p className="small muted" style={{ marginTop: 0 }}>{g === "all" ? "Toutes les cartes" : help}. Les plus récemment venus en premier.</p>
-        {d.rows.length === 0 ? <p>Aucun client dans ce groupe pour l’instant.</p> : (
+        {d.rows.length === 0 ? (g === "all"
+          ? <EtatVide titre="Votre premier client n’est pas loin" texte="Posez l’affiche près de la caisse et proposez la carte à chaque passage : elle s’ouvre en quelques secondes, sans appli." lien={`/manager/${id}/affiche`} bouton="Voir mon affiche" />
+          : <EtatVide pose="dodo" titre="Personne dans ce groupe pour l’instant" texte="Les clients y entrent et en sortent tout seuls, selon leurs passages." />) : (
           <ul className="cl-liste" data-testid="cl-liste">
             {d.rows.map((r) => (
               <li key={r.card_id}>

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { GraphiqueActivite } from "@/components/espace/GraphiqueActivite";
 import { Ico } from "@/components/espace/Ico";
 import { Entete, EtatVide } from "@/components/espace/ui";
-import { chargerAccueil, exigerGerant } from "../espace";
+import { chargerAccueil, exigerGerant, ilYaJours } from "../espace";
 import { EventsTable } from "../OwnerWidgets";
 
 type Stats = {
@@ -21,7 +21,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { du, au } = await searchParams;
   const { sb, est } = await exigerGerant(id);
   const base = `/manager/${id}/statistiques`;
-  const today = parisJour(new Date()), ilya = (n: number) => parisJour(new Date(Date.now() - n * 86_400_000));
+  const today = parisJour(new Date()), ilya = (n: number) => parisJour(ilYaJours(n));
   const f = du && ISO.test(du) ? du : ilya(29);
   const t = au && ISO.test(au) ? au : today;
   const debut = est.trial_started_at ? parisJour(new Date(est.trial_started_at)) : ilya(29);

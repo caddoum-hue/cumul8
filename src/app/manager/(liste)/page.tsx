@@ -1,103 +1,74 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
-import { FormAction } from "@/components/FormAction";
-import { createEstablishment } from "./actions";
+import { Ico } from "@/components/espace/Ico";
+import { Entete } from "@/components/espace/ui";
+import { NouveauCommerce } from "./NouveauCommerce";
 
-export default async function Page() {
+type Commerce = { id: string; name: string; city: string | null; status: string; brand_color: string | null };
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ liste?: string; nouveau?: string }> }) {
+  const sp = await searchParams;
   const { sb, user } = await currentUser();
   if (!user) redirect("/connexion?suite=/manager");
-  const { data: memberships } = await sb
-    .from("memberships")
-    .select("role, establishment_id, establishments(id, name, city, status, brand_color)")
-    .eq("user_id", user.id)
-    .is("revoked_at", null);
-  const { data: access } = await sb.rpc("my_platform_access");
-  const list = (memberships ?? []) as unknown as { role: string; establishments: { id: string; name: string; city: string | null; status: string; brand_color: string | null } | null }[];
+  const [{ data: memberships }, { data: access }, { data: profil }] = await Promise.all([
+    sb.from("memberships").select("role, establishment_id, establishments(id, name, city, status, brand_color)").eq("user_id", user.id).is("revoked_at", null),
+    sb.rpc("my_platform_access"),
+    sb.from("profiles").select("display_name").eq("id", user.id).maybeSingle(),
+  ]);
+  const list = ((memberships ?? []) as unknown as { role: string; establishments: Commerce | null }[]).filter((m) => m.establishments);
+  const interne = Boolean(access?.admin_flag || access?.sales);
+
+  // Un seul commerce : on arrive directement au bon endroit (tableau de bord du gérant, scanner de l'employé).
+  if (list.length === 1 && !interne && !sp.liste && !sp.nouveau) {
+    redirect(`/manager/${list[0].establishments!.id}${list[0].role === "owner" ? "" : "/scan"}`);
+  }
+
+  const acces = interne && (
+    <div className="g-entete-actions">
+      {access?.admin_flag && <Link className="btn secondaire" href="/admin">Espace Admin</Link>}
+      {access?.sales && <Link className="btn secondaire" href="/sales">Espace Sales</Link>}
+    </div>
+  );
+
+  if (list.length === 0 || sp.nouveau) {
+    const prenom = profil?.display_name as string | null;
+    return (
+      <>
+        <Entete titre={list.length === 0 ? `Bienvenue${prenom ? ` ${prenom}` : ""} !` : "Nouvel établissement"}
+          sous={list.length === 0 ? "Créons votre carte de fidélité. Une minute suffit, et tout reste modifiable tant qu’aucun tampon n’est donné." : "Chaque établissement a sa carte, son équipe et son abonnement."}>
+          {acces || (list.length > 0 && <Link className="btn secondaire" href="/manager?liste=1">Retour</Link>)}
+        </Entete>
+        <NouveauCommerce />
+        {list.length === 0 && <p className="small muted" style={{ textAlign: "center" }}>Vous êtes employé ? Ouvrez plutôt le lien d’invitation envoyé par votre gérant.</p>}
+      </>
+    );
+  }
 
   return (
     <>
-      <div className="entete-page">
-        <div>
-          <p className="kicker">Espace gérant</p>
-          <h1>Mes établissements</h1>
-          <p className="entete-sous">Scannez au comptoir, suivez vos habitués et réglez votre carte.</p>
-        </div>
-        {(access?.admin_flag || access?.sales) && (
-          <div className="row">
-            {access?.admin_flag && <Link className="btn secondaire" href="/admin">Espace Admin</Link>}
-            {access?.sales && <Link className="btn secondaire" href="/sales">Espace Sales</Link>}
-          </div>
-        )}
-      </div>
-      {list.length === 0 && (
-        <div className="card vide-etat">
-          <strong>Aucun établissement pour l’instant.</strong>
-          <p className="muted">Créez le vôtre ci-dessous en une minute, ou demandez une invitation à votre gérant.</p>
-        </div>
-      )}
+      <Entete titre="Mes établissements">{acces}</Entete>
       <div className="etab-liste">
-        {list.map((m) => m.establishments && (
-          <div key={m.establishments.id} className="card etab">
-            <span className="etab-avatar" style={{ background: m.establishments.brand_color ?? "var(--bleu)" }} aria-hidden="true">
-              {m.establishments.name.trim().charAt(0).toUpperCase()}
-            </span>
+        {list.map(({ role, establishments: e }) => e && (
+          <div key={e.id} className="card etab">
+            <span className="etab-avatar" style={{ background: e.brand_color ?? "var(--bleu)" }} aria-hidden="true">{e.name.trim().charAt(0).toUpperCase()}</span>
             <div className="etab-infos">
-              <strong>{m.establishments.name}</strong>
+              <strong>{e.name}</strong>
               <span className="row" style={{ gap: 6 }}>
-                {m.establishments.city && <span className="muted small">{m.establishments.city}</span>}
-                <span className="tag">{m.role === "owner" ? "Gérant" : "Employé"}</span>
-                {m.establishments.status === "draft" && <span className="tag accent">Non activé</span>}
-                {m.establishments.status === "active" && <span className="tag ok">● Actif</span>}
+                {e.city && <span className="muted small">{e.city}</span>}
+                <span className="tag">{role === "owner" ? "Gérant" : "Employé"}</span>
+                {e.status === "draft" && <span className="tag accent">Non activé</span>}
+                {e.status === "active" && <span className="tag ok">● Actif</span>}
               </span>
             </div>
             <div className="row etab-actions">
-              <Link className="btn succes" href={`/manager/${m.establishments.id}/scan`}>Scanner</Link>
-              {m.role === "owner" && <Link className="btn secondaire" href={`/manager/${m.establishments.id}`}>Gérer</Link>}
+              <Link className="btn g-scan-btn" href={`/manager/${e.id}/scan`}><Ico n="scanner" stroke={2} />Scanner</Link>
+              {role === "owner" && <Link className="btn secondaire" href={`/manager/${e.id}`}>Gérer</Link>}
             </div>
           </div>
         ))}
       </div>
-
-      <FormAction action={createEstablishment} submit="Créer l’établissement" className="card form-creer">
-        <h2>Créer un établissement</h2>
-        <p className="muted small" style={{ marginTop: -4 }}>Vous pourrez ensuite personnaliser la carte (logo, couleurs, tampons) avec un aperçu iPhone et Android.</p>
-        <div className="form-grille">
-          <div>
-            <label htmlFor="name">Nom de l’établissement</label>
-            <input id="name" name="name" required maxLength={80} placeholder="Café Moka" />
-          </div>
-          <div>
-            <label htmlFor="sector">Activité</label>
-            <select id="sector" name="sector" defaultValue="cafe">
-              <option value="cafe">Coffee shop / café</option><option value="snack">Snack</option>
-              <option value="boulangerie">Boulangerie</option><option value="barber">Barbier / coiffure</option>
-              <option value="restaurant">Restaurant</option><option value="autre">Autre</option>
-            </select>
-          </div>
-          <div>
-            <label htmlFor="city">Ville</label>
-            <input id="city" name="city" maxLength={80} placeholder="Toulouse" />
-          </div>
-          <div>
-            <label htmlFor="eligible">Achat qui donne un tampon</label>
-            <input id="eligible" name="eligible" required placeholder="formule achetée" maxLength={120} />
-          </div>
-          <div>
-            <label htmlFor="threshold">Nombre de tampons pour le cadeau</label>
-            <input id="threshold" name="threshold" type="number" min={2} max={50} defaultValue={8} required />
-          </div>
-          <div>
-            <label htmlFor="reward">Cadeau</label>
-            <input id="reward" name="reward" required placeholder="un dessert offert" maxLength={120} />
-          </div>
-          <div className="plein">
-            <label htmlFor="conditions">Conditions du cadeau (facultatif)</label>
-            <textarea id="conditions" name="conditions" rows={2} maxLength={600} placeholder="Ex. valable sur place, non cumulable, non échangeable." />
-          </div>
-        </div>
-        <p className="small muted">Le nombre de tampons ne pourra plus changer après le premier tampon. Le cadeau, lui, reste modifiable.</p>
-      </FormAction>
+      {(interne || list.some((m) => m.role === "owner")) && <p style={{ marginTop: 18 }}><Link className="btn secondaire" href="/manager?nouveau=1">Ajouter un établissement</Link></p>}
     </>
   );
 }

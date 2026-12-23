@@ -1,3 +1,5 @@
+import { PRICES } from "@/lib/pricing";
+
 // Étapes de démarrage et bonnes nouvelles, calculées uniquement sur l'activité réelle. Fonctions pures, testées.
 
 export type Accueil = {
@@ -9,23 +11,51 @@ export type Accueil = {
   serie: { d: string; passages: number; clients: number }[];
 };
 
-export type Etape = { cle: string; titre: string; aide: string; fait: boolean; lien?: string; bouton?: string };
+// Titres partagés avec l'email de bienvenue (src/lib/email/templates.ts) et le guide PDF : les changer aux trois endroits.
+export const TITRES_ETAPES = {
+  etablissement: "Créez votre établissement",
+  carte: "Personnalisez votre carte",
+  activation: "Activez votre programme",
+  affiche: "Imprimez votre affiche",
+  tampon: "Donnez votre premier tampon",
+} as const;
 
-export function etapesDemarrage(o: { base: string; statut: string; designVersion: number; accueil: Accueil | null; cadeau: string; seuil: number }): Etape[] {
-  const a = o.accueil;
-  const ouvert = o.statut !== "draft";
-  const clients = (a?.clients ?? 0) > 0, passages = (a?.passages ?? 0) > 0;
+export type EtatDemarrage = {
+  status: string;
+  /** 1 à la création, augmente à chaque enregistrement de la carte ou d'une image. */
+  designVersion: number;
+  cartes: number;
+  tampons: number;
+  /** Affiche imprimée, ou QR code téléchargé. */
+  kit: boolean;
+  recompense: string;
+};
+export type CleEtape = "compte" | "recompense" | "carte" | "activation" | "affiche" | "client" | "tampon";
+export type Etape = {
+  cle: CleEtape; titre: string; aide: string; faite: boolean;
+  /** Faux tant que l'activation la bloque. */
+  disponible: boolean;
+  /** Page où la faire. Absent pour l'activation, qui se fait par un bouton. */
+  lien?: string; action?: string;
+};
+
+export function etapesDemarrage(estId: string, e: EtatDemarrage): Etape[] {
+  const base = `/manager/${estId}`;
+  const active = e.status === "active";
   return [
-    { cle: "compte", titre: "Créer votre compte", aide: "C’est fait, bienvenue.", fait: true },
-    { cle: "recompense", titre: "Définir votre récompense", aide: `${o.seuil} tampons = ${o.cadeau}. Modifiable dans « Ma carte ».`, fait: true, lien: `${o.base}/recompenses` },
-    { cle: "carte", titre: "Personnaliser votre carte", aide: "Logo, couleurs, dessin des tampons : 2 minutes, avec un aperçu en direct.", fait: o.designVersion > 1, lien: `${o.base}/carte`, bouton: "Personnaliser" },
-    { cle: "ouvrir", titre: "Ouvrir votre programme", aide: "Démarre vos 30 jours gratuits. Aucune carte bancaire, aucun paiement automatique.", fait: ouvert },
-    // Un client déjà inscrit prouve que le QR code circule, même si le téléchargement n'a pas été vu.
-    { cle: "qr", titre: "Télécharger votre QR code", aide: "Affiche à poser près de la caisse, ou QR code seul.", fait: ouvert && (Boolean(a?.kit_at) || clients), lien: `${o.base}/affiche`, bouton: "Voir mes affiches" },
-    { cle: "client", titre: "Inscrire votre premier client", aide: "Il scanne votre affiche et sa carte s’ouvre. Essayez avec votre propre téléphone.", fait: clients, lien: `${o.base}/affiche`, bouton: "Afficher mon QR code" },
-    { cle: "passage", titre: "Enregistrer votre premier passage", aide: "Scannez la carte du client et ajoutez son premier tampon.", fait: passages, lien: `${o.base}/scan`, bouton: "Ouvrir le scanner" },
+    { cle: "compte", titre: "Créez votre compte", aide: "", faite: true, disponible: true },
+    { cle: "recompense", titre: "Définissez votre récompense", aide: e.recompense, faite: true, disponible: true, lien: `${base}/recompenses` },
+    { cle: "carte", titre: TITRES_ETAPES.carte, aide: "Votre logo, vos couleurs et vos tampons, avec un aperçu en direct. Deux minutes suffisent.", faite: e.designVersion > 1, disponible: true, lien: `${base}/carte`, action: "Personnaliser" },
+    { cle: "activation", titre: TITRES_ETAPES.activation, aide: `Vos ${PRICES.trialDays} jours gratuits démarrent ici. Aucune carte bancaire demandée.`, faite: active, disponible: true },
+    // Une carte créée prouve que l'affiche sert, même si l'impression n'a pas été vue.
+    { cle: "affiche", titre: TITRES_ETAPES.affiche, aide: "Votre QR code est dessus. Posez-la près de la caisse.", faite: active && (e.kit || e.cartes > 0), disponible: active, lien: `${base}/affiche`, action: "Voir mon affiche" },
+    { cle: "client", titre: "Inscrivez votre premier client", aide: "Il scanne l’affiche et sa carte s’ouvre. Essayez d’abord avec votre propre téléphone.", faite: e.cartes > 0, disponible: active, lien: `${base}/affiche`, action: "Afficher mon QR code" },
+    { cle: "tampon", titre: TITRES_ETAPES.tampon, aide: "Ouvrez le scanner et visez la carte du client.", faite: e.tampons > 0, disponible: active, lien: `${base}/scan`, action: "Ouvrir le scanner" },
   ];
 }
+
+/** Le premier tampon donné, le gérant sait se servir de Cumul8 : les étapes n'ont plus à s'afficher. */
+export const demarrageTermine = (e: Pick<EtatDemarrage, "tampons">) => e.tampons > 0;
 
 const ORDINAL: Record<number, string> = { 10: "dixième", 25: "vingt-cinquième", 50: "cinquantième", 100: "centième", 250: "250e", 500: "500e", 1000: "1 000e" };
 const JOUR = 86_400_000;

@@ -3,7 +3,9 @@ import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 import { qrSvg } from "@/lib/qr";
 import { SITE_URL } from "@/lib/env";
-import { PrintButton } from "./PrintButton";
+import { MarquerKit, PrintButton } from "./PrintButton";
+import { Ico } from "@/components/espace/Ico";
+import { Entete } from "@/components/espace/ui";
 import { textOn } from "@/lib/couleur";
 
 // Kit de diffusion : affiche imprimable (A4, A5, A6, chevalet de comptoir en papier) et visuels pour les réseaux.
@@ -100,9 +102,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         @media print { .a5, .feuille.chevalet { box-shadow: none; border-radius: 0; margin: 0; } .feuille { margin: 0; zoom: 1 !important; }
           .feuille.chevalet::after { border-left-color: #D5DBEA; } header, nav, .no-print { display: none !important; } main { padding: 0 !important; } }
       `}</style>
-      <div className="no-print kit-diffusion" data-testid="kit">
-        <h1 className="kit-titre">Affiches et visuels</h1>
-        <p className="muted small">Le QR crée la carte du client. Il ne donne jamais de tampon : vous pouvez l’afficher partout.</p>
+      <Entete titre="Affiches et QR code" sous="Le QR code crée la carte du client. Il ne donne jamais de tampon : vous pouvez l’afficher partout." />
+      <div className="g-kit">
+      <div className="no-print kit-diffusion card" data-testid="kit">
+        {est.status === "draft" && <p className="alert info">Votre programme n’est pas encore activé : ce QR code ne marchera qu’après l’<Link href={`/manager/${id}`}>activation</Link>.</p>}
+        <h2 className="kit-sous">À imprimer</h2>
         <div className="kit-formats" role="tablist" aria-label="Format à imprimer">
           {(Object.keys(FORMATS) as Format[]).map((cle) => (
             <Link key={cle} href={`/manager/${id}/affiche${cle === "a5" ? "" : `?format=${cle}`}`} role="tab" aria-selected={cle === format}
@@ -111,18 +115,20 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </div>
         <p className="small">{f.aide}</p>
         <div className="row" style={{ alignItems: "center" }}>
-          <PrintButton />
+          <PrintButton estId={id} />
+          <MarquerKit estId={id}><a className="btn secondaire" href={`/manager/${id}/affiche/qr.png`} download={`qr-${est.slug}.png`} data-testid="kit-qr"><Ico n="telecharger" size={18} />QR code seul</a></MarquerKit>
           <span className="small muted">Imprimez en {f.page.replace("landscape", "paysage")}, à 100 % (sans mise à l’échelle).</span>
         </div>
         <h2 className="kit-sous">Pour vos réseaux</h2>
         <p className="small muted">Une image prête à publier, avec votre QR et votre lien. Sur Instagram, ajoutez aussi votre lien en sticker.</p>
-        <div className="row">
+        <MarquerKit estId={id}>
           <a className="btn secondaire" href={`/manager/${id}/affiche/visuel.png?format=story`} download={`carte-${est.slug}-story.png`} data-testid="kit-story">Story (1080 × 1920)</a>
           <a className="btn secondaire" href={`/manager/${id}/affiche/visuel.png?format=post`} download={`carte-${est.slug}-post.png`} data-testid="kit-post">Publication (1080 × 1080)</a>
-        </div>
+        </MarquerKit>
       </div>
       <div className={`feuille ${format}`}>
         {format === "chevalet" ? [affiche("g"), affiche("d")] : affiche("u")}
+      </div>
       </div>
     </>
   );

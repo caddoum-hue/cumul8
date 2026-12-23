@@ -7,6 +7,11 @@ const VERS: Record<string, string> = { "#abonnement": "/abonnement", "#messages"
 
 export function AnciennesAncres({ base }: { base: string }) {
   const router = useRouter();
-  useEffect(() => { const v = VERS[window.location.hash]; if (v) router.replace(base + v); }, [base, router]);
+  useEffect(() => {
+    const suivre = () => { const v = VERS[window.location.hash]; if (v) router.replace(base + v); };
+    suivre();
+    window.addEventListener("hashchange", suivre);
+    return () => window.removeEventListener("hashchange", suivre);
+  }, [base, router]);
   return null;
 }

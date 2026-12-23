@@ -1,12 +1,12 @@
 import { test, expect } from "@playwright/test";
-import { newUser, rpc, sql, totp } from "../db/helpers";
+import { newEstablishment, newUser, rpc, sql, totp } from "../db/helpers";
 
 async function login(page: import("@playwright/test").Page, email: string, password: string) {
   await page.goto("/connexion");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Mot de passe").fill(password);
   await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page).toHaveURL(/manager$/);
+  await expect(page).toHaveURL(/\/manager(\/[0-9a-f-]{36}(\/scan)?)?$/);
 }
 
 test("Admin : invisible sans drapeau, MFA obligatoire, puis attribution d'un commercial", async ({ browser }) => {
@@ -30,6 +30,14 @@ test("Admin : invisible sans drapeau, MFA obligatoire, puis attribution d'un com
   await page.getByLabel("Code à 6 chiffres").fill(totp(secret));
   await page.getByRole("button", { name: "Valider" }).click();
   await expect(page.getByText("Pilotes en essai")).toBeVisible();
+
+  // L'administrateur, non membre, peut modifier la carte d'un commerçant ; les autres pages du gérant lui restent fermées.
+  const commerce = await newEstablishment((await newUser("e2e-commerce")).client);
+  await page.goto(`/manager/${commerce.id}/carte`);
+  await expect(page.getByRole("heading", { name: "Personnaliser la carte" })).toBeVisible();
+  await page.goto(`/manager/${commerce.id}/statistiques`);
+  await expect(page.getByRole("heading", { name: "Statistiques" })).toHaveCount(0);
+  await page.goto("/admin");
 
   const sales = await newUser("e2e-sales");
   await page.getByLabel("Email d’un compte existant").fill(sales.email);

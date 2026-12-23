@@ -8,10 +8,10 @@ import { GraphiqueActivite } from "@/components/espace/GraphiqueActivite";
 import { Ico, type NomIco } from "@/components/espace/Ico";
 import { Entete, EtatVide, Tuile } from "@/components/espace/ui";
 import { resolveDesign } from "@/lib/carte/design";
-import { bonneNouvelle, etapesDemarrage } from "@/lib/demarrage";
+import { bonneNouvelle, demarrageTermine, etapesDemarrage } from "@/lib/demarrage";
 import type { DesignData } from "./carte/page";
 import { Aujourdhui } from "./Aujourdhui";
-import { chargerAccueil, exigerGerant } from "./espace";
+import { chargerAccueil, exigerGerant, joursDepuis } from "./espace";
 
 const EVT: Record<string, { label: string; ico: NomIco }> = {
   stamp: { label: "Tampon ajouté", ico: "tampon" }, stamp_reversal: { label: "Tampon annulé", ico: "retour" }, reward_redeemed: { label: "Récompense remise", ico: "cadeau" },
@@ -45,11 +45,10 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   ]);
   const design = designData as DesignData | null;
   const seuil = program?.threshold ?? 8, cadeau = program?.reward_label ?? "votre cadeau";
-  const etapes = etapesDemarrage({ base, statut: est.status, designVersion: est.design_version ?? 1, accueil: a, cadeau, seuil });
-  const lance = etapes.every((e) => e.fait);
+  const demarrage = { status: est.status, designVersion: est.design_version ?? 1, cartes: a?.clients ?? 0, tampons: a?.passages ?? 0, kit: Boolean(a?.kit_at), recompense: `${seuil} tampons = ${cadeau}` };
   const nouvelle = bonneNouvelle(a);
   const actif = est.status !== "draft";
-  const comparable = Boolean(est.trial_started_at) && Date.now() - Date.parse(est.trial_started_at) >= 14 * 86_400_000;
+  const comparable = joursDepuis(est.trial_started_at) >= 14;
 
   return (
     <>
@@ -59,7 +58,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </Entete>
 
       {/* Sans les chiffres, on ne sait pas quelles étapes sont faites : mieux vaut ne rien afficher. */}
-      {(a || !actif) && !lance && <Demarrage estId={id} etapes={etapes} />}
+      {(a || !actif) && est.status !== "disabled" && !demarrageTermine(demarrage) && <Demarrage estId={id} etapes={etapesDemarrage(id, demarrage)} />}
 
       {nouvelle && (
         <section className="g-nouvelle" data-testid="bonne-nouvelle">

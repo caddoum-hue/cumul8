@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Logo } from "@/components/Logo";
 import { Ico } from "@/components/espace/Ico";
 import { BandeauEssai } from "@/components/espace/BandeauEssai";
@@ -10,7 +11,10 @@ import { chargerMembre, situationEssai } from "./espace";
 
 export default async function Layout({ children, params }: { children: React.ReactNode; params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { role, est } = await chargerMembre(id);
+  const { sb, user, role, est } = await chargerMembre(id);
+  // Ici plutôt que dans la page : la réponse est un vrai 404, avant l'écran d'attente.
+  // L'administrateur Cumul8 n'est pas membre, mais il peut modifier une carte (contrôlé en base par la page).
+  if (user && !est && !(await sb.rpc("my_platform_access")).data?.admin_flag) notFound();
 
   // Employé (scanner seul), ou administrateur Cumul8 venu modifier une carte : cadre simple, sans menu du gérant.
   if (role !== "owner" || !est) {

@@ -3,11 +3,22 @@
 Dernière mise à jour : 15/12/2026 vers 9 h (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
 
+## Refonte de l'espace commerçant (23/12/2026)
+
+- **Navigation** : menu latéral sur ordinateur, barre du bas sur téléphone avec le scanner au centre et un tiroir « Plus ». Une page par rubrique sous `/manager/[id]/` : `carte`, `clients`, `recompenses`, `campagnes`, `statistiques`, `affiche`, `equipe`, `comptoir`, `abonnement`, `parametres`, `aide`. Un gérant avec un seul commerce arrive droit sur son tableau de bord, un employé sur le scanner. Les anciennes ancres (`#messages`, `#abonnement`…) redirigent.
+- **Tableau de bord** : uniquement des données réelles (`owner_home`, migration `20261224090000_espace_commercant.sql`, à appliquer AVANT le déploiement ; sans elle, un message remplace les chiffres et le scanner marche).
+- **Démarrage** : 7 étapes cochées seules (`src/lib/demarrage.ts`), masquées après le premier tampon. **Bandeau d'essai** : `src/lib/essai.ts`, jamais sur le scanner.
+- **Abonnement** : prix inchangés, date et montant du premier prélèvement affichés, possibilité de se réabonner après résiliation. Facturation inchangée : voir la proposition dans `docs/STRIPE.md` (interrupteur `BILLING_TRIAL_PRESERVED`, éteint).
+- Boîtes du navigateur remplacées par de vraies fenêtres (`src/components/espace/Confirmer.tsx`). Styles : `src/app/manager/espace.css` (classes `g-`).
+- `/guide`, guide PDF et emails accordés aux nouveaux menus. Tests : `tests/unit/essai.test.ts`, `tests/unit/demarrage.test.ts`, `tests/db/espace-commercant.test.ts`, `tests/e2e/espace.spec.ts`.
+- Limite connue, antérieure : les exports CSV s'arrêtent à 1 000 lignes.
+
 ## Accueil du nouveau gérant (23/12/2026)
 
 - Email de confirmation : annonce un deuxième email et renvoie vers `/guide` (modèle à coller dans Supabase).
 - Email de bienvenue dès l'adresse confirmée : 5 étapes, lien du guide, guide PDF joint (`public/guide-de-demarrage-cumul8.pdf`, 8 pages, refait avec les écrans actuels). Jamais envoyé à un employé invité.
 - Relance unique 2 jours après l'inscription si le commerce n'est pas créé, pas activé ou sans aucun tampon (migration `20261223170000_relance_demarrage.sql`).
+- (Remplacé par la refonte ci-dessus) Accueil : bloc « Vos 5 étapes » jusqu'au premier tampon (calcul dans `src/lib/demarrage.ts`, affichage `src/components/Etapes.tsx`), bouton « S'abonner » à côté de la fin d'essai, page `/manager/[id]/abonnement` (cible des emails de fin d'essai, connexion comprise).
 - Corrigé : image manquante dans l'email J0 de fin d'essai.
 
 ## Tranche 11 : lot P1 (20/12/2026, même PR 27, NON fusionnée)
