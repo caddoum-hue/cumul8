@@ -24,7 +24,7 @@ export async function startCheckout(_: EtatPaiement, form: FormData): Promise<Et
   const plan = form.get("plan") === "yearly" ? "yearly" : "monthly";
   if (!billingReady()) return { error: INDISPONIBLE };
   const { sb, user } = await requireOwner(estId);
-  // Règle proposée, éteinte par défaut (BILLING_TRIAL_PRESERVED) : jours gratuits conservés, et jamais deux abonnements pour un commerce.
+  // Jours gratuits conservés : premier prélèvement à la fin de l'essai. Et jamais deux abonnements pour un commerce.
   let debut: Date | null = null;
   if (billingConfig.trialPreserved) {
     const [{ data: est }, { data: sub }] = await Promise.all([

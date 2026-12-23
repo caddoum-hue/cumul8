@@ -77,8 +77,8 @@ export function bandeauEssai(s: SituationEssai, maintenant = new Date()): Bandea
 const MINIMUM_STRIPE = 2 * JOUR + 10 * 60_000;
 
 /**
- * Date du premier prélèvement. `conserve` = règle proposée (prélever à la fin de l'essai) ;
- * sinon règle actuelle : prélèvement immédiat. null = tout de suite.
+ * Date du premier prélèvement. `conserve` = prélever à la fin de l'essai (règle en vigueur) ;
+ * sinon, prélèvement immédiat. null = tout de suite.
  */
 export function premierPrelevement(finEssai: Date | null, conserve: boolean, maintenant = new Date()): Date | null {
   if (!conserve || !finEssai || finEssai.getTime() <= maintenant.getTime()) return null;

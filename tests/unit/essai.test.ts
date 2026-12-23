@@ -40,12 +40,12 @@ describe("bandeau d'essai", () => {
 });
 
 describe("premier prélèvement", () => {
-  it("immédiat avec la règle actuelle, ou une fois l'essai fini", () => {
+  it("immédiat si la règle est coupée, ou une fois l'essai fini", () => {
     expect(premierPrelevement(dans(12), false, now)).toBeNull();
     expect(premierPrelevement(dans(-1), true, now)).toBeNull();
     expect(premierPrelevement(null, true, now)).toBeNull();
   });
-  it("à la fin de l'essai avec la règle proposée, jamais avant 48 h (minimum Stripe)", () => {
+  it("à la fin de l'essai, jamais avant 48 h (minimum Stripe)", () => {
     expect(premierPrelevement(dans(12), true, now)).toEqual(dans(12));
     const p = premierPrelevement(dans(0.5), true, now)!;
     expect(p.getTime() - now.getTime()).toBeGreaterThan(48 * 3_600_000);
