@@ -285,6 +285,13 @@ details.card[open] > summary::after { transform: rotate(45deg); }
 .propulse { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; color: var(--gris); font-size: .82rem; padding: 20px 0 30px; text-align: center; }
 
 /* Manager */
+.etapes ol { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 14px; }
+.etapes li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; }
+.etapes li p { margin: 2px 0 8px; }
+.etapes .pastille { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 650; font-size: .9rem; background: var(--sable); color: var(--encre-2); }
+.etapes .suivante .pastille { background: var(--bleu); color: #fff; }
+.etapes .faite .pastille { background: var(--matcha-pale); color: #0E5C3D; }
+.etapes .faite strong { font-weight: 550; color: var(--gris); line-height: 30px; }
 .kpi { background: #fff; border: 1px solid var(--bord); border-radius: 16px; padding: 16px; }
 .kpi .val { font-size: 2rem; font-weight: 600; letter-spacing: -0.04em; line-height: 1.1; margin: 4px 0; }
 .entete-page { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-block: 22px 4px; }

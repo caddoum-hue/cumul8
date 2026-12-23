@@ -2,6 +2,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 import { FormAction } from "@/components/FormAction";
+import { Etapes } from "@/components/Etapes";
+import { etapesDemarrage } from "@/lib/demarrage";
 import { createEstablishment } from "./actions";
 
 export default async function Page() {
@@ -98,6 +100,7 @@ export default async function Page() {
         </div>
         <p className="small muted">Le nombre de tampons ne pourra plus changer après le premier tampon. Le cadeau, lui, reste modifiable.</p>
       </FormAction>
+      {list.length === 0 && <Etapes etapes={etapesDemarrage(null, null)} />}
     </>
   );
 }

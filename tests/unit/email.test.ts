@@ -29,7 +29,7 @@ describe("emails", () => {
   it("rappels de fin d'essai : lien vers l'abonnement, prix, pas de prélèvement automatique", () => {
     const m = trialReminder({ kind: "j7", to: "g@x.fr", business: "Café", estId: "abc", endsAt: new Date("2027-01-10T12:00:00Z") });
     expect(m.subject).toContain("7 jours");
-    expect(m.html).toContain("/manager/abc#abonnement");
+    expect(m.html).toContain("/manager/abc/abonnement");
     expect(m.html).toContain("19,90");
     expect(m.text).toContain("Rien n’est prélevé automatiquement");
     expect(trialReminder({ kind: "j0", to: "g@x.fr", business: "Café", estId: "abc", endsAt: new Date() }).subject).toContain("en pause");
