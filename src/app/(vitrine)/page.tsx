@@ -14,6 +14,8 @@ import { SITE_URL } from "@/lib/env";
 import { PRICES, euros } from "@/lib/pricing";
 import { TEST_ACCROCHE } from "@/lib/mesure";
 import { NOUVEAUTES } from "@/lib/vitrine/offre";
+import { MARQUE } from "@/lib/vitrine/donnees-structurees";
+import { JsonLd } from "@/components/JsonLd";
 
 const TITRE = "Cumul8 · La carte de fidélité digitale des commerces indépendants";
 const DESCRIPTION = "Créez votre carte de fidélité digitale, récompensez vos habitués et gardez le contact avec eux sur leur téléphone. Sans appli pour vos clients. 30 jours gratuits, sans carte bancaire.";
@@ -46,6 +48,7 @@ export default async function Accueil() {
   const qr = await qrSvg(`${SITE_URL}/demo`, 0);
   return (
     <>
+      <JsonLd data={MARQUE} />
       <script dangerouslySetInnerHTML={{ __html: SCRIPT_ANCRES }} />
       {TEST_ACCROCHE.actif && <script dangerouslySetInnerHTML={{ __html: SCRIPT_VARIANTE }} />}
 
@@ -53,8 +56,9 @@ export default async function Accueil() {
         <div className="v-halo" aria-hidden="true" />
         <div className="v-wrap">
           <div className="v-hero-txt">
-            <h1 className="hv-a">Transformez chaque visite en <span className="accent">envie de revenir.</span></h1>
-            {TEST_ACCROCHE.actif && <h1 className="hv-b">Faites de vos clients <span className="accent">des habitués.</span></h1>}
+            <h1 className="v-kicker">La carte de fidélité digitale des commerces indépendants</h1>
+            <p className="v-accroche hv-a">Transformez chaque visite en <span className="accent">envie de revenir.</span></p>
+            {TEST_ACCROCHE.actif && <p className="v-accroche hv-b">Faites de vos clients <span className="accent">des habitués.</span></p>}
             <p className="chapo">Créez votre carte de fidélité digitale, récompensez vos habitués et gardez le contact avec eux, directement sur leur téléphone.</p>
             <div className="ctas">
               <Link className="v-btn principal" href="/inscription" data-mesure="cta_essai">Créer ma carte gratuitement <span className="fl"><Ico n="fleche" size={16} /></span></Link>

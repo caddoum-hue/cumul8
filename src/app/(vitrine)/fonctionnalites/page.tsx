@@ -56,7 +56,7 @@ export default function Fonctionnalites() {
         <div className="v-halo" aria-hidden="true" />
         <div className="v-wrap" style={{ position: "relative" }}>
           <span className="v-kicker">Fonctionnalités</span>
-          <h1>Tout pour faire revenir <span className="accent">vos habitués.</span></h1>
+          <h1>Une carte de fidélité digitale pour faire revenir <span className="accent">vos habitués.</span></h1>
           <p>Quatre gestes, un seul abonnement. Uniquement des fonctionnalités disponibles aujourd’hui.</p>
           <nav className="v-ancres" aria-label="Sections">
             {PILIERS.map((p) => <a key={p.id} href={`#${p.id}`}><b>{p.n}</b>{p.titre}</a>)}

@@ -19,7 +19,7 @@ export default async function Contact({ searchParams }: { searchParams: Promise<
         <div className="v-wrap" style={{ position: "relative" }}>
           <Mascotte pose="salut" size={96} style={{ display: "block", margin: "0 auto 10px" }} />
           <span className="v-kicker">Contact</span>
-          <h1>On vous montre tout. <span className="accent">Avec votre carte.</span></h1>
+          <h1>On vous montre tout. <span className="accent">Avec votre carte de fidélité.</span></h1>
           <p>Un aperçu gratuit de votre carte à vos couleurs, ou une démo en visio à l’heure qui vous arrange. Équipe basée à Toulouse, partout en France.</p>
         </div>
       </section>

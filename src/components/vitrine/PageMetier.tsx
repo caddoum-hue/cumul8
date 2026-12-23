@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Pass } from "@/components/Pass";
 import { carteExemple, designExemple } from "@/lib/vitrine/cartes";
 import type { PageMetier } from "@/lib/pages-metier";
+import { AutresMetiers } from "./AutresMetiers";
 import { Notif, Telephone } from "./Notif";
 import { DemoLive } from "./DemoLive";
 import { Tarif } from "./Tarif";
@@ -9,7 +10,7 @@ import { Faq } from "./Faq";
 import { Ico } from "./Icones";
 import { PRICES } from "@/lib/pricing";
 
-/** Page d'atterrissage par métier (/coffee-shop, /barbier), au design du site vitrine. Commerce d'exemple fictif. */
+/** Page d'atterrissage par métier (/coffee-shop, /barbier, /restaurant…), au design du site vitrine. Commerce d'exemple fictif. */
 export function PageMetierVue({ p }: { p: PageMetier }) {
   const c = carteExemple(p.exemple);
   const contact = `/contact?secteur=${encodeURIComponent(p.secteur)}#apercu`;
@@ -20,6 +21,7 @@ export function PageMetierVue({ p }: { p: PageMetier }) {
         <div className="v-wrap" style={{ position: "relative" }}>
           <span className="v-kicker">{p.kicker}</span>
           <h1 style={{ maxWidth: "20ch" }}>{p.titre} <span className="accent">{p.titreAccent}</span></h1>
+          <p className="v-accroche-page">{p.accroche}</p>
           <p>{p.chapo}</p>
           <div className="ctas">
             <Link className="v-btn principal" href="/inscription" data-mesure="cta_essai">Créer ma carte gratuitement <span className="fl"><Ico n="fleche" size={16} /></span></Link>
@@ -69,6 +71,24 @@ export function PageMetierVue({ p }: { p: PageMetier }) {
         </div>
       </section>
 
+      <section className="v-section" style={{ paddingTop: 0 }}>
+        <div className="v-wrap">
+          <div className="v-tete">
+            <span className="v-kicker">Nos conseils</span>
+            <h2>Comment régler <span className="accent">votre carte.</span></h2>
+          </div>
+          <div className="v-fonctions" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
+            {p.reglages.map((r) => (
+              <div key={r.titre} className="v-fonction" style={{ padding: 26 }}>
+                <h3>{r.titre}</h3>
+                <p>{r.texte}</p>
+              </div>
+            ))}
+          </div>
+          <p className="v-mention" style={{ marginTop: 18 }}>Des repères pour démarrer, pas des règles. La relance concerne les cartes ajoutées à Apple Wallet ou Google Wallet.</p>
+        </div>
+      </section>
+
       <section className="v-section" style={{ paddingTop: 0 }}><div className="v-wrap"><DemoLive /></div></section>
 
       <section className="v-section" style={{ paddingTop: 0 }} id="tarifs">
@@ -83,6 +103,8 @@ export function PageMetierVue({ p }: { p: PageMetier }) {
           <Faq questions={p.faq} intro={<>Envie de voir votre carte d’abord ? <Link href={contact} data-mesure="cta_apercu">Demandez un aperçu gratuit</Link>.</>} />
         </div>
       </section>
+
+      <AutresMetiers sauf={`/${p.slug}`} />
     </>
   );
 }

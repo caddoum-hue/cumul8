@@ -3,7 +3,9 @@ import { key, newCard, newEstablishment, newUser, rpc, sql } from "../db/helpers
 
 test("site vitrine : accueil, carrousel, tarif, démo, sans simulateur, SEO", async ({ page, request }) => {
   await page.goto("/?v=a");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Transformez chaque visite en envie de revenir.");
+  await expect(page.locator(".v-accroche:visible")).toHaveText("Transformez chaque visite en envie de revenir.");
+  await expect(page.locator("h1")).toHaveText(["La carte de fidélité digitale des commerces indépendants"]);
+  expect(JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)["@graph"]).toHaveLength(2);
   await expect(page.getByText("Ensuite 19,90 € par mois, sans engagement, si vous continuez.")).toBeVisible();
   await expect(page.getByRole("link", { name: /Créer ma carte gratuitement/ }).first()).toHaveAttribute("href", "/inscription");
   // Plus de simulateur ni de projection financière sur le site public.
@@ -70,7 +72,7 @@ test("site vitrine : accueil, carrousel, tarif, démo, sans simulateur, SEO", as
   expect((await request.get("/demo/inconnu")).headers()["x-robots-tag"]).toContain("noindex");
   expect((await request.get("/demo")).headers()["x-robots-tag"]).toBeUndefined();
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  for (const p of ["/fonctionnalites", "/guide", "/tarifs"]) expect(sitemap).toContain(p);
+  for (const p of ["/fonctionnalites", "/guide", "/tarifs", "/coffee-shop", "/barbier", "/restaurant", "/boulangerie", "/coiffeur", "/institut-de-beaute", "/pizzeria", "/burger", "/toulouse"]) expect(sitemap).toContain(p);
 });
 
 test("contact : demande de démo et aperçu gratuit enregistrés", async ({ page }) => {
@@ -104,28 +106,57 @@ test("contact : demande de démo et aperçu gratuit enregistrés", async ({ page
 
 test("test A/B de l'accroche : variante forcée par le lien, gardée dans l'onglet, sans cookie", async ({ page, context }) => {
   await page.goto("/?v=b");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Faites de vos clients des habitués.");
+  await expect(page.locator(".v-accroche:visible")).toHaveText("Faites de vos clients des habitués.");
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Faites de vos clients des habitués.");
+  await expect(page.locator(".v-accroche:visible")).toHaveText("Faites de vos clients des habitués.");
   await page.goto("/?v=a");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Transformez chaque visite en envie de revenir.");
+  await expect(page.locator(".v-accroche:visible")).toHaveText("Transformez chaque visite en envie de revenir.");
   expect(await context.cookies()).toEqual([]);
 });
 
-test("pages métier : coffee shop et barbier, sans simulateur", async ({ page }) => {
-  for (const [url, titre, recompense, secteur] of [
-    ["/coffee-shop", /Ils passent tous les matins/, "Le 11e café offert", "coffee%20shop"],
-    ["/barbier", /Une coupe toutes les 3 semaines/, "Taille de barbe offerte", "barbier"],
+test("pages métier et Toulouse : titre, contenu propre, liens, sans simulateur", async ({ page, request }) => {
+  const descriptions = new Set<string>();
+  for (const [url, h1, recompense, secteur] of [
+    ["/coffee-shop", "des coffee shops.", "Le 11e café offert", "coffee%20shop"],
+    ["/barbier", "des barbiers.", "Taille de barbe offerte", "barbier"],
+    ["/restaurant", "des restaurants.", "Un dessert offert", "restaurant"],
+    ["/boulangerie", "des boulangeries.", "Une viennoiserie offerte", "boulangerie"],
+    ["/coiffeur", "des salons de coiffure.", "Un soin offert", "coiffeur"],
+    ["/institut-de-beaute", "des instituts de beauté.", "Un soin visage offert", "institut%20de%20beaut%C3%A9"],
+    ["/pizzeria", "des pizzerias.", "La 11e pizza offerte", "pizzeria"],
+    ["/burger", "des burgers et snacks.", "Un menu offert", "burger"],
+    ["/toulouse", "des commerces toulousains.", "Un matcha latte offert", null],
   ] as const) {
     await page.goto(url);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(titre);
+    await expect(page.locator("h1")).toHaveText([`La carte de fidélité digitale ${h1}`]);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${url}$`));
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+    descriptions.add((await page.locator('meta[name="description"]').getAttribute("content"))!);
     await expect(page.locator("main")).toContainText(recompense);
     await expect(page.getByTestId("calculator")).toHaveCount(0);
     await expect(page.getByTestId("demo-card")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Voir ma carte en aperçu" })).toHaveAttribute("href", `/contact?secteur=${secteur}#apercu`);
+    await expect(page.getByRole("link", { name: "Voir ma carte en aperçu" })).toHaveAttribute("href", secteur ? `/contact?secteur=${secteur}#apercu` : "/contact#apercu");
     await expect(page.locator(".v-faq details")).toHaveCount(5);
+    await expect(page.getByRole("navigation", { name: "Pages par métier" }).getByRole("link")).toHaveCount(8);
   }
+  expect(descriptions.size).toBe(9);
+  expect((await request.get("/metier-inconnu")).status()).toBe(404);
+});
+
+test("conseils : liste, articles, plan du site", async ({ page, request }) => {
+  await page.goto("/conseils");
+  const liens = await page.locator(".v-conseils a").evaluateAll((a) => a.map((e) => e.getAttribute("href")!));
+  expect(liens).toHaveLength(4);
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const url of liens) {
+    expect(sitemap).toContain(`${url}</loc>`);
+    await page.goto(url);
+    await expect(page.locator("h1")).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${url}$`));
+    expect(JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!)["@type"]).toBe("Article");
+    for (const l of await page.locator(".v-article footer li a").evaluateAll((a) => a.map((e) => e.getAttribute("href")!))) expect((await request.get(l)).status()).toBe(200);
+  }
+  expect((await request.get("/conseils/inconnu")).status()).toBe(404);
 });
 
 test("export CSV : gérant uniquement, formules neutralisées", async ({ browser }) => {
