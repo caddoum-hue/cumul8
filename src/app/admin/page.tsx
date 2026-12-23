@@ -34,7 +34,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ j
   ]);
   const o = ov.data ?? {};
   const tiles: [string, string | number][] = [
-    ["Pilotes en essai", o.pilots_in_trial], ["Essais terminés sans souscription", o.trial_ended], ["Abonnements actifs", o.subscriptions_active],
+    ["Pilotes en essai", o.pilots_in_trial], ["Essais terminés sans souscription", o.trial_ended], ["Abonnements payants", o.subscriptions_active], ["Abonnés, essai en cours", o.subscriptions_scheduled],
     ["Impayés", o.past_due], ["Résiliations", o.canceled], ["Désactivés", o.disabled], ["Non activés", o.drafts],
     ["MRR (hors essais et tests)", euros(o.mrr_cents ?? 0)], ["Encaissé net (Stripe)", euros(o.collected_cents ?? 0)], ["Demandes de démo à distribuer", o.demo_requests_new],
   ];

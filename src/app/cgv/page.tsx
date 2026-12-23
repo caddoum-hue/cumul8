@@ -31,6 +31,7 @@ export default function Page() {
 
       <h2>3. Essai gratuit</h2>
       <p>Chaque nouvel établissement bénéficie d’un essai gratuit de {PRICES.trialDays} jours à compter de l’activation de son programme de fidélité. L’essai ne demande aucune carte bancaire et ne se transforme jamais automatiquement en abonnement payant : à son terme, le Client choisit librement de souscrire ou non.</p>
+      <p>Le Client peut souscrire avant la fin de son essai. Il enregistre alors son moyen de paiement et conserve ses jours gratuits restants : l’abonnement et le premier prélèvement prennent effet à la fin de l’essai ou, si la souscription a lieu dans les deux derniers jours de l’essai, 48 heures environ après celle-ci. La date et le montant du premier prélèvement sont affichés avant la souscription.</p>
       <p>Sans souscription à la fin de l’essai, l’ajout de nouveaux tampons est suspendu. Les cadeaux déjà gagnés par les clients finaux restent utilisables et le Client conserve l’accès à ses données et à leur export, dans les conditions de l’article 11.</p>
 
       <h2>4. Offres et prix</h2>
@@ -48,7 +49,7 @@ export default function Page() {
 
       <h2>5. Commande et paiement</h2>
       <p>La souscription s’effectue en ligne depuis l’espace gérant. Le paiement est réalisé par carte bancaire, ou par tout autre moyen proposé au moment de la commande, via le prestataire de paiement sécurisé Stripe. Cumul8 n’a jamais accès aux numéros complets de carte bancaire.</p>
-      <p>En souscrivant, le Client autorise le prélèvement du prix de la formule choisie à chaque échéance. L’abonnement n’est activé qu’après confirmation du paiement par Stripe. Une facture est émise pour chaque paiement et mise à disposition du Client sous forme électronique.</p>
+      <p>En souscrivant, le Client autorise le prélèvement du prix de la formule choisie à chaque échéance. L’abonnement n’est activé qu’après confirmation par Stripe du paiement ou, en cas de souscription pendant l’essai, de l’enregistrement du moyen de paiement. Une facture est émise pour chaque paiement et mise à disposition du Client sous forme électronique.</p>
       <p>Aucun escompte n’est accordé en cas de paiement anticipé. En cas de retard ou d’échec de paiement, des pénalités de retard sont exigibles de plein droit, sans rappel, au taux égal à trois fois le taux d’intérêt légal en vigueur, ainsi qu’une indemnité forfaitaire pour frais de recouvrement de 40 €, conformément à l’article L. 441-10 du Code de commerce. Après une relance par email restée sans effet pendant 15 jours, Cumul8 peut suspendre l’ajout de nouveaux tampons jusqu’au paiement.</p>
 
       <h2>6. Durée, renouvellement et résiliation</h2>
@@ -56,6 +57,8 @@ export default function Page() {
       <p>Elle se renouvelle chaque mois par tacite reconduction. Le Client peut la résilier à tout moment depuis son espace gérant ou par email ; la résiliation prend effet à la fin du mois en cours, déjà payé. Aucun remboursement au prorata n’est dû pour le mois entamé.</p>
       <h3>Formule annuelle</h3>
       <p>Elle est conclue pour 12 mois et se renouvelle par tacite reconduction pour une nouvelle période de 12 mois, sauf résiliation par le Client avant la date d’échéance, depuis son espace gérant ou par email. Cumul8 rappelle la date d’échéance par email au moins 30 jours avant le renouvellement. La période en cours, payée d’avance, n’est pas remboursable, sauf manquement grave de Cumul8.</p>
+      <h3>Souscription pendant l’essai</h3>
+      <p>La première période de la formule choisie, mensuelle ou annuelle, commence à la date du premier prélèvement définie à l’article 3. Le Client peut résilier avant cette date, depuis son espace gérant ou par email : aucune somme n’est alors due.</p>
       <h3>Résiliation pour manquement</h3>
       <p>En cas de manquement grave de l’une des parties à ses obligations, non réparé 15 jours après une mise en demeure envoyée par email, l’autre partie peut résilier l’abonnement de plein droit. Cumul8 peut suspendre sans délai un compte utilisé de manière frauduleuse ou illicite, ou qui menace la sécurité du Service.</p>
 

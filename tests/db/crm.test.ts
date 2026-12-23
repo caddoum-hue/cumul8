@@ -163,10 +163,15 @@ describe("CRM de prospection", () => {
     await sql("update public.establishments set trial_started_at = now() - interval '8 days', trial_ends_at = now() + interval '22 days' where id=$1", [est.id]);
     await rpc(s1.client, "sales_sync_linked");
     expect((await sql<any>("select stage from public.prospects where id=$1", [real]))[0].stage).toBe("actif");
-    // Client payant + MRR réel (abonnement Stripe actif mensuel).
     await sql(`insert into public.billing_subscriptions (establishment_id, stripe_customer_id, stripe_subscription_id, plan, stripe_status, current_period_end, last_event_created)
-      values ($1, 'cus_test_' || $2, 'sub_test_' || $2, 'monthly', 'active', now() + interval '30 days', now())`, [est.id, t2]);
+      values ($1, 'cus_test_' || $2, 'sub_test_' || $2, 'monthly', 'trialing', now() + interval '22 days', now())`, [est.id, t2]);
     await sql("update public.establishments set subscription_status='active' where id=$1", [est.id]);
+    // Souscrit pendant l'essai : rien n'est encaissé, donc ni client payant, ni MRR, ni commission.
+    await rpc(s1.client, "sales_sync_linked");
+    expect((await sql<any>("select stage from public.prospects where id=$1", [real]))[0].stage).toBe("actif");
+    expect((await rpc<any>(s1.client, "sales_dashboard", { p_user: null, p_include_tests: false })).mrr_cents).toBe(0);
+    // Premier prélèvement passé : client payant + MRR réel.
+    await sql("update public.billing_subscriptions set stripe_status='active' where establishment_id=$1", [est.id]);
     await rpc(s1.client, "sales_sync_linked");
     const after = (await sql<any>("select stage, furthest_rank from public.prospects where id=$1", [real]))[0];
     expect(after).toEqual({ stage: "abonnement_payant", furthest_rank: 11 });

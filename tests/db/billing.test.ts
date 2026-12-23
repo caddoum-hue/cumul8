@@ -63,6 +63,28 @@ describe("webhook Stripe (mode test, hors ligne)", () => {
     expect(s[0].subscription_status).toBe("canceled");
   });
 
+  it("abonnement pris pendant l'essai : accès ouvert, compté comme payant seulement au premier prélèvement", async () => {
+    const autre = await newEstablishment((await newUser("billing-essai")).client);
+    const a = await newAdmin();
+    const vue = () => rpc<any>(a.client, "admin_overview");
+    const t = Math.floor(Date.now() / 1000);
+    const ev = (n: string, dt: number, status: string) => subEvent(`evt_t${n}_${RUN}`, "customer.subscription.updated", t + dt, autre.id, status, "month")
+      .replaceAll(`sub_test_${RUN}`, `sub_essai_${RUN}`).replaceAll(`cus_test_${RUN}`, `cus_essai_${RUN}`);
+    const avant = await vue();
+    expect((await send(ev("1", 0, "trialing"))).result).toBe("applied");
+    const s = await sql<{ subscription_status: string }>("select subscription_status from public.establishments where id=$1", [autre.id]);
+    expect(s[0].subscription_status).toBe("active");
+    const essai = await vue();
+    expect(essai.mrr_cents).toBe(avant.mrr_cents);
+    expect(essai.subscriptions_active).toBe(avant.subscriptions_active);
+    expect(essai.subscriptions_scheduled).toBe(avant.subscriptions_scheduled + 1);
+    await send(ev("2", 10, "active"));
+    const paye = await vue();
+    expect(paye.mrr_cents).toBe(avant.mrr_cents + 1990);
+    expect(paye.subscriptions_scheduled).toBe(avant.subscriptions_scheduled);
+    await send(ev("3", 20, "canceled"));
+  });
+
   it("enregistre paiement et remboursement une seule fois", async () => {
     const t = Math.floor(Date.now() / 1000);
     const paid = JSON.stringify({ id: `evt_inv_${RUN}`, object: "event", type: "invoice.paid", created: t,

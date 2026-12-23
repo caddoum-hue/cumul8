@@ -28,15 +28,15 @@ La souscription reste masquée tant que `BILLING_ENABLED` n'est pas `true`. Aucu
 - Signature vérifiée sur le corps brut ; corps modifié ou signature absente → 400.
 - Déduplication par identifiant d'événement ; événements en retard ignorés (horodatage).
 - L'abonnement n'est jamais activé par la page de retour, uniquement par le webhook.
-- MRR HT = mensuels actifs + annuels actifs / 12, hors démo.
+- MRR HT (hors essais) = mensuels actifs + annuels actifs / 12, hors démo.
 
-## Date du premier prélèvement (proposition du 23/12/2026, éteinte)
+## Date du premier prélèvement (règle validée par Kader le 23/12/2026)
 
-Aujourd'hui, souscrire pendant l'essai prélève tout de suite : les jours gratuits restants sont perdus. La page Abonnement le dit clairement.
-
-Avec `BILLING_TRIAL_PRESERVED=true`, `startCheckout` envoie `subscription_data.trial_end` = fin de l'essai Cumul8 :
+`startCheckout` envoie `subscription_data.trial_end` = fin de l'essai Cumul8 :
 - carte enregistrée à la souscription, premier débit le jour de la fin de l'essai ; résilier avant ne coûte rien ;
 - Stripe exige au moins 48 h d'avance : dans les deux derniers jours, le débit glisse de 48 h (`premierPrelevement`, `src/lib/essai.ts`) ;
-- un commerce déjà abonné ne peut pas souscrire deux fois.
+- un commerce déjà abonné ne peut pas souscrire deux fois ;
+- jusqu'au premier débit, l'abonnement est `trialing` : accès complet, mais ni MRR, ni client payant, ni commission (`private.subscription_paying`) ; Admin l'affiche à part, « Abonnés, essai en cours ».
 
-À faire avant d'activer, dans cet ordre : accord de Kader ; phrase à ajouter aux CGV (art. 3 et 6) ; dans l'Admin et les commissions Sales, ne pas compter un abonnement `trialing` comme encaissé (`billing_apply_subscription` le range en `active`) ; un essai complet en mode test.
+Portail client : la mise à jour d'un abonnement en essai doit garder l'essai (`trial_update_behavior = continue_trial`), sinon changer de formule déclencherait un débit immédiat.
+Retour arrière : `BILLING_TRIAL_PRESERVED=false` dans Vercel, puis redéployer (et retirer les phrases des CGV, art. 3, 5 et 6).
