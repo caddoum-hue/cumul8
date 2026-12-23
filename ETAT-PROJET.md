@@ -8,6 +8,7 @@ Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle da
 - Email de confirmation : annonce un deuxième email et renvoie vers `/guide` (modèle à coller dans Supabase).
 - Email de bienvenue dès l'adresse confirmée : 5 étapes, lien du guide, guide PDF joint (`public/guide-de-demarrage-cumul8.pdf`, 8 pages, refait avec les écrans actuels). Jamais envoyé à un employé invité.
 - Relance unique 2 jours après l'inscription si le commerce n'est pas créé, pas activé ou sans aucun tampon (migration `20261223170000_relance_demarrage.sql`).
+- Accueil : bloc « Vos 5 étapes » jusqu'au premier tampon (calcul dans `src/lib/demarrage.ts`, affichage `src/components/Etapes.tsx`), bouton « S'abonner » à côté de la fin d'essai, page `/manager/[id]/abonnement` (cible des emails de fin d'essai, connexion comprise).
 - Corrigé : image manquante dans l'email J0 de fin d'essai.
 
 ## Tranche 11 : lot P1 (20/12/2026, même PR 27, NON fusionnée)

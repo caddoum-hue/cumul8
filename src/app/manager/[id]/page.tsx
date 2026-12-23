@@ -12,6 +12,9 @@ import { Aujourdhui } from "./Aujourdhui";
 import { Billing } from "./Billing";
 import { Messages } from "./Messages";
 import { loadTeam } from "@/lib/team";
+import { Etapes } from "@/components/Etapes";
+import { billingReady } from "@/lib/billing/server";
+import { demarrageTermine, etapesDemarrage } from "@/lib/demarrage";
 
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }) : "–");
 
@@ -25,7 +28,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { data: me } = await sb.from("memberships").select("role").eq("establishment_id", id).eq("user_id", user.id).is("revoked_at", null).maybeSingle();
   if (me?.role !== "owner") redirect(`/manager/${id}/scan`);
 
-  const [{ data: program }, { data: designData }, team, { data: invitations }, { data: events }, cardsCount, rewardsEarned, rewardsUsed] = await Promise.all([
+  const [{ data: program }, { data: designData }, team, { data: invitations }, { data: events }, cardsCount, rewardsEarned, rewardsUsed, stampsCount] = await Promise.all([
     sb.from("programs").select("*").eq("establishment_id", id).eq("is_current", true).single(),
     sb.rpc("card_design_get", { p_est: id }),
     loadTeam(sb, id),
@@ -34,9 +37,13 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     sb.from("cards").select("id", { count: "exact", head: true }).eq("establishment_id", id),
     sb.from("rewards").select("id", { count: "exact", head: true }).eq("establishment_id", id).neq("status", "cancelled"),
     sb.from("rewards").select("id", { count: "exact", head: true }).eq("establishment_id", id).eq("status", "redeemed"),
+    sb.from("loyalty_events").select("id", { count: "exact", head: true }).eq("establishment_id", id).eq("kind", "stamp"),
   ]);
   const reversed = new Set((events ?? []).filter((e) => e.reverses_event_id).map((e) => e.reverses_event_id));
   const design = designData as DesignData | null;
+
+  const demarrage = { status: est.status, designVersion: est.design_version, cartes: cardsCount.count ?? 0, tampons: stampsCount.count ?? 0 };
+  const guider = est.status !== "disabled" && !demarrageTermine(demarrage);
 
   return (
     <>
@@ -55,19 +62,25 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </div>
       </div>
 
+      {guider && <Etapes etapes={etapesDemarrage(id, demarrage)} activer={<ActivateButton estId={id} />} />}
+
       <section className="card">
         <div className="row" style={{ justifyContent: "space-between" }}><h2 style={{ margin: 0 }}>Statut</h2>{est.status === "active" ? <span className="tag ok">● Actif</span> : est.status === "draft" ? <span className="tag accent">Brouillon</span> : <span className="tag">Désactivé</span>}</div>
         {est.status === "draft" ? (
-          <>
-            <p>Votre programme n’est pas encore ouvert aux clients. L’activation démarre l’essai gratuit de 30 jours. Aucun paiement ne sera demandé automatiquement.</p>
-            <ActivateButton estId={id} />
-          </>
+          <p>Votre programme n’est pas encore ouvert aux clients. L’activation (étape 3) démarre l’essai gratuit de 30 jours. Aucun paiement ne sera demandé automatiquement.</p>
         ) : (
+          <>
           <p>
             Programme <strong>{est.status === "active" ? "actif" : "désactivé"}</strong>. Essai jusqu’au <strong>{fmt(est.trial_ends_at)}</strong>.
             {est.trial_ends_at && new Date(est.trial_ends_at) < new Date() && est.subscription_status !== "active" &&
               " Essai terminé : lecture seule (plus de nouveaux tampons, les cadeaux déjà gagnés restent utilisables)."}
           </p>
+          {est.status === "active" && billingReady() && (
+            <Link className={`btn compact${est.subscription_status === "none" ? "" : " secondaire"}`} href={`/manager/${id}/abonnement`} data-testid="sabonner">
+              {est.subscription_status === "none" ? "S’abonner" : "Mon abonnement"}
+            </Link>
+          )}
+          </>
         )}
         <div className="stat-ligne">
           <span>Cartes créées : <strong>{cardsCount.count ?? 0}</strong></span>
