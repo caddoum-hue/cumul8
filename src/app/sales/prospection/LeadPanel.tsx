@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { telHref } from "@/lib/crm";
 import {
-  ACTIVITIES, CONFIDENCE, LEVEL_CLASS, STATUSES, activityOf, leadActivity, mapsSearch, rneLocked, scoreLead, statusLabel, type Lead,
+  ACTIVITIES, CONFIDENCE, LEVEL_CLASS, STATUSES, TO_CONTACT, activityOf, leadActivity, mapsSearch, rneLocked, scoreLead, statusLabel, type Lead,
 } from "@/lib/prospection";
 import {
   DM_KEYS, EMAIL_KEYS, MESSAGE_LABELS, buildMessages, followUpDays, mailtoHref, messageFor, suggestedKey, type MessageKey,
@@ -92,6 +92,12 @@ export function LeadPanel({ lead, isAdmin, now, heading = "h2", onContacted }: {
       note: tab === "facebook" ? "Message Facebook" : "", followOn: days ? inDays(days) : "",
     }, days ? `Noté. Relance prévue le ${frDate(inDays(days))}.` : "Noté. Plus de relance prévue pour ce commerce.");
   };
+
+  // Fiche bloquée : on note seulement un message déjà parti. Pas de relance programmée, le blocage reste.
+  const alreadySent = () => sendStatus({
+    id: lead.id, status: tab === "email" ? "email_envoye" : "dm_envoye", kind: "autre",
+    note: `Message ${{ dm: "Instagram", email: "email", facebook: "Facebook", reponses: "" }[tab]} déjà envoyé, noté sur une fiche bloquée (refus au registre)`,
+  }, "Message noté. Aucune relance prévue, la fiche reste bloquée.");
 
   const contacts = [lead.instagram && `Instagram : ${instagramUrl(lead.instagram)}`, lead.email && `Email : ${lead.email}`, lead.phone && `Téléphone : ${lead.phone}`,
     lead.facebook && `Facebook : ${lead.facebook}`, lead.website && `Site : ${lead.website}`, lead.address && `Adresse : ${lead.address}, ${lead.postal_code ?? ""} ${lead.city ?? ""}`].filter(Boolean) as string[];
@@ -188,7 +194,9 @@ export function LeadPanel({ lead, isAdmin, now, heading = "h2", onContacted }: {
             <button className="lien-btn" disabled={pending} onClick={() => { const m = buildMessages(lead, date); setText(m[key]); if (tab === "email") setSubject(m.email_objet); if (lead.messages[key]) run(() => saveLeadNote({ id: lead.id, type: "message", text: "", key }), "Modèle d’origine rétabli."); }}>Rétablir le modèle</button>
           </div>
           {tab !== "reponses" && !blocked && !channelReady && <p className="small muted">Pas de contact {tab === "dm" ? "Instagram" : tab === "email" ? "email" : "Facebook"} pour ce commerce.</p>}
-          {tab !== "reponses" && <button className="btn succes large" disabled={pending || blocked || !channelReady} onClick={contacted}>J’ai envoyé ce message</button>}
+          {tab !== "reponses" && locked && !opposed && <div className="alerte-registre"><strong>Messages bloqués.</strong> Cette entreprise a refusé la prospection au registre. Passez plutôt sur place.
+            {TO_CONTACT.includes(lead.status) && <div className="boutons"><button className="btn secondaire compact" disabled={pending} onClick={alreadySent}>Message déjà envoyé</button></div>}</div>}
+          {tab !== "reponses" && !locked && <button className="btn succes large" disabled={pending || blocked || !channelReady} onClick={contacted}>J’ai envoyé ce message</button>}
           {again && <div className="alerte-registre">Ce commerce a déjà été contacté il y a moins de 3 jours. <button className="lien-btn" disabled={pending} onClick={() => sendStatus({ ...again, force: true }, "Contact noté.")}>Noter quand même</button> <button className="lien-btn" onClick={() => setAgain(null)}>Annuler</button></div>}
           <div role="status" aria-live="polite">{info && <p className={`alert ${info.ok ? "ok" : "err"}`}>{info.text}</p>}</div>
         </section>

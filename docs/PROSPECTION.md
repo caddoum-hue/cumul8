@@ -22,7 +22,7 @@ Accès : `/sales/prospection`, réservé au rôle commercial et à Admin avec MF
 - Rien n'est envoyé automatiquement. Ouvrir un profil ne change aucun statut ; seul « J'ai envoyé ce message » note un contact.
 - Contact à moins de 3 jours : refusé, sauf confirmation. Relances proposées à J+4 puis J+10, puis plus rien.
 - « Ne plus contacter » : coordonnées et brouillons effacés, clés de dédoublonnage gardées (SIRET compris), réimport refusé. Seul Admin peut lever l'opposition.
-- **Refus au registre** (`opposition_diffusion_commerciale`) : l'entreprise s'oppose à l'usage de ses données du registre pour la prospection. DM et emails bloqués en base ; seul Admin débloque une fiche, avec une raison historisée.
+- **Refus au registre** (`opposition_diffusion_commerciale`) : l'entreprise s'oppose à l'usage de ses données du registre pour la prospection. DM et emails bloqués en base ; seul Admin débloque une fiche, avec une raison historisée. En session, ces fiches passent en dernier. « Message déjà envoyé » note un message parti hors de l'outil : pas de relance, le blocage reste.
 - Une fiche déjà connue n'est jamais écrasée à l'import : seuls ses champs vides sont complétés. Un ancien contact ou refus est repris si la fiche n'a jamais été sollicitée.
 
 ## Recherche de nouveaux commerces

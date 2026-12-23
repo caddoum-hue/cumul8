@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { CLOSED, readyNow, scoreLead, TO_CONTACT, type Lead } from "@/lib/prospection";
+import { CLOSED, readyNow, rneLocked, scoreLead, TO_CONTACT, type Lead } from "@/lib/prospection";
 import { LeadPanel } from "../LeadPanel";
 import { saveLeadNote, scheduleFollowUp, setLeadStatus, type Result } from "../actions";
 import { inDays, isDue, parisDay } from "../outils";
@@ -11,7 +11,7 @@ const QUEUES: Record<string, { label: string; help: string }> = {
   messages: { label: "À contacter par message", help: "Instagram, email ou Facebook trouvé, aucun refus." },
   relances: { label: "Relances du jour", help: "Relances arrivées à échéance." },
   verifier: { label: "Coordonnées à chercher ou vérifier", help: "Instagram introuvable ou à confirmer." },
-  tout: { label: "Tous les prospects non contactés", help: "Du score le plus haut au plus bas, y compris les fiches bloquées." },
+  tout: { label: "Tous les prospects non contactés", help: "Les fiches utilisables d’abord, les fiches bloquées (refus au registre) à la fin." },
 };
 
 export function Session({ leads, isAdmin, now }: { leads: Lead[]; isAdmin: boolean; now: string }) {
@@ -30,7 +30,7 @@ export function Session({ leads, isAdmin, now }: { leads: Lead[]; isAdmin: boole
   const lists = useMemo(() => {
     const waiting = (l: Lead) => l.next_due !== null && l.next_due > today; // « plus tard » : pas avant la date choisie
     const base = leads.filter((l) => !l.excluded_reason && !l.opposed_at && !CLOSED.includes(l.status));
-    const sorted = (x: Lead[]) => [...x].sort((a, b) => scoreLead(b, date).total - scoreLead(a, date).total).map((l) => l.id);
+    const sorted = (x: Lead[]) => [...x].sort((a, b) => Number(rneLocked(a)) - Number(rneLocked(b)) || scoreLead(b, date).total - scoreLead(a, date).total).map((l) => l.id);
     return {
       messages: sorted(base.filter((l) => readyNow(l) && !waiting(l))),
       relances: sorted(base.filter((l) => isDue(l, today))),
@@ -85,7 +85,7 @@ export function Session({ leads, isAdmin, now }: { leads: Lead[]; isAdmin: boole
               <button className="btn secondaire compact rouge" disabled={pending} onClick={() => setAsk(ask === "stop" ? "" : "stop")}>Ne plus contacter</button>
               {at > 0 && <button className="lien-btn" onClick={() => { setAt((i) => i - 1); setAsk(""); }}>Précédent</button>}
             </div>
-            <p className="small muted">Pour noter un contact, utilisez « J’ai envoyé ce message » dans la fiche : le commerce suivant s’affiche ensuite.</p>
+            <p className="small muted">{rneLocked(lead) ? "Fiche bloquée : « Passer » affiche le commerce suivant. Si votre message est déjà parti, notez-le avec « Message déjà envoyé »." : "Pour noter un contact, utilisez « J’ai envoyé ce message » dans la fiche : le commerce suivant s’affiche ensuite."}</p>
           </div>
         </>
       )}

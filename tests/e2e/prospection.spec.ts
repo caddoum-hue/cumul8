@@ -145,10 +145,33 @@ test("Prospection : import, filtres, messages, statuts, session, terrain, opposi
   await expect(page.getByText("1 contacté", { exact: false }).first()).toBeVisible();
   await page.getByRole("button", { name: "Passer", exact: true }).click();
   await expect(page.getByTestId("compteur")).toHaveText("3 sur 3");
+  // La fiche bloquée arrive en dernier : un message déjà parti se note sans lever le blocage ni programmer de relance.
+  await page.getByRole("heading", { level: 1, name: `Bar Registre ${tag}` }).waitFor();
+  await expect(page.getByRole("button", { name: "J’ai envoyé ce message" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Message déjà envoyé" }).click();
+  await expect(page.getByRole("heading", { name: "Session terminée" })).toBeVisible();
+  await page.goto("/sales/prospection");
+  await page.getByRole("link", { name: `Bar Registre ${tag}`, exact: true }).click();
+  await expect(page.getByTestId("statut")).toHaveText("DM envoyé");
+  await expect(page.getByText(/déjà envoyé, noté sur une fiche bloquée/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copier DM et ouvrir Instagram" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Message déjà envoyé" })).toHaveCount(0);
+  await page.goto("/sales/prospection/session");
+  await expect(page.getByRole("button", { name: /Relances du jour/ })).toBeDisabled();
+  await page.getByRole("button", { name: /Tous les prospects non contactés/ }).click();
+  await expect(page.getByTestId("compteur")).toHaveText("1 sur 1");
   await page.getByRole("button", { name: "Non pertinent" }).click();
   await page.getByLabel("Raison", { exact: true }).fill("Fermé");
   await page.getByRole("button", { name: "Valider" }).click();
   await expect(page.getByRole("heading", { name: "Session terminée" })).toBeVisible();
+
+  await page.goto("/sales/prospection");
+  await page.getByLabel("Rechercher", { exact: true }).fill("Pizza Terrain");
+  // Écarté par erreur : la fiche se remet dans la liste.
+  await page.getByLabel("Vue", { exact: true }).selectOption("ecartes");
+  await page.getByRole("link", { name: `Pizza Terrain ${tag}`, exact: true }).click();
+  await page.getByRole("button", { name: "Remettre dans la liste" }).click();
+  await expect(page.getByText("Remis dans la liste.")).toBeVisible();
 
   // Terrain sur téléphone : regroupement, tournée, résultat de visite.
   const mobile = await browser.newContext({ ...devices["iPhone 14"], defaultBrowserType: undefined, storageState: await context.storageState() } as object);
