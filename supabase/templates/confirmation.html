@@ -24,6 +24,9 @@
 <tr><td align="center" style="padding:0 32px 24px;">
 <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&suite=/manager" style="display:inline-block;background:#034BDB;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:16px;padding:14px 28px;border-radius:999px;">Confirmer mon adresse</a>
 </td></tr>
+<tr><td style="padding:0 32px 24px;">
+<p style="margin:0;font-size:15px;line-height:1.5;color:#33405F;text-align:center;"><strong>Et après ?</strong> Dès que c'est confirmé, vous recevez un deuxième email avec les étapes pour démarrer et votre guide. Il est aussi <a href="{{ .SiteURL }}/guide" style="color:#034BDB;">sur notre site</a>.</p>
+</td></tr>
 <tr><td style="padding:0 32px 28px;">
 <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#6B7590;">Le bouton ne marche pas ? Copiez ce lien dans votre navigateur :</p>
 <p style="margin:0;font-size:13px;line-height:1.5;word-break:break-all;"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&suite=/manager" style="color:#034BDB;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&suite=/manager</a></p>

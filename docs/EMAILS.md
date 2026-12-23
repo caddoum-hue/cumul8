@@ -8,7 +8,11 @@ Deux circuits :
 | Alerte « nouvelle demande de démo / d'aperçu » | l'application (API Resend) | à chaque formulaire, vers `ALERT_EMAIL` |
 | Accusé de réception au prospect | l'application | si le prospect a laissé un email |
 | Invitation d'un employé | l'application | quand le gérant crée l'invitation (le lien reste aussi affiché) |
+| Bienvenue : 5 étapes, lien du guide, guide PDF joint | l'application | dès que le gérant confirme son adresse (jamais à un employé invité) |
+| Relance de démarrage | l'application, tâche quotidienne de 10 h | 2 jours après l'inscription, une seule fois, si le commerce n'est pas créé, pas activé ou sans aucun tampon |
 | Fin d'essai J-7, J-1, J0 | l'application, tâche quotidienne de 10 h (`/api/wallet/sync`) | une seule fois par type et par commerce, jamais pour un abonné ni un commerce de démo |
+
+Le modèle de confirmation (`supabase/templates/confirmation.html`) se colle à la main dans Supabase → Authentication → Emails. Le guide joint est `public/guide-de-demarrage-cumul8.pdf` ; s'il ne peut pas être joint, l'email repart avec le lien seul. La relance demande la migration `20261223170000_relance_demarrage.sql`.
 
 Expéditeur : `Cumul8 <no-reply@notif.getcumul8.com>`. Les réponses vont à `contact@getcumul8.com`.
 
@@ -25,7 +29,7 @@ Sans la migration, le site continue de fonctionner : formulaires (ancienne fonct
 
 - Remplir le formulaire d'aperçu de getcumul8.com avec son propre email : alerte sur `contact@` (donc Gmail), accusé de réception sur l'adresse saisie.
 - Resend → Emails : chaque envoi apparaît avec son statut.
-- Réponse de la tâche quotidienne (`/api/wallet/sync`, journaux Vercel) : `"essai": { "sent": N, "failed": 0 }`.
+- Réponse de la tâche quotidienne (`/api/wallet/sync`, journaux Vercel) : `"essai": { "sent": N, "failed": 0 }` et `"demarrage": { "sent": N, "failed": 0 }`.
 
 ## Limites du plan gratuit Resend
 
