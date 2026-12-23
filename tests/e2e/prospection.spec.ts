@@ -7,7 +7,7 @@ const tag = Date.now().toString().slice(-6);
 // Commerces fictifs.
 const base = { city: "Toulouse", postal_code: "31000", data_source: "Sirene et BODACC", registry_url: "https://annuaire-entreprises.data.gouv.fr/entreprise/111111111" };
 const prospects = [
-  { ...base, business_name: `Café Ouvert ${tag}`, activity: "coffee_shop", address: "1 rue des Tests", latitude: "43.6000", longitude: "1.4400", instagram: `cafe_${tag}`, instagram_confidence: "confirme", email: `cafe-${tag}@exemple.fr`, facebook: "https://www.facebook.com/cafe-exemple", event_type: "ouverture", event_on: "2026-12-10", opening_verified: true, opening_on: new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10), independent: true, rne_opposition: false },
+  { ...base, business_name: `Café Ouvert ${tag}`, activity: "coffee_shop", city: "Paris", address: "1 rue des Tests", latitude: "43.6000", longitude: "1.4400", instagram: `cafe_${tag}`, instagram_confidence: "confirme", email: `cafe-${tag}@exemple.fr`, facebook: "https://www.facebook.com/cafe-exemple", event_type: "ouverture", event_on: "2026-12-10", opening_verified: true, opening_on: new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10), independent: true, rne_opposition: false },
   { ...base, business_name: `Snack Reprise ${tag}`, activity: "fast_food", address: "2 rue des Tests", latitude: "43.6003", longitude: "1.4401", instagram: `snack_${tag}`, instagram_confidence: "probable", event_type: "reprise", event_on: "2026-12-01", independent: true, rne_opposition: false },
   { ...base, business_name: `Bar Registre ${tag}`, activity: "bar", address: "3 rue des Tests", latitude: "43.6004", longitude: "1.4402", instagram: `bar_${tag}`, instagram_confidence: "confirme", rne_opposition: true },
   { ...base, business_name: `Pizza Terrain ${tag}`, activity: "pizzeria", postal_code: "31300", address: "4 avenue Lointaine", latitude: "43.6400", longitude: "1.3900", instagram_confidence: "introuvable", rne_opposition: false },
@@ -141,6 +141,9 @@ test("Prospection : import, filtres, messages, statuts, session, terrain, opposi
 
   // Session : file figée, compteur, résultats.
   await page.goto("/sales/prospection/session");
+  await page.getByLabel("Ville").selectOption("Paris"); // déjà contacté : rien à faire dans cette ville
+  await expect(page.getByRole("button", { name: /Tous les prospects non contactés/ })).toBeDisabled();
+  await page.getByLabel("Ville").selectOption("");
   await page.getByRole("button", { name: /Tous les prospects non contactés/ }).click();
   await expect(page.getByTestId("compteur")).toHaveText("1 sur 3");
   await page.getByRole("heading", { level: 1, name: `Snack Reprise ${tag}` }).waitFor();
