@@ -9,6 +9,8 @@ import { article } from "@/lib/vitrine/donnees-structurees";
 
 type Props = { params: Promise<{ slug: string }> };
 const trouver = (slug: string) => CONSEILS.find((c) => c.slug === slug);
+/** Espaces insécables : jamais de « : », « ? » ou guillemet seul en début ou fin de ligne. */
+const fr = (t: string) => t.replace(/ ([:;?!»€%])/g, "\u00a0$1").replace(/« /g, "«\u00a0");
 
 export const dynamicParams = false;
 export const generateStaticParams = () => CONSEILS.map(({ slug }) => ({ slug }));
@@ -32,15 +34,15 @@ export default async function PageConseil({ params }: Props) {
       <JsonLd data={article(c)} />
       <header>
         <Link href="/conseils" className="v-kicker">Conseils</Link>
-        <h1>{c.titre}</h1>
-        <p className="chapo">{c.chapo}</p>
+        <h1>{fr(c.titre)}</h1>
+        <p className="chapo">{fr(c.chapo)}</p>
         <p className="date">Par l’équipe Cumul8, le <time dateTime={c.publie}>{date}</time></p>
       </header>
       {c.sections.map((s) => (
         <section key={s.titre}>
-          <h2>{s.titre}</h2>
-          {s.paragraphes.map((p) => <p key={p}>{p}</p>)}
-          {s.points && <ul>{s.points.map((p) => <li key={p}>{p}</li>)}</ul>}
+          <h2>{fr(s.titre)}</h2>
+          {s.paragraphes.map((p) => <p key={p}>{fr(p)}</p>)}
+          {s.points && <ul>{s.points.map((p) => <li key={p}>{fr(p)}</li>)}</ul>}
           {s.tableau && (
             <div className="v-table" tabIndex={0} role="region" aria-label={s.titre}>
               <table>
@@ -55,7 +57,7 @@ export default async function PageConseil({ params }: Props) {
         <h2>Pour aller plus loin</h2>
         <ul>{c.suite.map((l) => <li key={l.href}><Link href={l.href}>{l.nom}</Link></li>)}</ul>
         <Link className="v-btn principal" href="/inscription" data-mesure="cta_essai">Créer ma carte gratuitement <span className="fl"><Ico n="fleche" size={16} /></span></Link>
-        <p className="v-mention">{PRICES.trialDays} jours gratuits, sans carte bancaire.</p>
+        <p className="v-mention" style={{ textAlign: "left", marginInline: 0 }}>{PRICES.trialDays} jours gratuits, sans carte bancaire.</p>
       </footer>
     </article>
   );

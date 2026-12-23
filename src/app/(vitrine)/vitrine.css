@@ -513,7 +513,8 @@ html[data-hv="b"] .vt .hv-a { display: none; }
 .v-article footer li a { color: var(--v-bleu); text-decoration: underline; text-underline-offset: 3px; }
 .v-article footer .v-btn { margin-top: 28px; }
 .v-table { overflow-x: auto; margin-top: 18px; border: 1px solid var(--v-ligne); border-radius: 18px; }
-.v-table table { width: 100%; border-collapse: collapse; min-width: 420px; }
+.v-table table { width: 100%; border-collapse: collapse; }
 .v-table th, .v-table td { text-align: left; vertical-align: top; padding: 14px 16px; font-size: .98rem; line-height: 1.45; border-bottom: 1px solid var(--v-ligne); }
 .v-table tbody tr:last-child > * { border-bottom: 0; }
-.v-table th { color: var(--v-texte); font-weight: 600; }
+.v-table th { color: var(--v-texte); font-weight: 600; text-transform: none; letter-spacing: 0; }
+@media (max-width: 520px) { .v-table table { table-layout: fixed; } .v-table th, .v-table td { padding: 11px 10px; font-size: .88rem; overflow-wrap: break-word; } }

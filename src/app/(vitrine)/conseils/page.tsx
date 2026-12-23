@@ -26,7 +26,7 @@ export default function Conseils() {
         <div className="v-wrap v-conseils">
           {CONSEILS.map((c) => (
             <Link key={c.slug} href={`/conseils/${c.slug}`} className="v-fonction" style={{ padding: 28 }}>
-              <h2>{c.titre}</h2>
+              <h2>{c.titre.replace(/ ([:?])/g, "\u00a0$1")}</h2>
               <p>{c.chapo}</p>
             </Link>
           ))}
