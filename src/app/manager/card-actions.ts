@@ -37,6 +37,7 @@ export async function saveCardDesign(_: CardFormState, form: FormData): Promise<
   if (!p.success) return { error: "Vérifiez les champs : nom (2 caractères minimum), achat, cadeau, et un nombre de tampons entre 2 et 50." };
   const d = p.data;
   const sb = await supabaseServer();
+  const { data: avant } = await sb.from("programs").select("threshold").eq("establishment_id", d.est).eq("is_current", true).maybeSingle();
   const r1 = await sb.rpc("card_design_update", {
     p_est: d.est, p_name: d.name, p_brand_color: d.brand, p_text_color: d.text, p_stamp_color: d.stamp,
     p_stamp_icon: d.icon, p_show_name: d.show_name === "on",
@@ -48,7 +49,8 @@ export async function saveCardDesign(_: CardFormState, form: FormData): Promise<
   if (r2.error) return { error: frenchError(errorCode(r2.error.message)) };
   revalidatePath(`/manager/${d.est}`, "layout");
   syncWallets();
-  return { ok: "Carte enregistrée. Les cartes déjà installées dans les téléphones se mettent à jour dans les minutes qui viennent." };
+  const affiche = avant && avant.threshold !== d.threshold ? " Si votre affiche est déjà imprimée, vérifiez le nombre de tampons indiqué et réimprimez-la au besoin." : "";
+  return { ok: `Carte enregistrée. Les cartes déjà installées dans les téléphones se mettent à jour dans les minutes qui viennent.${affiche}` };
 }
 
 const LIMITS = { logo: { mime: "image/png", max: 900_000, prefix: "iVBORw0KGgo" }, banniere: { mime: "image/jpeg", max: 900_000, prefix: "/9j/" } } as const;

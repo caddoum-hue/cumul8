@@ -5,6 +5,7 @@ import { Pass } from "@/components/Pass";
 import { STAMP_ICONS, StampIcon } from "@/components/StampIcon";
 import { mix, resolveDesign, stampLayout, type Design } from "@/lib/carte/design";
 import { textOn } from "@/lib/couleur";
+import { effetSeuil } from "@/lib/seuil";
 import { saveCardDesign, setCardImage } from "@/app/manager/card-actions";
 import type { DesignData } from "./page";
 
@@ -228,6 +229,8 @@ export function CardEditor({ d }: { d: DesignData }) {
 
   const t = Math.min(50, Math.max(2, Number(threshold) || 2));
   const n = Math.min(count, t);
+  const enCours = Object.values(d.balances ?? {}).reduce((a, b) => a + b, 0);
+  const effet = enCours > 0 && t !== d.program.threshold ? effetSeuil(d.balances, t) : null;
   const design = useMemo<Design>(() => ({
     ...resolveDesign({ ...d, brand_color: brand, text_color: text || null, stamp_color: stamp || null, stamp_icon: icon, show_name: showName }),
     logoUrl: logo, bannerUrl: banner,
@@ -298,14 +301,23 @@ export function CardEditor({ d }: { d: DesignData }) {
           <label htmlFor="ce-achat">Achat qui donne un tampon</label>
           <input id="ce-achat" name="eligible" value={eligible} onChange={(e) => setEligible(e.target.value)} required maxLength={120} />
           <label htmlFor="ce-seuil">Nombre de tampons pour le cadeau</label>
-          <input id="ce-seuil" name="threshold" type="number" min={2} max={50} value={threshold} readOnly={d.threshold_locked}
+          <input id="ce-seuil" name="threshold" type="number" min={2} max={50} value={threshold}
             onChange={(e) => setThreshold(Number(e.target.value))} required />
-          {d.threshold_locked && <p className="small muted" style={{ marginTop: 4 }}>Bloqué : des clients ont déjà commencé à cumuler. Le changer fausserait leur carte.</p>}
+          {effet && <div className="alert info small" data-testid="effet-seuil" style={{ marginTop: 8 }}>
+            {effet.cadeaux > 0
+              ? <>
+                  <p style={{ margin: 0 }}><strong>{effet.clients} client{effet.clients > 1 ? "s ont" : " a"} déjà {t} tampons ou plus.</strong> En enregistrant, {effet.cadeaux > 1 ? `${effet.cadeaux} cadeaux se débloquent` : "1 cadeau se débloque"} tout de suite, et les tampons en trop restent sur leur carte.</p>
+                  <label className="ce-case" style={{ marginBottom: 0 }}><input type="checkbox" required key={t} /><span>D’accord, débloquer {effet.cadeaux > 1 ? "ces cadeaux" : "ce cadeau"}</span></label>
+                </>
+              : t > d.program.threshold
+                ? <p style={{ margin: 0 }}>Vos clients gardent leurs tampons et leurs cadeaux déjà gagnés, mais il leur en faudra {t} au lieu de {d.program.threshold} pour le prochain. Pensez à les prévenir.</p>
+                : <p style={{ margin: 0 }}>Vos clients gardent tous leurs tampons et seront plus proches du cadeau.</p>}
+          </div>}
           <label htmlFor="ce-cadeau">Cadeau</label>
           <input id="ce-cadeau" name="reward" value={reward} onChange={(e) => setReward(e.target.value)} required maxLength={120} />
           <label htmlFor="ce-cond">Conditions <span className="muted small">(facultatif)</span></label>
           <textarea id="ce-cond" name="conditions" rows={2} value={conditions} onChange={(e) => setConditions(e.target.value)} maxLength={600} />
-          {d.threshold_locked && <p className="small muted">Un nouveau cadeau vaut pour les prochains cadeaux gagnés. Ceux déjà gagnés restent inchangés.</p>}
+          {enCours > 0 && <p className="small muted">Un nouveau cadeau vaut pour les prochains cadeaux gagnés. Ceux déjà gagnés restent inchangés.</p>}
         </section>
 
         <div className="ce-enregistrer">

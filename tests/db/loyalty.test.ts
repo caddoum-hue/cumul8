@@ -226,15 +226,14 @@ describe("Isolation, droits et intégrité des tampons", () => {
     expect(await rpcError(staffA.client, "staff_lookup", { p_est: estA.id, p_scan_token: card.scan })).toMatch(/card_not_found/);
   });
 
-  it("programme : seuil et cadeau verrouillés après le premier tampon", async () => {
+  it("programme : modifiable après le premier tampon, sans perte", async () => {
     const est = await newEstablishment(ownerA.client, { threshold: 8, cooldown: 0 });
     await rpc(ownerA.client, "update_program", { p_est: est.id, p_eligible_purchase: "formule", p_threshold: 10, p_reward_label: "un dessert offert", p_conditions: "" });
     const card = await newCard(est.slug);
     const looked = await rpc<any>(ownerA.client, "staff_lookup", { p_est: est.id, p_scan_token: card.scan });
     expect(looked.threshold).toBe(10);
     await rpc(ownerA.client, "staff_add_stamp", { p_est: est.id, p_card_id: looked.card_id, p_idempotency_key: key() });
-    expect(await rpcError(ownerA.client, "update_program", { p_est: est.id, p_eligible_purchase: "formule", p_threshold: 6, p_reward_label: "un dessert offert", p_conditions: "" })).toMatch(/program_locked/);
-    await rpc(ownerA.client, "update_program", { p_est: est.id, p_eligible_purchase: "formule midi", p_threshold: 10, p_reward_label: "un dessert offert", p_conditions: "Valable le midi." });
+    await rpc(ownerA.client, "update_program", { p_est: est.id, p_eligible_purchase: "formule midi", p_threshold: 6, p_reward_label: "un dessert offert", p_conditions: "Valable le midi." });
     const view = await rpc<any>(card.visitor, "card_view", { p_access_secret: card.access_secret });
     expect(view.stamp_balance).toBe(1);
     expect(view.conditions).toBe("Valable le midi.");

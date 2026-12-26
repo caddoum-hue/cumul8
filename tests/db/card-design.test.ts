@@ -60,22 +60,21 @@ describe("Personnaliser ma carte", () => {
     expect(await rpcError(half.client, "card_design_get", { p_est: est.id })).toMatch(/forbidden/);
     const adm = await newAdmin();
     const got = await rpc<any>(adm.client, "card_design_get", { p_est: est.id });
-    expect(got).toMatchObject({ is_owner: false, threshold_locked: false });
+    expect(got).toMatchObject({ is_owner: false, balances: {} });
     await rpc(adm.client, "card_design_update", design(est.id, { p_name: "Moka par l'admin" }));
     await rpc(adm.client, "update_program", { p_est: est.id, p_eligible_purchase: "boisson", p_threshold: 6, p_reward_label: "un muffin", p_conditions: "" });
     expect((await rpc<any>(owner.client, "card_design_get", { p_est: est.id })).program).toMatchObject({ threshold: 6, reward_label: "un muffin" });
   });
 
-  it("après le premier tampon : le cadeau reste modifiable, pas le nombre de tampons", async () => {
+  it("après le premier tampon : le cadeau et le nombre de tampons restent modifiables", async () => {
     const e = await newEstablishment(owner.client, { threshold: 4, cooldown: 0 });
     const card = await newCard(e.slug);
     const looked = await rpc<any>(owner.client, "staff_lookup", { p_est: e.id, p_scan_token: card.scan });
     await rpc(owner.client, "staff_add_stamp", { p_est: e.id, p_card_id: looked.card_id, p_idempotency_key: key() });
-    expect((await rpc<any>(owner.client, "card_design_get", { p_est: e.id })).threshold_locked).toBe(true);
-    expect(await rpcError(owner.client, "update_program", { p_est: e.id, p_eligible_purchase: "café acheté", p_threshold: 6, p_reward_label: "un café offert", p_conditions: "" })).toMatch(/program_locked/);
-    await rpc(owner.client, "update_program", { p_est: e.id, p_eligible_purchase: "café acheté", p_threshold: 4, p_reward_label: "un cappuccino", p_conditions: "" });
+    expect((await rpc<any>(owner.client, "card_design_get", { p_est: e.id })).balances).toEqual({ "1": 1 });
+    await rpc(owner.client, "update_program", { p_est: e.id, p_eligible_purchase: "café acheté", p_threshold: 6, p_reward_label: "un cappuccino", p_conditions: "" });
     const view = await rpc<any>(card.visitor, "card_view", { p_access_secret: card.access_secret, p_new_scan: false });
-    expect(view).toMatchObject({ stamp_balance: 1, threshold: 4, reward_label: "un cappuccino" });
+    expect(view).toMatchObject({ stamp_balance: 1, threshold: 6, reward_label: "un cappuccino" });
   });
 
   it("un changement d'apparence remet les cartes Wallet à mettre à jour", async () => {
@@ -89,7 +88,12 @@ describe("Personnaliser ma carte", () => {
     await sql("update public.wallet_passes set sync_pending = false where serial = $1", [serial]);
     await rpc(owner.client, "card_image_set", { p_est: e.id, p_kind: "logo", p_data: LOGO, p_mime: "image/png", p_width: 600, p_height: 600 });
     expect((await sql<any>("select sync_pending from public.wallet_passes where serial=$1", [serial]))[0].sync_pending).toBe(true);
+    // Un nouveau nombre de tampons aussi, et le pass affiche la nouvelle règle.
+    await sql("update public.wallet_passes set sync_pending = false where serial = $1", [serial]);
+    await rpc(owner.client, "update_program", { p_est: e.id, p_eligible_purchase: "café acheté", p_threshold: 7, p_reward_label: "un café offert", p_conditions: "" });
+    expect((await sql<any>("select sync_pending from public.wallet_passes where serial=$1", [serial]))[0].sync_pending).toBe(true);
     const data = await rpc<any>(service, "wallet_pass_data", { p_serial: serial });
+    expect(data.threshold ?? data.card?.threshold).toBe(7);
     expect(data.establishment).toMatchObject({ stamp_icon: "coeur", show_name: false });
     expect(data.establishment.logo_v).toBeGreaterThan(0);
   });

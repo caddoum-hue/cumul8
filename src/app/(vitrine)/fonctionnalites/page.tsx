@@ -79,7 +79,7 @@ export default function Fonctionnalites() {
             <div>
               <h3>Vos règles, votre récompense.</h3>
               <p>Vous décidez de l’achat qui donne un tampon, du nombre de tampons et du cadeau. Vos conditions s’affichent sur la carte.</p>
-              <Liste items={["Le 11e café offert, une coupe à moitié prix, un dessert…", "Les tampons en trop sont gardés après chaque cadeau", "Le nombre de tampons reste fixe après le premier tampon, par équité"]} />
+              <Liste items={["Le 11e café offert, une coupe à moitié prix, un dessert…", "Les tampons en trop sont gardés après chaque cadeau", "Cadeau et nombre de tampons modifiables à tout moment, sans perte pour vos clients"]} />
             </div>
             <div className="v-bloc-vis">
               <div style={{ width: 290, maxWidth: "100%" }}>

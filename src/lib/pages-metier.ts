@@ -102,7 +102,7 @@ export const PAGES_METIER: Record<string, PageMetier> = {
       ["Mes clients réservent sur une appli de rendez-vous : c’est compatible ?", "Cumul8 ne touche pas à votre agenda. La carte se tamponne au moment du paiement, quelle que soit la façon dont le client a réservé."],
       ["Coupe simple, coupe + barbe : même tampon ?", "C’est vous qui décidez ce qui donne un tampon, et c’est écrit sur la carte du client. Le plus simple : un tampon par passage."],
       ["Mes clients doivent donner leur numéro ?", "Non. Aucun nom ni téléphone n’est demandé pour créer sa carte : le client scanne l’affiche et sa carte s’ouvre dans son navigateur."],
-      ["Et si je change la récompense ?", "Le cadeau peut être modifié. Le nombre de tampons, lui, ne change plus après le premier tampon, pour rester juste avec vos clients."],
+      ["Et si je change la récompense ?", "Le cadeau et le nombre de tampons se modifient à tout moment. Vos clients gardent leurs tampons et les cadeaux déjà gagnés."],
       ["Combien ça coûte ?", "30 jours d’essai sans carte bancaire, puis 19,90 € par mois sans engagement, ou 199 € par an. Rien n’est facturé automatiquement à la fin de l’essai."],
     ],
   },

@@ -9,7 +9,7 @@ const FAQ = (b: string): [string, React.ReactNode][] => [
   ["J’ai donné un tampon par erreur", <>Ouvrez <Link href={`${b}/statistiques#mouvements`}>Statistiques, « Derniers mouvements »</Link>, puis touchez « Annuler » à côté du tampon.</>],
   ["Comment un client récupère-t-il sa carte sur un nouveau téléphone ?", "Avec le code de récupération affiché sur sa carte : il scanne votre affiche, puis touche « J’ai déjà une carte et un code de récupération ». Ses tampons sont conservés."],
   ["Pourquoi certains clients ne reçoivent-ils pas mes messages ?", "Seules les cartes ajoutées à Apple Wallet ou Google Wallet peuvent recevoir une notification. Proposez-le au client juste après son inscription."],
-  ["Puis-je changer la récompense ou le nombre de tampons ?", <>La récompense, oui, à tout moment, dans <Link href={`${b}/carte`}>Ma carte</Link>. Le nombre de tampons est bloqué dès le premier tampon donné, pour ne léser aucun client.</>],
+  ["Puis-je changer la récompense ou le nombre de tampons ?", <>Oui, à tout moment, dans <Link href={`${b}/carte`}>Ma carte</Link>. Vos clients gardent leurs tampons et leurs cadeaux déjà gagnés. Si vous baissez le nombre de tampons, ceux qui l’ont déjà atteint reçoivent leur cadeau tout de suite. Pensez à réimprimer votre affiche si elle indique l’ancien nombre.</>],
   ["Que se passe-t-il à la fin de l’essai ?", <>Sans abonnement, les nouveaux tampons, les nouvelles inscriptions et les messages sont en pause. Les récompenses déjà gagnées restent valables et vos données sont conservées. Tout est expliqué dans <Link href={`${b}/abonnement`}>Abonnement</Link>.</>],
 ];
 

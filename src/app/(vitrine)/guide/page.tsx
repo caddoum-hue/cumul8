@@ -29,7 +29,7 @@ const GROUPES: { titre: string; pas: Pas[] }[] = [
       astuce: "Rien reçu après quelques minutes ? Regardez dans les courriers indésirables.", img: ["/vitrine/email.webp", 580, 395, "Email de confirmation de Cumul8"] },
     { id: "programme", titre: "Créez votre établissement et vos récompenses", texte: "À votre première connexion, un formulaire vous attend. Une idée de récompense est déjà remplie selon votre métier, et votre carte s’affiche en direct :",
       points: ["Nom de l’établissement, activité et ville", "Achat qui donne un tampon (par exemple : café acheté)", "Nombre de tampons pour le cadeau, et le cadeau", "Conditions du cadeau, si vous en avez"],
-      astuce: "Le nombre de tampons ne change plus après le premier tampon donné : choisissez-le bien. Le cadeau, lui, peut évoluer.", img: ["/vitrine/etablissement.webp", 600, 1022, "Formulaire de création d’établissement"] },
+      astuce: "Rien n’est figé : le cadeau et le nombre de tampons se changent plus tard dans « Ma carte ». Vos clients gardent leurs tampons.", img: ["/vitrine/etablissement.webp", 600, 1022, "Formulaire de création d’établissement"] },
     { id: "personnaliser", titre: "Personnalisez votre carte", texte: "Dans votre espace, ouvrez « Ma carte » : logo, photo du bandeau, couleurs et pictogramme des tampons. L’aperçu iPhone, Android et navigateur se met à jour en direct. Touchez « Enregistrer ma carte ».",
       img: ["/vitrine/personnaliser.webp", 600, 1022, "Écran Ma carte"] },
   ] },

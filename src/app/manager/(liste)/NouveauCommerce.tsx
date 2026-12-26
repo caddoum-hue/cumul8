@@ -61,7 +61,7 @@ export function NouveauCommerce() {
             <label htmlFor="conditions">Conditions du cadeau</label>
             <textarea id="conditions" name="conditions" rows={2} maxLength={600} placeholder="Ex. valable sur place, non cumulable, non échangeable." />
           </details>
-          <p className="small muted">Le nombre de tampons ne pourra plus changer après le premier tampon. Le cadeau, lui, reste modifiable.</p>
+          <p className="small muted">Tout reste modifiable ensuite, même le nombre de tampons.</p>
         </fieldset>
         <div role="status" aria-live="polite">{state?.error && <p className="alert err">{state.error}</p>}</div>
         <button className="btn large" disabled={pending}>{pending ? "Création…" : "Créer l’établissement"}</button>

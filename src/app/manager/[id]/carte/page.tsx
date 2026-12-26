@@ -6,7 +6,7 @@ import type { PublicEstablishment } from "@/lib/types";
 import { chargerMembre } from "../espace";
 import { CardEditor } from "./CardEditor";
 
-export type DesignData = PublicEstablishment & { status: string; stamp_icon_raw: string | null; is_owner: boolean; threshold_locked: boolean };
+export type DesignData = PublicEstablishment & { status: string; stamp_icon_raw: string | null; is_owner: boolean; balances: Record<string, number> };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
