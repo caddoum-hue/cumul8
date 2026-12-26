@@ -40,7 +40,7 @@ test("le gérant personnalise sa carte et le client la voit", async ({ browser, 
   await seuil.fill("3");
   await expect(p.getByTestId("effet-seuil")).toContainText("1 cadeau se débloque");
   await expect(p.getByLabel("D’accord, débloquer ce cadeau")).not.toBeChecked();
-  await p.getByTestId("effet-seuil").evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await p.getByTestId("effet-seuil").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
   await shot(p, "c1b-effet-baisse", false);
   await seuil.fill("10");
   await expect(p.getByTestId("effet-seuil")).toContainText("il leur en faudra 10 au lieu de 8");
