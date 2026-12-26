@@ -86,6 +86,11 @@ test("les étapes se cochent seules puis disparaissent, le bandeau suit l'essai"
   await expect(page.getByTestId("kpi-clients")).toBeVisible();
   await expect(bandeau).toHaveCount(0);
   await sql("delete from public.billing_subscriptions where establishment_id=$1", [est.id]); // ne fausse pas le MRR des tests Admin
+
+  // Accès offert : actif sans abonnement Stripe, donc aucun prix ni bouton de paiement.
+  await page.goto(`/manager/${est.id}/abonnement`);
+  await expect(page.getByTestId("acces-offert")).toContainText("rien ne sera prélevé");
+  await expect(page.getByRole("button", { name: /Choisir/ })).toHaveCount(0);
 });
 
 test("l'employé n'a que le scanner", async ({ page }) => {

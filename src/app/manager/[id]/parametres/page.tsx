@@ -41,7 +41,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <><p>Votre programme n’est pas encore ouvert aux clients. L’ouverture démarre l’essai gratuit de 30 jours. Aucun paiement ne sera demandé automatiquement.</p><ActivateButton estId={id} /></>
             ) : (
               <>
-                <p>{est.subscription_status === "active" ? "Votre abonnement est en place." : fini
+                <p>{est.subscription_status === "active" ? "Votre accès est actif." : fini
                   ? "Essai terminé : plus de nouveaux tampons. Les récompenses déjà gagnées restent utilisables, et vos données sont conservées."
                   : est.trial_ends_at ? `Essai gratuit jusqu’au ${dateLongue(new Date(est.trial_ends_at))}.` : ""} <Link href={`${base}/abonnement`}>Voir l’abonnement</Link></p>
                 <p className="small muted" style={{ margin: 0 }}>Page de vos clients : <Link href={`/e/${est.slug}`} target="_blank" style={{ overflowWrap: "anywhere" }}>{SITE_URL.replace(/^https?:\/\//, "")}/e/{est.slug}</Link></p>
