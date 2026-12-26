@@ -57,6 +57,26 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     );
   }
 
+  // Accès offert par Cumul8 : actif sans abonnement Stripe. Ni prix, ni bouton de paiement, ni date de fin.
+  if (est.subscription_status === "active") {
+    return (
+      <>
+        <Entete titre="Abonnement" sous={est.name} />
+        <section className="g-abo-etat" data-testid="acces-offert">
+          <Mascotte pose="fete" size={128} />
+          <div>
+            <h2>Votre accès est offert</h2>
+            <p>Toutes les fonctions de Cumul8 sont ouvertes gratuitement. Aucune carte bancaire n’est enregistrée et rien ne sera prélevé.</p>
+          </div>
+        </section>
+        <section className="card">
+          <h2>Tout est inclus</h2>
+          <ul className="g-inclus">{INCLUS.map(([i, t, d]) => <li key={t}><span className="g-pic"><Ico n={i} size={18} /></span><span><b>{t}</b>{d}</span></li>)}</ul>
+        </section>
+      </>
+    );
+  }
+
   const premier = premierPrelevement(fin, billingConfig.trialPreserved, maintenant);
   const quand = premier ? `le ${dateLongue(premier)}` : "aujourd’hui, à la validation";
   const pret = billingReady() && est.status === "active";
