@@ -62,7 +62,7 @@ export const PAGES_METIER: Record<string, PageMetier> = {
     faq: [
       ["Ça ne ralentit pas la file le matin ?", "Le vendeur scanne le QR de la carte du client avec le téléphone de la boutique et confirme : c’est le seul geste en plus. Le client n’a rien à installer ni à remplir."],
       ["Un client prend deux cafés : il a deux tampons ?", "Chaque scan ajoute un tampon. Vous décidez ce qui donne un tampon (un passage, une boisson…), c’est écrit sur la carte, et vous réglez un délai minimum entre deux tampons sur la même carte pour éviter les erreurs."],
-      ["Mes clients doivent donner leur numéro ?", "Non. Aucun nom ni téléphone n’est demandé pour créer sa carte : le client scanne l’affiche au comptoir et sa carte s’ouvre."],
+      ["Mes clients doivent donner leur numéro ?", "Non. Aucun numéro ni email n’est demandé pour créer sa carte, et le prénom reste facultatif : le client scanne l’affiche au comptoir et sa carte s’ouvre."],
       ["Je peux leur envoyer une promo ?", "Oui, aux clients qui ont ajouté leur carte à Apple Wallet ou Google Wallet : 1 promo par jour et 3 par semaine au maximum, un rappel du cadeau oublié, et une relance des absents si vous l’activez."],
       ["Combien ça coûte ?", "30 jours d’essai sans carte bancaire, puis 19,90 € par mois sans engagement, ou 199 € par an. Rien n’est facturé automatiquement à la fin de l’essai."],
     ],
@@ -101,7 +101,7 @@ export const PAGES_METIER: Record<string, PageMetier> = {
     faq: [
       ["Mes clients réservent sur une appli de rendez-vous : c’est compatible ?", "Cumul8 ne touche pas à votre agenda. La carte se tamponne au moment du paiement, quelle que soit la façon dont le client a réservé."],
       ["Coupe simple, coupe + barbe : même tampon ?", "C’est vous qui décidez ce qui donne un tampon, et c’est écrit sur la carte du client. Le plus simple : un tampon par passage."],
-      ["Mes clients doivent donner leur numéro ?", "Non. Aucun nom ni téléphone n’est demandé pour créer sa carte : le client scanne l’affiche et sa carte s’ouvre dans son navigateur."],
+      ["Mes clients doivent donner leur numéro ?", "Non. Aucun numéro ni email n’est demandé pour créer sa carte, et le prénom reste facultatif : le client scanne l’affiche et sa carte s’ouvre dans son navigateur."],
       ["Et si je change la récompense ?", "Le cadeau peut être modifié. Le nombre de tampons, lui, ne change plus après le premier tampon, pour rester juste avec vos clients."],
       ["Combien ça coûte ?", "30 jours d’essai sans carte bancaire, puis 19,90 € par mois sans engagement, ou 199 € par an. Rien n’est facturé automatiquement à la fin de l’essai."],
     ],
@@ -237,7 +237,7 @@ export const PAGES_METIER: Record<string, PageMetier> = {
     },
     arguments: [
       { titre: "Seule en cabine ? Ça marche aussi", texte: "Votre téléphone suffit. Vous scannez la carte à la fin du soin, au moment du règlement." },
-      { titre: "Discret pour vos clientes", texte: "Aucun nom ni numéro n’est demandé pour créer la carte, et la carte n’affiche pas le détail des soins." },
+      { titre: "Discret pour vos clientes", texte: "Aucun numéro n’est demandé pour créer la carte, le prénom reste facultatif, et la carte n’affiche pas le détail des soins." },
       { titre: "Une offre pour les creux", texte: "Un après-midi vide ? Prévenez les clientes qui ont la carte dans leur Wallet, ou seulement celles qui sont proches de leur cadeau." },
     ],
     reglages: [
@@ -252,7 +252,7 @@ export const PAGES_METIER: Record<string, PageMetier> = {
     ],
     faq: [
       ["Je travaille à domicile, est-ce adapté ?", "Oui. Vous gardez l’affiche avec le QR code dans votre mallette ou sur votre téléphone, et vous scannez la carte de la cliente avec votre smartphone."],
-      ["Est-ce que je vois qui sont mes clientes ?", "Vous voyez des cartes anonymes : passages, tampons, cadeaux. Aucun nom ni anniversaire n’est affiché."],
+      ["Est-ce que je vois qui sont mes clientes ?", "Vous voyez une carte par cliente : passages, tampons, cadeaux, et son prénom si elle a choisi de le donner. Son anniversaire ne vous est jamais affiché."],
       ["Je vends aussi des produits : un tampon pour ça ?", "Si vous le souhaitez. Vous écrivez la règle vous-même, par exemple « un tampon par soin, hors produits »."],
       ["Combien de messages puis-je envoyer ?", "Une offre par jour et trois par semaine au maximum, pour ne pas lasser. Ils partent vers les clientes qui ont ajouté la carte à leur Wallet."],
       ["Combien ça coûte ?", "30 jours d’essai sans carte bancaire, puis 19,90 € par mois sans engagement, ou 199 € par an. Rien n’est facturé automatiquement à la fin de l’essai."],

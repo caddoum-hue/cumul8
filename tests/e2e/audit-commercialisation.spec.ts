@@ -150,6 +150,7 @@ test("C. programme, personnalisation, QR, affiche, carte, scan, tampon, annulati
   await cp.goto(`/e/${slug}`);
   await shot(cp, "C5-page-commerce-client");
   await cp.getByRole("button", { name: "Créer ma carte" }).click();
+  await cp.getByRole("button", { name: "Passer" }).click();
   await cp.getByRole("button", { name: /voir ma carte/ }).click();
   await expect(cp.getByTestId("progress")).toContainText("0 / 3");
   await shot(cp, "C6-carte-client-vide", true);

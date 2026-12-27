@@ -62,7 +62,7 @@ export async function claimCard(secret: string): Promise<Result<{ slug: string }
 
 export type CardProfile = { first_name: string | null; birth_day: number | null; birth_month: number | null };
 
-/** Prénom et anniversaire facultatifs, donnés par le client lui-même (pour un message le jour J). */
+/** Prénom et anniversaire facultatifs, donnés par le client lui-même (prénom visible par le commerce, message le jour J). */
 export async function saveProfile(slug: string, input: { first_name: string; day: string; month: string }): Promise<Result<CardProfile>> {
   const s = slugSchema.safeParse(slug);
   const p = z.object({
@@ -78,6 +78,7 @@ export async function saveProfile(slug: string, input: { first_name: string; day
   if (!secret) return { ok: false, error: frenchError("card_not_found") };
   const { data, error } = await supabasePublic().rpc("card_profile_set", {
     p_access_secret: secret, p_first_name: first_name || null, p_day: day === "" ? null : day, p_month: month === "" ? null : month,
+    p_share: true, // les formulaires annoncent que le commerce verra le prénom
   });
   if (error) {
     const code = errorCode(error.message);

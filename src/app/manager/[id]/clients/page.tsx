@@ -8,7 +8,7 @@ import { GROUPS } from "../groupes";
 export const metadata: Metadata = { title: "Clients", robots: { index: false, follow: false } };
 
 type Row = {
-  card_id: string; card_ref: string; created_at: string; last_stamp_at: string | null; stamp_balance: number; threshold: number;
+  card_id: string; card_ref: string; first_name?: string | null; created_at: string; last_stamp_at: string | null; stamp_balance: number; threshold: number;
   visits_30d: number; stamps_total: number; rewards_available: number; rewards_redeemed: number; wallet: boolean;
 };
 type Data = { groups: Record<string, number>; total: number; rows: Row[] };
@@ -19,7 +19,7 @@ const depuis = (iso: string) => {
   return j <= 0 ? "aujourd’hui" : j === 1 ? "hier" : `il y a ${j} jours`;
 };
 
-/** Espace Clients : les cartes de l'établissement, sans nom ni téléphone (Cumul8 n'en collecte pas). */
+/** Espace Clients : les cartes de l'établissement, avec le prénom si le client l'a donné (facultatif). Jamais l'anniversaire. */
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ groupe?: string; page?: string }> }) {
   const { id } = await params;
   const { groupe, page } = await searchParams;
@@ -33,7 +33,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const help = GROUPS.find((x) => x.key === g)?.help.replace("ajoutées à un Wallet", "");
   return (
     <>
-      <Entete titre="Mes clients" sous="Chaque carte est un client. Cumul8 ne demande ni nom ni téléphone : vous voyez ses passages, ses tampons et ses récompenses." />
+      <Entete titre="Mes clients" sous="Chaque carte est un client. Vous voyez ses passages, ses tampons, ses récompenses, et son prénom s’il a choisi de le donner." />
       <section className="card">
         <nav className="cl-filtres" aria-label="Groupes de clients">
           {GROUPS.map((x) => (
@@ -50,7 +50,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             {d.rows.map((r) => (
               <li key={r.card_id}>
                 <Link href={`/manager/${id}/clients/${r.card_id}`}>
-                  <span className="cl-ref">{r.card_ref}</span>
+                  <span className="cl-nom">{r.first_name && <strong>{r.first_name}</strong>}<span className="cl-ref">{r.card_ref}</span></span>
                   <span className="small">
                     {r.last_stamp_at ? `Venu ${depuis(r.last_stamp_at)}` : `Carte créée ${depuis(r.created_at)}, pas encore de tampon`}
                     {r.visits_30d > 0 && ` · ${r.visits_30d} passage${r.visits_30d > 1 ? "s" : ""} en 30 j`}

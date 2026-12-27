@@ -1,0 +1,74 @@
+import { test, expect, devices, type Page } from "@playwright/test";
+import { newEstablishment, newUser } from "../db/helpers";
+
+// Prénom facultatif juste après la création de la carte, visible par le gérant.
+// Captures à la demande : CAPTURES_DIR=… npx playwright test prenom
+const out = process.env.CAPTURES_DIR;
+const shot = async (p: Page, name: string) => { if (out) await p.screenshot({ path: `${out}/${name}.png` }); };
+const noOverflow = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
+
+test("le client donne son prénom ou passe, le gérant voit le prénom", async ({ browser }) => {
+  const owner = await newUser("prenom");
+  const est = await newEstablishment(owner.client, { threshold: 6, cooldown: 0 });
+  const client = async () => {
+    const p = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
+    await p.goto(`/e/${est.slug}`);
+    await p.getByRole("button", { name: "Créer ma carte" }).click();
+    await expect(p.getByTestId("etape-prenom")).toBeVisible();
+    return p;
+  };
+
+  // Passer : aucun prénom, le code de récupération s'affiche.
+  const a = await client();
+  await a.getByRole("button", { name: "Passer" }).click();
+  await expect(a.getByTestId("recovery-code")).toBeVisible();
+  await a.context().close();
+
+  // Prénom refusé puis accepté.
+  const b = await client();
+  await b.getByTestId("etape-prenom").scrollIntoViewIfNeeded();
+  await b.getByLabel("Votre prénom (facultatif)").fill("123");
+  await b.getByRole("button", { name: "Continuer" }).click();
+  await expect(b.getByText(/lettres uniquement/)).toBeVisible();
+  await b.getByLabel("Votre prénom (facultatif)").fill("Aïcha");
+  expect(await noOverflow(b)).toBe(true);
+  await expect(b.getByRole("button", { name: "Continuer" })).toBeEnabled();
+  await b.getByRole("button", { name: "Continuer" }).click();
+  await expect(b.getByText("Merci Aïcha, votre carte est prête.")).toBeVisible();
+  await expect(b.getByTestId("recovery-code")).toBeVisible();
+  await shot(b, "2-merci-et-code");
+  await b.getByRole("button", { name: /voir ma carte/ }).click();
+  await expect(b.getByTestId("profil")).toContainText("Aïcha");
+
+  // Ajouter l'anniversaire ensuite garde le prénom.
+  const profil = b.getByTestId("profil");
+  await profil.getByRole("button", { name: "Modifier" }).click();
+  await expect(profil.getByLabel("Prénom (facultatif)")).toHaveValue("Aïcha");
+  await profil.getByLabel("Jour").selectOption("14");
+  await profil.getByLabel("Mois").selectOption("3");
+  await profil.getByRole("checkbox").check();
+  await profil.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(profil).toContainText("Aïcha, anniversaire le 14 mars");
+
+  if (out) {
+    const c = await client();
+    await c.getByLabel("Votre prénom (facultatif)").fill("Aïcha");
+    await c.getByTestId("etape-prenom").scrollIntoViewIfNeeded();
+    await shot(c, "1-etape-prenom");
+    await c.context().close();
+  }
+
+  const m = await (await browser.newContext({ ...devices["iPhone 13"] })).newPage();
+  await m.goto("/connexion");
+  await m.getByLabel("Email").fill(owner.email);
+  await m.getByLabel("Mot de passe").fill(owner.password);
+  await m.getByRole("button", { name: "Se connecter" }).click();
+  await expect(m).toHaveURL(/\/manager/);
+  await m.goto(`/manager/${est.id}/clients`);
+  await expect(m.getByTestId("cl-liste").getByText("Aïcha")).toHaveCount(1);
+  expect(await noOverflow(m)).toBe(true);
+  await shot(m, "3-mes-clients");
+  await m.getByRole("link", { name: /Aïcha/ }).click();
+  await expect(m.getByRole("heading", { name: "Aïcha" })).toBeVisible();
+  await shot(m, "4-fiche-client");
+});
