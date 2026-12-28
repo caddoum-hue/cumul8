@@ -8,7 +8,7 @@ import { GROUPS } from "../../groupes";
 export const metadata: Metadata = { title: "Fiche client", robots: { index: false, follow: false } };
 
 type Detail = {
-  card_ref: string; created_at: string; revoked_at: string | null; stamp_balance: number; threshold: number;
+  card_ref: string; first_name?: string | null; created_at: string; revoked_at: string | null; stamp_balance: number; threshold: number;
   wallet: ("apple" | "google")[]; groups: string[];
   events: { kind: "stamp" | "stamp_reversal" | "reward_redeemed"; created_at: string; reason: string | null; by?: string | null }[];
   messages: { kind: string; body: string; created_at: string }[];
@@ -27,7 +27,7 @@ export default async function Page({ params }: { params: Promise<{ id: string; c
   const d = data as Detail;
   return (
     <>
-      <Entete titre={<>Carte <span className="cl-ref">{d.card_ref}</span></>} sous={<>Créée le {fmt(d.created_at)}{d.revoked_at && ", remplacée depuis (récupérée sur un autre téléphone)"}</>}>
+      <Entete titre={d.first_name ?? <>Carte <span className="cl-ref">{d.card_ref}</span></>} sous={<>{d.first_name && `Carte ${d.card_ref}. `}Créée le {fmt(d.created_at)}{d.revoked_at && ", remplacée depuis (récupérée sur un autre téléphone)"}</>}>
         <Link className="btn secondaire compact" href={`/manager/${id}/clients`}>Tous les clients</Link>
       </Entete>
       <section className="card">

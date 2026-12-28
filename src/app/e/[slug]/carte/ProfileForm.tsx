@@ -5,8 +5,8 @@ import { deleteProfile, saveProfile, type CardProfile } from "../actions";
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
 /**
- * Prénom et date d'anniversaire, facultatifs. Rien n'est demandé pour créer la carte :
- * le client choisit de les donner pour recevoir un message (et un cadeau) le jour de son anniversaire.
+ * Prénom (visible par le commerce) et date d'anniversaire (jamais montrée), facultatifs.
+ * Le prénom est aussi proposé juste après la création de la carte (FirstNameStep).
  */
 export function ProfileForm({ slug, name, initial }: { slug: string; name: string; initial: CardProfile | null }) {
   const [profile, setProfile] = useState(initial);
@@ -45,12 +45,12 @@ export function ProfileForm({ slug, name, initial }: { slug: string; name: strin
 
   return (
     <section className="card" data-testid="profil">
-      <h2>Votre anniversaire</h2>
+      <h2>Votre prénom et votre anniversaire</h2>
       {!open && (
         <>
           <p className="small" style={{ marginTop: 0 }}>
             {summary
-              ? <>Enregistré : <strong>{summary}</strong>.</>
+              ? <>Enregistré : <strong>{summary}</strong>.{!profile?.birth_day && <> Ajoutez votre date d’anniversaire et {name} pourra vous le souhaiter, parfois avec une surprise.</>}</>
               : <>Facultatif : donnez votre prénom et votre date d’anniversaire, et {name} pourra vous souhaiter votre anniversaire, parfois avec une surprise.</>}
           </p>
           <div className="row">
@@ -79,10 +79,10 @@ export function ProfileForm({ slug, name, initial }: { slug: string; name: strin
               </select>
             </div>
           </div>
-          <p className="small muted" style={{ margin: "6px 0 0" }}>Pas d’année, pas d’email, pas de téléphone. Le message arrive sur votre carte Wallet.</p>
+          <p className="small muted" style={{ margin: "6px 0 0" }}>{name} voit votre prénom, jamais votre date. Pas d’année, pas d’email, pas de téléphone. Le message arrive sur votre carte Wallet.</p>
           <label className="case" style={{ marginTop: 10, fontWeight: 500 }}>
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
-            <span className="small">J’accepte que {name} utilise ces informations pour me souhaiter mon anniversaire. Je peux les supprimer à tout moment ici.</span>
+            <span className="small">J’accepte que {name} voie mon prénom et que ces informations servent à me souhaiter mon anniversaire. Je peux les supprimer à tout moment ici.</span>
           </label>
           <div className="row" style={{ marginTop: 12 }}>
             <button className="btn" disabled={pending || !consent}>{pending ? "Patientez…" : "Enregistrer"}</button>

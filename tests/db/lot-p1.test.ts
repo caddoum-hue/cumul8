@@ -55,7 +55,8 @@ describe("Lot P1 : aujourd'hui, clients, messages programmés", () => {
     expect(all.total).toBe(2);
     expect(all.groups).toMatchObject({ all: 2, nouveaux: 1, reguliers: 1, absents: 1, proches: 1 });
     expect(all.rows[0]).toMatchObject({ card_id: a.id, stamp_balance: 4, threshold: 5, visits_30d: 4, wallet: true });
-    expect(all.rows[0]).not.toHaveProperty("first_name");
+    expect(all.rows[0].first_name).toBeNull(); // prénom jamais donné par ce client
+    expect(JSON.stringify(all.rows)).not.toContain("birth");
     const abs = await rpc<any>(owner.client, "owner_clients", { p_est: est.id, p_group: "absents" });
     expect(abs.rows.map((r: any) => r.card_id)).toEqual([b.id]);
     expect((await rpc<any>(owner.client, "owner_clients", { p_est: est.id, p_offset: 1, p_limit: 1 })).rows).toHaveLength(1);

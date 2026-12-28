@@ -145,6 +145,27 @@ describe("Relances, groupes, suivi, avis Google et anniversaire", () => {
     expect(await rpc(anon(), "card_profile_get", { p_access_secret: c.access_secret })).toBeNull();
   });
 
+  it("prénom : visible du gérant seulement si le client l'a partagé, anniversaire jamais", async () => {
+    const est = await newEstablishment(owner.client, { threshold: 5, cooldown: 0 });
+    const c = await newCard(est.slug);
+    const seen = async () => {
+      const { rows } = await rpc<any>(owner.client, "owner_clients", { p_est: est.id });
+      const d = await rpc<any>(owner.client, "owner_client_detail", { p_est: est.id, p_card: rows[0].card_id });
+      expect(JSON.stringify([rows, d])).not.toContain("birth");
+      expect(d.first_name).toBe(rows[0].first_name);
+      return rows[0].first_name;
+    };
+    expect(await seen()).toBeNull();
+    // Ancien appel à 4 paramètres (prénom donné pour le seul message d'anniversaire) : caché.
+    await rpc(anon(), "card_profile_set", { p_access_secret: c.access_secret, p_first_name: "Léa", p_day: 14, p_month: 3 });
+    expect(await seen()).toBeNull();
+    await rpc(anon(), "card_profile_set", { p_access_secret: c.access_secret, p_first_name: "Léa", p_day: null, p_month: null, p_share: true });
+    expect(await seen()).toBe("Léa");
+    expect(await rpcError(other.client, "owner_clients", { p_est: est.id })).toMatch(/forbidden/);
+    await rpc(anon(), "card_profile_delete", { p_access_secret: c.access_secret });
+    expect(await seen()).toBeNull();
+  });
+
   it("anniversaire : seulement si activé, le jour J, une fois par an, prénom inséré", async () => {
     const est = await newEstablishment(owner.client, { threshold: 5, cooldown: 0 });
     const c = await cardWithPass(est, owner);

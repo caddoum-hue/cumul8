@@ -142,7 +142,7 @@ export function DemoExperience({ d, design, metier }: { d: DemoData; design: Des
         <section className="dm-atouts">
           <div className="card"><h3>Rappels sur le téléphone</h3><p className="muted small">Avec Apple ou Google Wallet, la carte se met à jour et peut prévenir le client qu’il approche du cadeau.</p></div>
           <div className="card"><h3>Validation par votre équipe</h3><p className="muted small">Chaque tampon est validé par un membre de l’équipe, depuis son téléphone. Rien à installer en caisse.</p></div>
-          <div className="card"><h3>Une affiche prête à poser</h3><p className="muted small">Un QR code au comptoir : le client scanne et sa carte est créée. Aucun nom ni téléphone demandé.</p>
+          <div className="card"><h3>Une affiche prête à poser</h3><p className="muted small">Un QR code au comptoir : le client scanne et sa carte est créée. Aucun téléphone ni email demandé.</p>
             <a href={`/demo/${d.token}/affiche`} target="_blank" rel="noreferrer" className="small">Voir l’affiche A5 de démonstration →</a></div>
         </section>
 

@@ -965,6 +965,9 @@ html[data-hv="b"] .hv-a { display: none; }
 .cl-liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .cl-liste a { display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 14px; border: 1px solid var(--bord); border-radius: 14px; background: #fff; text-decoration: none; color: inherit; }
 .cl-ref { font-family: ui-monospace, monospace; font-weight: 700; letter-spacing: .04em; }
+.cl-nom { display: grid; gap: 2px; min-width: 0; max-width: 34vw; }
+.cl-nom strong { overflow-wrap: anywhere; }
+.cl-nom strong + .cl-ref { font-size: .78rem; font-weight: 500; opacity: .7; }
 .cl-prog { height: 6px; border-radius: 99px; background: var(--sable); overflow: hidden; grid-column: 1 / -1; }
 .cl-prog i { display: block; height: 100%; background: var(--bleu); border-radius: 99px; }
 

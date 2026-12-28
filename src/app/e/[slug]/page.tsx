@@ -47,7 +47,7 @@ export default async function Page({ params }: Props) {
           {e.program.conditions && <p className="small muted">Conditions : {e.program.conditions}</p>}
         </div>
         {e.accepting || hasCard ? (
-          <CreateCardButton slug={slug} color={e.brand_color} hasCard={hasCard} />
+          <CreateCardButton slug={slug} name={e.name} color={e.brand_color} hasCard={hasCard} />
         ) : (
           <p className="alert info">La création de cartes est momentanément en pause pour ce commerce. Renseignez-vous au comptoir.</p>
         )}

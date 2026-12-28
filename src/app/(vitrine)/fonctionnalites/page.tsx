@@ -211,7 +211,7 @@ export default function Fonctionnalites() {
               <div>
                 <h3>{N.aujourdhui ? "Chaque jour, l’essentiel." : "Vos clients, par groupe."}</h3>
                 <p>{N.aujourdhui ? "Le tableau « Aujourd’hui » compare vos passages du jour au même jour des semaines précédentes, et vous propose quoi faire ensuite." : "Retrouvez vos cartes rangées par groupe pour savoir à qui parler."}</p>
-                <Liste items={[...(N.aujourdhui ? ["Actions conseillées : clients proches du cadeau, absents, cadeaux oubliés"] : []), ...(N.espaceClients ? ["Espace Clients : nouveaux, réguliers, absents, proches du cadeau, cadeau à récupérer", "Une fiche par carte : passages, tampons, cadeaux", "Aucun nom ni anniversaire affiché : les cartes restent anonymes"] : [])]} />
+                <Liste items={[...(N.aujourdhui ? ["Actions conseillées : clients proches du cadeau, absents, cadeaux oubliés"] : []), ...(N.espaceClients ? ["Espace Clients : nouveaux, réguliers, absents, proches du cadeau, cadeau à récupérer", "Une fiche par carte : passages, tampons, cadeaux", "Le prénom s’affiche si le client l’a donné, jamais son anniversaire"] : [])]} />
               </div>
               <div className="v-bloc-vis">
                 <div className="v-auj" role="img" aria-label="Illustration du tableau Aujourd’hui, chiffres fictifs">

@@ -3,6 +3,12 @@
 Dernière mise à jour : 15/12/2026 vers 9 h (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
 
+## Prénom facultatif à la création de la carte (27/12/2026)
+
+- Après « Créer ma carte », le client peut donner son prénom ou toucher « Passer » (`src/app/e/[slug]/FirstNameStep.tsx`), puis voit son code de récupération. Le gérant voit le prénom dans « Mes clients » et la fiche client, jamais l'anniversaire.
+- Migration `20261227200000_prenom_client.sql`, **à appliquer AVANT le déploiement** (compatible avec le site déjà en ligne). Un prénom donné avant cette date reste caché au gérant (`first_name_shared_at` vide), sauf nouvel accord du client.
+- Site, CGV, confidentialité et guide en ligne accordés. Tests : `tests/db/relances.test.ts`, `tests/e2e/prenom.spec.ts`.
+
 ## Refonte de l'espace commerçant (23/12/2026)
 
 - **Navigation** : menu latéral sur ordinateur, barre du bas sur téléphone avec le scanner au centre et un tiroir « Plus ». Une page par rubrique sous `/manager/[id]/` : `carte`, `clients`, `recompenses`, `campagnes`, `statistiques`, `affiche`, `equipe`, `comptoir`, `abonnement`, `parametres`, `aide`. Un gérant avec un seul commerce arrive droit sur son tableau de bord, un employé sur le scanner. Les anciennes ancres (`#messages`, `#abonnement`…) redirigent.
