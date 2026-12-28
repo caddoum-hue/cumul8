@@ -227,7 +227,7 @@ Captures (émulation, pas de vrai téléphone) : `/mnt/project-files/cumul8/capt
 - **Aperçu en direct** : iPhone (Cartes), Android (Google Wallet), carte web, avec un curseur de tampons. Mise en page mobile : aperçu en haut, bouton « Enregistrer » collé en bas.
 - **Cartes Wallet aux couleurs du commerce** : Apple reçoit le logo, l'icône (logo sur la couleur de la carte) et un **bandeau de tampons dessiné** (ronds avec le pictogramme, cadeau au dernier, photo en fond si fournie). Google reçoit le logo rond et le même bandeau (`heroImage`). Plus de champ principal Apple (il cachait le bandeau).
 - Chaque changement marque les cartes Wallet du commerce à mettre à jour (Apple : notification silencieuse puis nouveau pass ; Google : classe puis objet).
-- **Cadeau modifiable à tout moment** (les cadeaux déjà gagnés gardent leur libellé). Le nombre de tampons reste bloqué dès le premier tampon.
+- **Cadeau modifiable à tout moment** (les cadeaux déjà gagnés gardent leur libellé). Le nombre de tampons aussi depuis le 26/12/2026 (migration `20261226170000_seuil_modifiable.sql`, à appliquer AVANT le déploiement).
 - Images publiques : `/api/carte/[id]/image/{logo|banniere}`, `/api/carte/[id]/logo-rond`, `/api/carte/[id]/tampons?n=&t=` (aucune donnée de carte, rien pour un brouillon).
 
 ### Preuves

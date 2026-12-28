@@ -35,11 +35,19 @@ test("le gérant personnalise sa carte et le client la voit", async ({ browser, 
   await p.getByRole("radio", { name: "Café" }).click();
   await p.getByLabel("Nom sur la carte").fill("Café Moka");
   await p.getByLabel("Afficher le nom à côté du logo").uncheck();
-  // Seuil verrouillé (tampons déjà donnés), cadeau modifiable.
-  await expect(p.getByLabel("Nombre de tampons pour le cadeau")).toHaveAttribute("readonly", "");
+  // Nombre de tampons modifiable avec une carte en cours (3 tampons) : l'effet est annoncé avant d'enregistrer.
+  const seuil = p.getByLabel("Nombre de tampons pour le cadeau");
+  await seuil.fill("3");
+  await expect(p.getByTestId("effet-seuil")).toContainText("1 cadeau se débloque");
+  await expect(p.getByLabel("D’accord, débloquer ce cadeau")).not.toBeChecked();
+  await p.getByTestId("effet-seuil").evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  await shot(p, "c1b-effet-baisse", false);
+  await seuil.fill("10");
+  await expect(p.getByTestId("effet-seuil")).toContainText("il leur en faudra 10 au lieu de 8");
+  await shot(p, "c1c-effet-hausse", false);
   await p.getByLabel("Cadeau", { exact: true }).fill("Un cappuccino offert");
   await p.getByRole("button", { name: "Enregistrer ma carte" }).click();
-  await expect(p.getByText(/Carte enregistrée/)).toBeVisible();
+  await expect(p.getByText(/Carte enregistrée.*réimprimez-la/)).toBeVisible();
   await p.evaluate(() => window.scrollTo(0, 0));
   await shot(p, "c2-editeur-iphone", false);
   await p.getByRole("tab", { name: "Android" }).click();
@@ -65,7 +73,7 @@ test("le gérant personnalise sa carte et le client la voit", async ({ browser, 
   const client = await browser.newContext({ ...devices["iPhone 13"] });
   const c = await client.newPage();
   await c.goto(`/carte#k=${card.access_secret}`);
-  await expect(c.getByTestId("progress")).toContainText("3 / 8");
+  await expect(c.getByTestId("progress")).toContainText("3 / 10");
   await expect(c.locator(".p-logo")).toBeVisible();
   await expect(c.locator(".p-grid.photo")).toBeVisible();
   await shot(c, "c6-carte-client");
