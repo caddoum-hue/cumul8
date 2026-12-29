@@ -1,14 +1,17 @@
 import "server-only";
 import { notFound, redirect } from "next/navigation";
-import { currentUser } from "@/lib/supabase/server";
+import { accesPlateforme } from "@/lib/plateforme";
 
 /** Accès Sales (commercial actif) ou Admin (MFA). Chaque fonction en base revérifie. */
 export async function requireSales(next = "/sales") {
-  const { sb, user } = await currentUser();
+  const { sb, user, acces } = await accesPlateforme();
   if (!user) redirect(`/connexion?suite=${encodeURIComponent(next)}`);
-  const { data: access } = await sb.rpc("my_platform_access");
-  if (!access?.sales && !access?.admin) notFound();
-  return { sb, user, isAdmin: Boolean(access?.admin) };
+  if (!acces.sales && !acces.admin) {
+    // Administrateur dont la session n'a pas encore passé la vérification en deux étapes : on la lui demande.
+    if (acces.admin_flag) redirect("/controle");
+    notFound();
+  }
+  return { sb, user, isAdmin: acces.admin };
 }
 
 export const PROSPECT_COLUMNS =

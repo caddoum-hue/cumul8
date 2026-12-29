@@ -24,7 +24,7 @@ Côté comptes, le gérant répond (facultatif) à « Comment avez-vous connu Cu
 pré-remplie quand il arrive par un lien suivi, et un champ « code du commercial ou du partenaire » apparaît pour ces
 deux canaux. C'est ce qui sert pour les commissions. La politique de confidentialité le décrit.
 
-Tableau de bord : **/admin → Sources d'acquisition** (7 j, 30 j, 90 j, 1 an). Les comptes sont une cohorte : gérants
+Tableau de bord : **/controle/acquisition** (7 j, 30 j, 90 j, 1 an). Les comptes sont une cohorte : gérants
 inscrits sur la période et étapes qu'ils ont franchies à ce jour. Hors administrateurs, commerciaux, employés
 invités et établissements de démo. « Payant » = au moins une facture Stripe encaissée (webhook signé).
 

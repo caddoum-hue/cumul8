@@ -15,7 +15,7 @@ export function AcquisitionSection({ data, jours, erreur }: { data: Acquisition;
   const periodes = (
     <div className="row" style={{ gap: 6, marginBottom: 10 }}>
       {PERIODES.map((p) => (
-        <Link key={p} href={`/admin?jours=${p}#acquisition`} className={p === jours ? "btn" : "btn secondaire"}
+        <Link key={p} href={`/controle/acquisition?jours=${p}#acquisition`} className={p === jours ? "btn" : "btn secondaire"}
           style={{ minHeight: 32, padding: "2px 10px" }}>{p === 365 ? "1 an" : `${p} jours`}</Link>
       ))}
     </div>

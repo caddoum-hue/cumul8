@@ -13,6 +13,8 @@ export const STATUS_KEYS = STATUSES.map(([k]) => k) as [Status, ...Status[]];
 export const statusLabel = (s: string) => STATUSES.find(([k]) => k === s)?.[1] ?? s;
 /** Pas encore sollicité. */
 export const TO_CONTACT: string[] = ["nouveau", "a_rechercher", "a_contacter"];
+/** A répondu, ou est allé plus loin. */
+export const REPLIED: string[] = ["a_repondu", "interesse", "essai_gratuit", "carte_creee", "client_payant"];
 export const CLOSED: string[] = ["client_payant", "non_interesse", "ne_plus_contacter"];
 
 export const CONFIDENCE = {

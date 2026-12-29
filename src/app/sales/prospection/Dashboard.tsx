@@ -4,22 +4,21 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { pct } from "@/lib/crm";
 import {
-  ACTIVITIES, CONFIDENCE, LEVEL_CLASS, activityOf, leadActivity, mapsSearch, needsVisit, readyNow, rneRefused, scoreLead, statusLabel, STATUSES, type Lead,
+  ACTIVITIES, CONFIDENCE, LEVEL_CLASS, REPLIED, activityOf, leadActivity, mapsSearch, needsVisit, readyNow, rneRefused, scoreLead, statusLabel, STATUSES, type Lead,
 } from "@/lib/prospection";
 import { buildMessages, mailtoHref, messageFor, suggestedKey } from "@/lib/prospection/messages";
 import { CITIES, TRADES } from "@/lib/prospection/villes";
 import { findNewLeads, type DiscoverReport } from "./actions";
 import { copyAndOpen, frDate, instagramUrl, isDue, isUntouched, parisDay } from "./outils";
 
-const REPLIED = ["a_repondu", "interesse", "essai_gratuit", "carte_creee", "client_payant"];
 const plain = (s: string) => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 type Filters = { q: string; vue: string; ville: string; cp: string; secteur: string; statut: string; evenement: string; depuis: string; confiance: string; canal: string };
 const EMPTY: Filters = { q: "", vue: "", ville: "", cp: "", secteur: "", statut: "", evenement: "", depuis: "", confiance: "", canal: "" };
 
-export function Dashboard({ leads, now }: { leads: Lead[]; now: string }) {
+export function Dashboard({ leads, now, depart }: { leads: Lead[]; now: string; depart?: { vue: string; statut: string } }) {
   const date = useMemo(() => new Date(now), [now]);
   const today = parisDay(date);
-  const [f, setF] = useState<Filters>(EMPTY);
+  const [f, setF] = useState<Filters>({ ...EMPTY, ...depart });
   const [sort, setSort] = useState("score");
   const [copied, setCopied] = useState("");
   const set = (k: keyof Filters) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
