@@ -163,6 +163,25 @@ export async function reverseStamp(estId: string, eventId: number, reason: strin
   return syncWalletAfter(r);
 }
 
+export async function reversePaperImport(estId: string, eventId: number, reason: string, key: string): Promise<ActionResult<StaffCard>> {
+  const p = z.object({ est: uuid, ev: z.number().int().positive(), reason: z.string().trim().min(3).max(300), key: uuid })
+    .safeParse({ est: estId, ev: eventId, reason, key });
+  if (!p.success) return { ok: false, code: "invalid_input", error: "Indiquez un motif (3 caractères minimum)." };
+  const r = await call<StaffCard>("owner_reverse_paper_import", { p_est: p.data.est, p_event_id: p.data.ev, p_reason: p.data.reason, p_idempotency_key: p.data.key });
+  revalidatePath(`/manager/${estId}`, "layout");
+  return syncWalletAfter(r);
+}
+
+export async function setPaperImport(_: FormState, form: FormData): Promise<FormState> {
+  const est = uuid.safeParse(form.get("est"));
+  if (!est.success) return { error: frenchError("invalid_input") };
+  const enabled = form.get("enabled") === "on";
+  const r = await call("owner_set_paper_import", { p_est: est.data, p_enabled: enabled });
+  revalidatePath(`/manager/${est.data}`, "layout");
+  if (!r.ok) return { error: r.error };
+  return { ok: enabled ? "Activé : le bouton apparaît au comptoir." : "Désactivé : le bouton n’apparaît plus au comptoir." };
+}
+
 // --- Comptoir ---------------------------------------------------------------
 export async function lookupCard(estId: string, input: { scan?: string; code?: string }): Promise<ActionResult<StaffCard>> {
   if (!uuid.safeParse(estId).success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
@@ -185,6 +204,12 @@ export async function addStamp(estId: string, cardId: string, key: string, overr
     p_est: p.data.est, p_card_id: p.data.card, p_idempotency_key: p.data.key,
     p_cooldown_override: Boolean(override), p_reason: override?.reason ?? null,
   }));
+}
+
+export async function importPaper(estId: string, cardId: string, count: number, key: string): Promise<ActionResult<StaffCard>> {
+  const p = z.object({ est: uuid, card: uuid, count: z.number().int().min(1).max(49), key: uuid }).safeParse({ est: estId, card: cardId, count, key });
+  if (!p.success) return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
+  return syncWalletAfter(await call<StaffCard>("staff_import_paper", { p_est: p.data.est, p_card_id: p.data.card, p_count: p.data.count, p_idempotency_key: p.data.key }));
 }
 
 export async function redeemReward(estId: string, rewardId: string, key: string): Promise<ActionResult<StaffCard>> {

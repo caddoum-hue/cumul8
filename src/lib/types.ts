@@ -44,6 +44,8 @@ export type CardView = CardState & { establishment: PublicEstablishment; scan_to
 export type StaffCard = CardState & {
   card_id: string;
   can_stamp: boolean;
+  /** Les tampons d'une carte papier peuvent encore être repris sur cette carte (une seule fois). */
+  can_import_paper?: boolean;
   cooldown_remaining_seconds: number;
   replayed?: boolean;
   reward_earned?: boolean;

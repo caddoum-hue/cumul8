@@ -10,11 +10,11 @@ export const metadata: Metadata = { title: "Fiche client", robots: { index: fals
 type Detail = {
   card_ref: string; first_name?: string | null; created_at: string; revoked_at: string | null; stamp_balance: number; threshold: number;
   wallet: ("apple" | "google")[]; groups: string[];
-  events: { kind: "stamp" | "stamp_reversal" | "reward_redeemed"; created_at: string; reason: string | null; by?: string | null }[];
+  events: { kind: "stamp" | "stamp_reversal" | "reward_redeemed" | "paper_import" | "paper_import_reversal"; delta: number; created_at: string; reason: string | null; by?: string | null }[];
   messages: { kind: string; body: string; created_at: string }[];
 };
 const fmt = (d: string) => new Date(d).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "medium", timeStyle: "short" });
-const EVENT = { stamp: "Tampon", stamp_reversal: "Tampon annulé", reward_redeemed: "Cadeau remis" } as const;
+const EVENT = { stamp: "Tampon", stamp_reversal: "Tampon annulé", reward_redeemed: "Cadeau remis", paper_import: "Carte papier reprise", paper_import_reversal: "Reprise papier annulée" } as const;
 const MSG: Record<string, string> = { promo: "Message", cadeau: "Rappel cadeau", relance: "Relance", bienvenue: "Bienvenue", presque: "Plus qu’un tampon", anniversaire: "Anniversaire" };
 
 export default async function Page({ params }: { params: Promise<{ id: string; card: string }> }) {
@@ -41,7 +41,7 @@ export default async function Page({ params }: { params: Promise<{ id: string; c
         <h2>Historique</h2>
         {d.events.length === 0 ? <p className="muted">Pas encore de passage.</p> : (
           <ul className="liste-ok small" data-testid="cl-historique">
-            {d.events.map((e, i) => <li key={i}><strong>{EVENT[e.kind]}</strong> · {fmt(e.created_at)}{e.reason && ` · ${e.reason}`}{e.by && ` · comptoir : ${e.by}`}</li>)}
+            {d.events.map((e, i) => <li key={i}><strong>{EVENT[e.kind]}</strong>{e.kind === "paper_import" && ` (${e.delta} tampon${e.delta > 1 ? "s" : ""})`} · {fmt(e.created_at)}{e.reason && ` · ${e.reason}`}{e.by && ` · comptoir : ${e.by}`}</li>)}
           </ul>
         )}
       </section>

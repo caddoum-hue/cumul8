@@ -4,7 +4,7 @@ import { Ico } from "@/components/espace/Ico";
 import { Entete } from "@/components/espace/ui";
 import { SITE_URL } from "@/lib/env";
 import { dateLongue } from "@/lib/essai";
-import { updateEstablishment } from "../../actions";
+import { setPaperImport, updateEstablishment } from "../../actions";
 import { exigerGerant } from "../espace";
 import { ActivateButton } from "../OwnerWidgets";
 
@@ -35,6 +35,17 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <p className="small muted" style={{ marginTop: 14 }}>Le nom, le logo, les couleurs et la récompense se changent dans <Link href={`${base}/carte`}>Ma carte</Link>. L’adresse pour les notifications de proximité, dans <Link href={`${base}/campagnes?onglet=proximite`}>Campagnes</Link>.</p>
         </section>
         <div className="g-pile">
+          <section className="card" id="carte-papier">
+            <h2>Cartes papier</h2>
+            <p className="small muted">Un client a déjà des tampons sur votre ancienne carte ? Au comptoir, après le scan, touchez « Reprendre sa carte papier » et choisissez leur nombre. Une seule reprise par client.</p>
+            <FormAction action={setPaperImport} submit="Enregistrer ce choix" className="">
+              <input type="hidden" name="est" value={id} />
+              <label className="row" style={{ flexWrap: "nowrap", gap: 10 }}>
+                <input type="checkbox" name="enabled" defaultChecked={est.paper_import_enabled} style={{ width: 20, height: 20, flex: "none" }} />
+                <span>Permettre la reprise des cartes papier au comptoir</span>
+              </label>
+            </FormAction>
+          </section>
           <section className="card">
             <div className="g-titre-l"><h2>Statut</h2>{est.status === "active" ? <span className="tag ok">● Actif</span> : est.status === "draft" ? <span className="tag accent">Pas encore ouvert</span> : <span className="tag">Désactivé</span>}</div>
             {est.status === "draft" ? (

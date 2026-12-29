@@ -32,7 +32,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const [{ data, error }, a, { data: events }] = await Promise.all([
     sb.rpc("owner_dashboard", { p_est: id, p_from: f, p_to: t }),
     chargerAccueil(id),
-    sb.from("loyalty_events").select("id, card_id, kind, created_at, reason, reverses_event_id, cooldown_override").eq("establishment_id", id).order("id", { ascending: false }).limit(30),
+    sb.from("loyalty_events").select("id, card_id, kind, delta, created_at, reason, reverses_event_id, cooldown_override").eq("establishment_id", id).order("id", { ascending: false }).limit(30),
   ]);
   const s = data as Stats | null;
   const annules = new Set((events ?? []).filter((e) => e.reverses_event_id).map((e) => e.reverses_event_id));

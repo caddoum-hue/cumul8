@@ -3,6 +3,12 @@
 Dernière mise à jour : 15/12/2026 vers 9 h (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
 
+## Reprise des cartes papier (29/12/2026)
+
+- Au comptoir (gérant, employé, tablette), « Reprendre sa carte papier » ajoute d'un coup les tampons que le client avait sur sa carte papier. Une fois par client, au plus le nombre de tampons de la carte moins un.
+- Ce n'est pas un passage : ni statistiques, ni délai entre deux tampons. Annulable par le gérant dans Statistiques, bouton masquable dans Paramètres.
+- Migration `20261229040000_reprise_carte_papier.sql`, **à appliquer AVANT le déploiement** (compatible avec le site déjà en ligne). Tests : `tests/db/reprise-papier.test.ts`, `tests/e2e/reprise-papier.spec.ts`.
+
 ## Centre de contrôle de Kader (29/12/2026)
 
 - `/controle`, réservé à l'administrateur (vérification en deux étapes) : « À traiter », grands menus Prospection, Suivi des prospects, Commerciaux, Acquisition, Admin, et raccourcis vers les outils externes.

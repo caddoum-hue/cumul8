@@ -6,17 +6,18 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import jsQR from "jsqr";
 import type { StaffCard } from "@/lib/types";
 import "./scanner.css";
-import { addStamp, lookupCard, redeemReward, type ActionResult } from "../../actions";
+import { addStamp, importPaper, lookupCard, redeemReward, type ActionResult } from "../../actions";
 
 /** Actions du comptoir : par défaut celles du membre connecté ; la tablette en mode comptoir fournit les siennes (code employé). */
 export type ScannerApi = {
   lookup: (input: { scan?: string; code?: string }) => Promise<ActionResult<StaffCard>>;
   stamp: (cardId: string, key: string, override?: { reason: string }) => Promise<ActionResult<StaffCard>>;
+  importPaper: (cardId: string, count: number, key: string) => Promise<ActionResult<StaffCard>>;
   redeem: (rewardId: string, key: string) => Promise<ActionResult<StaffCard>>;
 };
 
 type Phase = "scan" | "busy" | "card" | "done";
-type Pending = { kind: "stamp" | "redeem"; key: string; rewardId?: string; override?: string } | null;
+type Pending = { kind: "stamp" | "redeem" | "papier"; key: string; rewardId?: string; override?: string; count?: number } | null;
 
 const NETWORK_ERROR = "Connexion impossible : rien n’a été enregistré. Vérifiez le réseau puis réessayez.";
 
@@ -25,6 +26,7 @@ export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onA
 }) {
   const doLookup = api?.lookup ?? ((input: { scan?: string; code?: string }) => lookupCard(estId, input));
   const doStamp = api?.stamp ?? ((cardId: string, key: string, override?: { reason: string }) => addStamp(estId, cardId, key, override));
+  const doImport = api?.importPaper ?? ((cardId: string, count: number, key: string) => importPaper(estId, cardId, count, key));
   const doRedeem = api?.redeem ?? ((rewardId: string, key: string) => redeemReward(estId, rewardId, key));
   const lookupRef = useRef(doLookup);
   useEffect(() => { lookupRef.current = doLookup; });
@@ -40,6 +42,7 @@ export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onA
   const [pending, setPending] = useState<Pending>(null); // action à rejouer avec la même clé en cas d'échec réseau
   const [cooldownBlocked, setCooldownBlocked] = useState(false);
   const [overrideReason, setOverrideReason] = useState("");
+  const [papier, setPapier] = useState<{ count: number | null } | null>(null); // reprise d'une carte papier : panneau ouvert
   const [boite, confirmer] = useConfirmer();
 
   const stopCamera = useCallback(() => {
@@ -114,12 +117,14 @@ export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onA
 
   const runAction = async (p: NonNullable<Pending>) => {
     if (!card) return;
-    setPending(p); setPhase("busy"); setError(null); onActivity?.();
+    setPending(p); setPhase("busy"); setError(null); setDone(null); onActivity?.();
     let r: ActionResult<StaffCard>;
     try {
       r = p.kind === "stamp"
         ? await doStamp(card.card_id, p.key, p.override ? { reason: p.override } : undefined)
-        : await doRedeem(p.rewardId!, p.key);
+        : p.kind === "papier"
+          ? await doImport(card.card_id, p.count!, p.key)
+          : await doRedeem(p.rewardId!, p.key);
     } catch {
       // Échec réseau : on garde la même clé pour que la nouvelle tentative ne crédite jamais deux fois.
       setError(NETWORK_ERROR); setPhase("card"); return;
@@ -132,7 +137,12 @@ export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onA
       return;
     }
     setPending(null); setCooldownBlocked(false); setOverrideReason("");
-    setCard(r.data);
+    setCard(r.data); setPapier(null);
+    if (p.kind === "papier") {
+      setDone(`${p.count} tampon${p.count! > 1 ? "s" : ""} repris${r.data.reward_earned ? `. Cadeau débloqué : ${r.data.reward_label} !` : ` : ${r.data.stamp_balance} / ${r.data.threshold}.`}`);
+      setPhase("card"); // l'achat du jour se tamponne juste après
+      return;
+    }
     if (p.kind === "stamp") {
       setDone(r.data.reward_earned
         ? `Tampon ajouté. Cadeau débloqué : ${r.data.reward_label} !`
@@ -143,7 +153,7 @@ export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onA
     setPhase("done");
   };
 
-  const next = () => { setCard(null); setDone(null); setError(null); setPending(null); setManual(""); setPhase("scan"); void startCamera(); };
+  const next = () => { setCard(null); setDone(null); setError(null); setPending(null); setManual(""); setPapier(null); setPhase("scan"); void startCamera(); };
 
   return (
     <div className="scn">
@@ -234,9 +244,48 @@ export function Scanner({ estId, estName, isOwner, api, kicker = "Comptoir", onA
               <p className="alert info">Programme inactif ou essai terminé : plus de nouveaux tampons. Les cadeaux déjà gagnés restent utilisables.</p>
             )
           )}
+          {phase !== "done" && card.can_import_paper && (papier ? (
+            <ReprisePapier card={card} count={papier.count} busy={phase === "busy"} retry={pending?.kind === "papier" && pending.count === papier.count}
+              onCount={(count) => setPapier({ count })} onClose={() => setPapier(null)}
+              onConfirm={(count) => void runAction(pending?.kind === "papier" && pending.count === count ? pending : { kind: "papier", key: crypto.randomUUID(), count })} />
+          ) : (
+            <button type="button" className="btn large secondaire" style={{ marginTop: 12 }} disabled={phase === "busy"} onClick={() => setPapier({ count: null })}>Reprendre sa carte papier</button>
+          ))}
           <button className={`btn large${phase === "done" ? "" : " secondaire"}`} style={{ marginTop: 12 }} onClick={next}>Client suivant</button>
         </section>
       )}
+    </div>
+  );
+}
+
+/** Choix du nombre de tampons à reprendre d'une carte papier (de 1 au seuil moins 1). */
+function ReprisePapier({ card, count, busy, retry, onCount, onClose, onConfirm }: {
+  card: StaffCard; count: number | null; busy: boolean; retry: boolean; onCount: (n: number) => void; onClose: () => void; onConfirm: (n: number) => void;
+}) {
+  const total = card.stamp_balance + (count ?? 0);
+  return (
+    <div className="scn-papier" data-testid="reprise-papier">
+      <div className="row" style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
+        <strong id="papier-titre">Combien de tampons sur sa carte papier ?</strong>
+        <button type="button" className="btn secondaire compact" disabled={busy} onClick={onClose}>Fermer</button>
+      </div>
+      <div className="scn-papier-choix" role="group" aria-labelledby="papier-titre">
+        {Array.from({ length: card.threshold - 1 }, (_, i) => i + 1).map((n) => (
+          <button key={n} type="button" aria-pressed={n === count} disabled={busy} onClick={() => onCount(n)}>{n}</button>
+        ))}
+      </div>
+      {count === null
+        ? <p className="small muted">Carte papier déjà pleine ? Remettez le cadeau directement, sans rien reprendre ici.</p>
+        : (
+          <>
+            <p className="small">{total >= card.threshold
+              ? <>Le cadeau sera débloqué, et la carte repartira à <strong>{total - card.threshold} / {card.threshold}</strong>.</>
+              : <>Sa carte passera à <strong>{total} / {card.threshold}</strong>.</>} Gardez ou barrez la carte papier : la reprise se fait une seule fois.</p>
+            <button type="button" className="btn large" disabled={busy} onClick={() => onConfirm(count)}>
+              {busy ? "Enregistrement…" : `${retry ? "Réessayer : reprendre" : "Reprendre"} ${count} tampon${count > 1 ? "s" : ""}`}
+            </button>
+          </>
+        )}
     </div>
   );
 }

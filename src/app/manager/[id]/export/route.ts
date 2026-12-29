@@ -25,11 +25,11 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
         count(c.id, "available"), count(c.id, "redeemed"), paris(c.last_stamp_at)]),
     );
   } else {
-    const { data: events } = await sb.from("loyalty_events").select("id, card_id, kind, created_at, reason, cooldown_override, reverses_event_id").eq("establishment_id", id).order("id");
+    const { data: events } = await sb.from("loyalty_events").select("id, card_id, kind, delta, created_at, reason, cooldown_override, reverses_event_id").eq("establishment_id", id).order("id");
     csv = toCsv(
-      ["mouvement", "date", "carte", "type", "annule_le_mouvement", "derogation_delai", "motif"],
+      ["mouvement", "date", "carte", "type", "annule_le_mouvement", "derogation_delai", "motif", "tampons"],
       (events ?? []).map((e) => [e.id, paris(e.created_at), e.card_id.replace(/-/g, "").slice(0, 6).toUpperCase(), e.kind,
-        e.reverses_event_id ?? "", e.cooldown_override ? "oui" : "non", e.reason ?? ""]),
+        e.reverses_event_id ?? "", e.cooldown_override ? "oui" : "non", e.reason ?? "", e.delta]),
     );
   }
   return new NextResponse(csv, {

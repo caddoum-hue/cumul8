@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useConfirmer } from "@/components/espace/Confirmer";
 import { Ico } from "@/components/espace/Ico";
-import { activateEstablishment, revokeInvitation, revokeMember, reverseStamp } from "../actions";
+import { activateEstablishment, revokeInvitation, revokeMember, reversePaperImport, reverseStamp } from "../actions";
 
 const fmt = (d: string) => new Date(d).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" });
 
@@ -70,8 +70,8 @@ export function TeamTable({ estId, me, members, invitations }: { estId: string; 
   );
 }
 
-type Ev = { id: number; card_id: string; kind: string; created_at: string; reason: string | null; reversed: boolean; cooldown_override: boolean };
-const LABEL: Record<string, string> = { stamp: "Tampon", stamp_reversal: "Annulation", reward_redeemed: "Cadeau utilisé" };
+type Ev = { id: number; card_id: string; kind: string; delta: number; created_at: string; reason: string | null; reversed: boolean; cooldown_override: boolean };
+const LABEL: Record<string, string> = { stamp: "Tampon", stamp_reversal: "Annulation", reward_redeemed: "Cadeau utilisé", paper_import: "Carte papier reprise", paper_import_reversal: "Reprise papier annulée" };
 
 export function EventsTable({ estId, events }: { estId: string; events: Ev[] }) {
   const [pending, start] = useTransition();
@@ -81,13 +81,14 @@ export function EventsTable({ estId, events }: { estId: string; events: Ev[] }) 
   const router = useRouter();
   if (events.length === 0) return <p className="muted">Aucun mouvement pour l’instant. Le premier apparaîtra dès votre premier scan.</p>;
   const reverse = async (ev: Ev) => {
-    const reason = await confirmer({ titre: "Annuler ce tampon ?", texte: "La carte du client est corrigée tout de suite. L’opération reste visible dans l’historique, avec votre motif.", oui: "Annuler le tampon", non: "Garder", danger: true,
-      champ: { label: "Motif de l’annulation", exemple: "Ex. : erreur de carte" } });
+    const papier = ev.kind === "paper_import";
+    const reason = await confirmer({ titre: papier ? `Annuler la reprise de ${ev.delta} tampon${ev.delta > 1 ? "s" : ""} ?` : "Annuler ce tampon ?", texte: "La carte du client est corrigée tout de suite. L’opération reste visible dans l’historique, avec votre motif.", oui: papier ? "Annuler la reprise" : "Annuler le tampon", non: "Garder", danger: true,
+      champ: { label: "Motif de l’annulation", exemple: papier ? "Ex. : 5 tampons au lieu de 6" : "Ex. : erreur de carte" } });
     if (!reason) return;
     const key = crypto.randomUUID();
     start(async () => {
-      const r = await reverseStamp(estId, ev.id, reason, key);
-      setMsg(r.ok ? { ok: true, text: "Tampon annulé et journalisé." } : { ok: false, text: r.error });
+      const r = await (papier ? reversePaperImport : reverseStamp)(estId, ev.id, reason, key);
+      setMsg(r.ok ? { ok: true, text: papier ? "Reprise annulée. Vous pouvez la refaire au comptoir avec le bon nombre." : "Tampon annulé et journalisé." } : { ok: false, text: r.error });
       router.refresh();
     });
   };
@@ -102,8 +103,8 @@ export function EventsTable({ estId, events }: { estId: string; events: Ev[] }) 
             <tr key={e.id}>
               <td>{fmt(e.created_at)}</td>
               <td className="small">{e.card_id.replace(/-/g, "").slice(0, 6).toUpperCase()}</td>
-              <td>{LABEL[e.kind] ?? e.kind}{e.cooldown_override && " (dérogation)"}{e.reason && <span className="small muted"> · {e.reason}</span>}</td>
-              <td>{e.kind === "stamp" && !e.reversed && (
+              <td>{LABEL[e.kind] ?? e.kind}{e.kind === "paper_import" && ` (${e.delta} tampon${e.delta > 1 ? "s" : ""})`}{e.cooldown_override && " (dérogation)"}{e.reason && <span className="small muted"> · {e.reason}</span>}</td>
+              <td>{(e.kind === "stamp" || e.kind === "paper_import") && !e.reversed && (
                 <button className="btn secondaire compact" disabled={pending} onClick={() => void reverse(e)}>Annuler</button>)}
                 {e.reversed && <span className="tag">Annulé</span>}</td>
             </tr>
