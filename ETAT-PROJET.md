@@ -3,6 +3,13 @@
 Dernière mise à jour : 15/12/2026 vers 9 h (Paris). Tranches 1, 2 et 3 sur `main`. **En ligne** sur Vercel + Supabase (plans gratuits), voir « Mise en ligne » ci-dessous.
 Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle dans ce fichier.
 
+## Centre de contrôle de Kader (29/12/2026)
+
+- `/controle`, réservé à l'administrateur (vérification en deux étapes) : « À traiter », grands menus Prospection, Suivi des prospects, Commerciaux, Acquisition, Admin, et raccourcis vers les outils externes.
+- Le menu reste affiché sur `/sales` et `/admin` pour l'administrateur ; un commercial garde l'espace Sales habituel.
+- Sources d'acquisition et test A/B déplacés de `/admin` vers `/controle/acquisition` ; rôles commerciaux vers `/controle/commerciaux`.
+- Aucune migration, aucune nouvelle donnée : uniquement les fonctions existantes. Tests : `tests/e2e/admin.spec.ts`.
+
 ## Prénom facultatif à la création de la carte (27/12/2026)
 
 - Après « Créer ma carte », le client peut donner son prénom ou toucher « Passer » (`src/app/e/[slug]/FirstNameStep.tsx`), puis voit son code de récupération. Le gérant voit le prénom dans « Mes clients » et la fiche client, jamais l'anniversaire.

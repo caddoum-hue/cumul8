@@ -1,7 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { assignDemoRequest, revokeSales, setEstablishmentStatus } from "./actions";
+import { assignDemoRequest, setEstablishmentStatus } from "./actions";
 
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }) : "–");
 
@@ -66,20 +66,5 @@ export function DemoRequests({ rows, sales }: { rows: Req[]; sales: Sales[] }) {
           </tr>))}</tbody>
       </table>
     </>
-  );
-}
-
-export function SalesTable({ rows }: { rows: Sales[] }) {
-  const [pending, start] = useTransition();
-  const router = useRouter();
-  if (rows.length === 0) return <p className="muted">Aucun commercial.</p>;
-  return (
-    <table>
-      <thead><tr><th>Commercial</th><th>Prospects</th><th>Statut</th><th /></tr></thead>
-      <tbody>{rows.map((s) => (
-        <tr key={s.user_id}><td>{s.email}</td><td>{s.prospects}</td><td>{s.revoked_at ? "Révoqué" : "Actif"}</td>
-          <td>{!s.revoked_at && <button className="btn danger" style={{ minHeight: 34, padding: "2px 10px" }} disabled={pending}
-            onClick={() => start(async () => { await revokeSales(s.user_id); router.refresh(); })}>Révoquer</button>}</td></tr>))}</tbody>
-    </table>
   );
 }

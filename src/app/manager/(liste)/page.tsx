@@ -26,8 +26,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ l
 
   const acces = interne && (
     <div className="g-entete-actions">
-      {access?.admin_flag && <Link className="btn secondaire" href="/admin">Espace Admin</Link>}
-      {access?.sales && <Link className="btn secondaire" href="/sales">Espace Sales</Link>}
+      {access?.admin_flag && <Link className="btn" href="/controle">Centre de contrôle</Link>}
+      {access?.sales && !access.admin_flag && <Link className="btn secondaire" href="/sales">Espace Sales</Link>}
     </div>
   );
 

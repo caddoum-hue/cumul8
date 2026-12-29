@@ -11,6 +11,7 @@ async function call(fn: string, args: Record<string, unknown>): Promise<R> {
   const sb = await supabaseServer();
   const { error } = await sb.rpc(fn, args);
   revalidatePath("/admin");
+  revalidatePath("/controle", "layout");
   return error ? { ok: false, error: frenchError(errorCode(error.message)) } : { ok: true };
 }
 
@@ -35,6 +36,7 @@ export async function mfaVerify(factorId: string | null, code: string): Promise<
   const { error } = await sb.auth.mfa.challengeAndVerify({ factorId: id, code });
   if (error) return { ok: false, error: "Code incorrect ou expiré." };
   revalidatePath("/admin");
+  revalidatePath("/controle", "layout");
   return { ok: true };
 }
 
