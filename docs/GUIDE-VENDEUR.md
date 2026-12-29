@@ -8,6 +8,8 @@
 3. Vérifiez l'achat, puis touchez **Achat confirmé : ajouter 1 tampon**.
 4. Le message vert confirme : « Tampon ajouté : 5 / 8 ». Touchez **Client suivant**.
 
+**Le client a une carte papier entamée** : après le scan, touchez **Reprendre sa carte papier**, choisissez le nombre de tampons, puis confirmez. Gardez ou barrez la carte papier : la reprise se fait une seule fois par client. Ajoutez ensuite le tampon de l'achat du jour. Si la carte papier est déjà pleine, remettez simplement le cadeau.
+
 **Le client a un cadeau** : la carte affiche « Cadeau disponible ». Touchez **Remettre le cadeau** et confirmez *seulement au moment où vous le remettez*. Un cadeau ne peut être utilisé qu'une fois.
 
 **Le scan ne marche pas** (caméra refusée, écran abîmé) : le client touche « Afficher un code » sur sa carte et vous donne 6 chiffres. Saisissez-les dans **Code à 6 chiffres**, puis **Valider**. Le code est valable 3 minutes.

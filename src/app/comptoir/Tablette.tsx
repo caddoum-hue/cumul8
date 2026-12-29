@@ -1,7 +1,7 @@
 "use client";
 import { useActionState, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Scanner, type ScannerApi } from "@/app/manager/[id]/scan/Scanner";
-import { checkPin, counterLookup, counterRedeem, counterStamp, forgetCounter, pairCounter } from "./actions";
+import { checkPin, counterImportPaper, counterLookup, counterRedeem, counterStamp, forgetCounter, pairCounter } from "./actions";
 
 const VEILLE_MS = 2 * 60_000; // sans activité, la tablette redemande le code
 
@@ -73,6 +73,7 @@ export function Tablette({ estId, estName, deviceLabel, staffCount }: { estId: s
     return {
       lookup: async (input) => watch(await counterLookup(staff.pin, input)),
       stamp: async (cardId, key) => watch(await counterStamp(staff.pin, cardId, key)),
+      importPaper: async (cardId, count, key) => watch(await counterImportPaper(staff.pin, cardId, count, key)),
       redeem: async (rewardId, key) => watch(await counterRedeem(staff.pin, rewardId, key)),
     };
   }, [staff, lock]);

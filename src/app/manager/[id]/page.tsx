@@ -15,6 +15,7 @@ import { chargerAccueil, exigerGerant, joursDepuis } from "./espace";
 
 const EVT: Record<string, { label: string; ico: NomIco }> = {
   stamp: { label: "Tampon ajouté", ico: "tampon" }, stamp_reversal: { label: "Tampon annulé", ico: "retour" }, reward_redeemed: { label: "Récompense remise", ico: "cadeau" },
+  paper_import: { label: "Carte papier reprise", ico: "tampon" }, paper_import_reversal: { label: "Reprise papier annulée", ico: "retour" },
 };
 const quand = (iso: string) => {
   const j = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris" }).format(d);

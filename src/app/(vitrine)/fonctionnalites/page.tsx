@@ -113,7 +113,7 @@ export default function Fonctionnalites() {
             <div>
               <h3>Un scan, un tampon.</h3>
               <p>Votre équipe ouvre le scanner sur le téléphone ou la tablette de la boutique et vise la carte du client. Elle confirme l’achat : le tampon s’ajoute en direct sur la carte.</p>
-              <Liste items={[N.modeComptoir ? "Mode comptoir : une tablette partagée, un code à 4 chiffres par employé, chaque tampon attribué à son auteur" : "Toute votre équipe au comptoir, chacun avec son accès", ...(N.modeComptoir ? ["La tablette du comptoir n’ouvre jamais votre espace gérant", "N’importe quelle tablette ou téléphone avec caméra (non fourni)"] : []), "Protection contre le double tampon, annulation possible", "Saisie du code si l’appareil photo ne lit pas la carte"]} />
+              <Liste items={[N.modeComptoir ? "Mode comptoir : une tablette partagée, un code à 4 chiffres par employé, chaque tampon attribué à son auteur" : "Toute votre équipe au comptoir, chacun avec son accès", ...(N.modeComptoir ? ["La tablette du comptoir n’ouvre jamais votre espace gérant", "N’importe quelle tablette ou téléphone avec caméra (non fourni)"] : []), "Vos clients gardent les tampons de leur ancienne carte papier : vous les reprenez au comptoir en quelques secondes", "Protection contre le double tampon, annulation possible", "Saisie du code si l’appareil photo ne lit pas la carte"]} />
             </div>
             <div className="v-bloc-vis"><Capture src="/vitrine/tampon.webp" alt="Écran du scanner Cumul8 : tampon ajouté" w={600} h={677} /></div>
           </div>

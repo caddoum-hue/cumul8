@@ -80,6 +80,13 @@ export async function counterStamp(pin: string, cardId: string, key: string): Pr
   return syncAfter(await rpc<StaffCard>("counter_add_stamp", { p_pin: pin, p_card_id: cardId, p_idempotency_key: key }));
 }
 
+export async function counterImportPaper(pin: string, cardId: string, count: number, key: string): Promise<ActionResult<StaffCard>> {
+  if (!PIN.test(pin) || !uuid.safeParse(cardId).success || !uuid.safeParse(key).success || !Number.isInteger(count) || count < 1 || count > 49) {
+    return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
+  }
+  return syncAfter(await rpc<StaffCard>("counter_import_paper", { p_pin: pin, p_card_id: cardId, p_count: count, p_idempotency_key: key }));
+}
+
 export async function counterRedeem(pin: string, rewardId: string, key: string): Promise<ActionResult<StaffCard>> {
   if (!PIN.test(pin) || !uuid.safeParse(rewardId).success || !uuid.safeParse(key).success) {
     return { ok: false, code: "invalid_input", error: frenchError("invalid_input") };
