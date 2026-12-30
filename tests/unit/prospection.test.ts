@@ -65,6 +65,13 @@ describe("messages", () => {
     expect(suggestedKey(lead({ contact_count: 1 }), "dm", now)).toBe("relance_4");
     expect(new Set(["Aa", "Ab", "Ac", "Ad"].map((business_name) => suggestedKey(lead({ business_name }), "dm", now))).size).toBeGreaterThan(2);
   });
+  it("mise sur le bénéfice : jamais de carte à montrer, lien d'essai suivi dès la relance", () => {
+    for (const activity of Object.keys(ACTIVITIES)) {
+      const m = buildMessages(lead({ activity }), now);
+      expect(Object.values(m).join("\n")).not.toMatch(/ressembler|montr(e|er|ions) |maquette|visuel/i);
+      expect(m.relance_4).toContain("utm_source=instagram&utm_medium=dm&utm_campaign=prospection");
+    }
+  });
   it("garde la version modifiée, prépare un mailto complet et s'arrête après deux relances", () => {
     expect(messageFor(lead({ messages: { dm_a: "Le mien" } }), "dm_a", now)).toBe("Le mien");
     const u = new URL(mailtoHref("a+b@exemple.fr", "Objet & test", "Ligne 1\nÉté ?"));
