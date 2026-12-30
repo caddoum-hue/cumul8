@@ -91,7 +91,7 @@ export default function Fonctionnalites() {
             <div>
               <h3>Dans le Wallet. Sans appli.</h3>
               <p>Votre client scanne le QR code du comptoir : sa carte s’ouvre dans le navigateur. Il peut l’ajouter à Apple Wallet ou Google Wallet, déjà présents sur son téléphone.</p>
-              <Liste items={["Aucun compte, aucun mot de passe pour le client", N.anniversaire ? "Rien d’obligatoire : prénom, email, téléphone et anniversaire restent facultatifs" : "Aucun nom ni téléphone demandé pour créer la carte", "Un code de récupération en cas de changement de téléphone"]} />
+              <Liste items={["Aucun compte, aucun mot de passe pour le client", N.anniversaire ? "Seul le prénom est demandé : email, téléphone et anniversaire restent facultatifs" : "Aucun nom ni téléphone demandé pour créer la carte", "Un code de récupération en cas de changement de téléphone"]} />
             </div>
             <div className="v-bloc-vis"><Capture src="/vitrine/carte-client.webp" alt="Carte client Cumul8 dans le navigateur" w={600} h={1026} /></div>
           </div>
@@ -155,8 +155,8 @@ export default function Fonctionnalites() {
             <div className="v-bloc">
               <div>
                 <h3>Pensez à leur anniversaire.</h3>
-                <p>Vos clients peuvent indiquer leur prénom et leur date d’anniversaire, s’ils le souhaitent. Activez le message d’anniversaire : il annonce le cadeau que vous avez choisi.</p>
-                <Liste items={["Désactivé par défaut : vous l’activez et choisissez le cadeau annoncé", "Prénom et date facultatifs, saisis par le client et supprimables à tout moment", "Jour et mois seulement, jamais l’année", "Ces informations restent privées : même vous ne les voyez pas"]} />
+                <p>Vos clients peuvent indiquer leur date d’anniversaire, s’ils le souhaitent. Activez le message d’anniversaire : il annonce le cadeau que vous avez choisi.</p>
+                <Liste items={["Désactivé par défaut : vous l’activez et choisissez le cadeau annoncé", "Date facultative, saisie par le client et supprimable à tout moment", "Jour et mois seulement, jamais l’année", "La date reste privée : même vous ne la voyez pas"]} />
               </div>
               <div className="v-bloc-vis">
                 <Telephone heure="10:00" label="Exemple de message d’anniversaire d’un commerce fictif">
@@ -211,7 +211,7 @@ export default function Fonctionnalites() {
               <div>
                 <h3>{N.aujourdhui ? "Chaque jour, l’essentiel." : "Vos clients, par groupe."}</h3>
                 <p>{N.aujourdhui ? "Le tableau « Aujourd’hui » compare vos passages du jour au même jour des semaines précédentes, et vous propose quoi faire ensuite." : "Retrouvez vos cartes rangées par groupe pour savoir à qui parler."}</p>
-                <Liste items={[...(N.aujourdhui ? ["Actions conseillées : clients proches du cadeau, absents, cadeaux oubliés"] : []), ...(N.espaceClients ? ["Espace Clients : nouveaux, réguliers, absents, proches du cadeau, cadeau à récupérer", "Une fiche par carte : passages, tampons, cadeaux", "Prénom, email et téléphone si le client les a donnés, jamais son anniversaire"] : [])]} />
+                <Liste items={[...(N.aujourdhui ? ["Actions conseillées : clients proches du cadeau, absents, cadeaux oubliés"] : []), ...(N.espaceClients ? ["Espace Clients : nouveaux, réguliers, absents, proches du cadeau, cadeau à récupérer", "Une fiche par carte : passages, tampons, cadeaux", "Le prénom du client, son email et son téléphone s’il les a donnés, jamais son anniversaire"] : [])]} />
               </div>
               <div className="v-bloc-vis">
                 <div className="v-auj" role="img" aria-label="Illustration du tableau Aujourd’hui, chiffres fictifs">

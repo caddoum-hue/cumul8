@@ -7,8 +7,8 @@ import { deleteProfile, saveProfile, type CardProfile } from "../actions";
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
 /**
- * Prénom, email, téléphone (visibles par le commerce) et date d'anniversaire (jamais montrée), facultatifs.
- * Tout sauf l'anniversaire est aussi proposé juste après la création de la carte (FirstNameStep).
+ * Prénom (obligatoire), email et téléphone (visibles par le commerce), date d'anniversaire (jamais montrée).
+ * Tout sauf l'anniversaire est aussi demandé à la création de la carte (FirstNameStep).
  */
 export function ProfileForm({ slug, name, initial }: { slug: string; name: string; initial: CardProfile | null }) {
   const [profile, setProfile] = useState(initial);
@@ -56,7 +56,7 @@ export function ProfileForm({ slug, name, initial }: { slug: string; name: strin
           <p className="small" style={{ marginTop: 0 }}>
             {summary
               ? <>Enregistré : <strong>{summary}</strong>.{!profile?.birth_day && <> Ajoutez votre date d’anniversaire et {name} pourra vous le souhaiter, parfois avec une surprise.</>}</>
-              : <>Facultatif : donnez votre prénom et votre date d’anniversaire, et {name} pourra vous souhaiter votre anniversaire, parfois avec une surprise.</>}
+              : <>Donnez votre prénom et votre date d’anniversaire, et {name} pourra vous souhaiter votre anniversaire, parfois avec une surprise.</>}
           </p>
           <div className="row">
             <button className="btn secondaire" onClick={() => { setOpen(true); setMsg(null); }}>{profile ? "Modifier" : "Ajouter"}</button>
@@ -66,8 +66,8 @@ export function ProfileForm({ slug, name, initial }: { slug: string; name: strin
       )}
       {open && (
         <form onSubmit={save}>
-          <label htmlFor="pf-first">Prénom (facultatif)</label>
-          <input id="pf-first" autoComplete="given-name" maxLength={40} value={first} onChange={(e) => setFirst(e.target.value)} />
+          <label htmlFor="pf-first">Prénom</label>
+          <input id="pf-first" required autoComplete="given-name" maxLength={40} value={first} onChange={(e) => setFirst(e.target.value)} />
           <Coordonnees prefixe="pf" name={name} value={contact} onChange={setContact} />
           <p className="small" style={{ margin: "14px 0 0" }}><strong>Votre anniversaire (facultatif)</strong></p>
           <div className="profil-dates">

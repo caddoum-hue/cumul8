@@ -1,13 +1,13 @@
 import { test, expect, devices, type Page } from "@playwright/test";
-import { newEstablishment, newUser } from "../db/helpers";
+import { newEstablishment, newUser, sql } from "../db/helpers";
 
-// Prénom facultatif juste après la création de la carte, visible par le gérant.
+// Prénom obligatoire à la création de la carte, visible par le gérant.
 // Captures à la demande : CAPTURES_DIR=… npx playwright test prenom
 const out = process.env.CAPTURES_DIR;
 const shot = async (p: Page, name: string) => { if (out) await p.screenshot({ path: `${out}/${name}.png` }); };
 const noOverflow = (p: Page) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
-test("le client donne son prénom ou passe, le gérant voit le prénom", async ({ browser }) => {
+test("le client donne son prénom (obligatoire), le gérant voit le prénom", async ({ browser }) => {
   const owner = await newUser("prenom");
   const est = await newEstablishment(owner.client, { threshold: 6, cooldown: 0 });
   const client = async () => {
@@ -18,29 +18,33 @@ test("le client donne son prénom ou passe, le gérant voit le prénom", async (
     return p;
   };
 
-  // Passer : aucun prénom, le code de récupération s'affiche.
+  // Sans prénom : bouton inactif, aucune carte créée en quittant la page.
   const a = await client();
-  await a.getByRole("button", { name: "Passer" }).click();
-  await expect(a.getByTestId("recovery-code")).toBeVisible();
+  await expect(a.getByRole("button", { name: "Passer" })).toHaveCount(0);
+  await expect(a.getByRole("button", { name: "Valider et créer ma carte" })).toBeDisabled();
+  await a.reload();
+  await expect(a.getByRole("button", { name: "Créer ma carte" })).toBeVisible();
+  expect(await sql("select id from public.cards where establishment_id=$1", [est.id])).toHaveLength(0);
   await a.context().close();
 
   // Prénom refusé puis accepté.
   const b = await client();
   await b.getByTestId("etape-prenom").scrollIntoViewIfNeeded();
-  await b.getByLabel("Votre prénom (facultatif)").fill("123");
-  await b.getByRole("button", { name: "Continuer" }).click();
+  await b.getByLabel("Votre prénom").fill("123");
+  await b.getByRole("button", { name: "Valider et créer ma carte" }).click();
   await expect(b.getByText(/lettres uniquement/)).toBeVisible();
-  await b.getByLabel("Votre prénom (facultatif)").fill("Aïcha");
+  await b.getByLabel("Votre prénom").fill("Aïcha");
   await expect(b.getByRole("checkbox")).toHaveCount(0);
   await b.getByLabel("Email (facultatif)").fill("aicha@mail.fr");
   await b.getByLabel("Téléphone (facultatif)", { exact: true }).fill("06 12 34 56 78");
   await expect(b.getByRole("checkbox")).not.toBeChecked();
   await shot(b, "1-etape-coordonnees");
   expect(await noOverflow(b)).toBe(true);
-  await expect(b.getByRole("button", { name: "Continuer" })).toBeEnabled();
-  await b.getByRole("button", { name: "Continuer" }).click();
+  await expect(b.getByRole("button", { name: "Valider et créer ma carte" })).toBeEnabled();
+  await b.getByRole("button", { name: "Valider et créer ma carte" }).click();
   await expect(b.getByText("Merci Aïcha, votre carte est prête.")).toBeVisible();
   await expect(b.getByTestId("recovery-code")).toBeVisible();
+  expect(await sql("select id from public.cards where establishment_id=$1", [est.id])).toHaveLength(1);
   await shot(b, "2-merci-et-code");
   await b.getByRole("button", { name: /voir ma carte/ }).click();
   await expect(b.getByTestId("profil")).toContainText("Aïcha");
@@ -48,7 +52,7 @@ test("le client donne son prénom ou passe, le gérant voit le prénom", async (
   // Ajouter l'anniversaire ensuite garde le prénom.
   const profil = b.getByTestId("profil");
   await profil.getByRole("button", { name: "Modifier" }).click();
-  await expect(profil.getByLabel("Prénom (facultatif)")).toHaveValue("Aïcha");
+  await expect(profil.getByLabel("Prénom", { exact: true })).toHaveValue("Aïcha");
   await profil.getByLabel("Jour").selectOption("14");
   await profil.getByLabel("Mois").selectOption("3");
   await expect(profil.getByLabel("Email (facultatif)")).toHaveValue("aicha@mail.fr");
@@ -58,7 +62,7 @@ test("le client donne son prénom ou passe, le gérant voit le prénom", async (
 
   if (out) {
     const c = await client();
-    await c.getByLabel("Votre prénom (facultatif)").fill("Aïcha");
+    await c.getByLabel("Votre prénom").fill("Aïcha");
     await c.getByTestId("etape-prenom").scrollIntoViewIfNeeded();
     await shot(c, "1-etape-prenom");
     await c.context().close();

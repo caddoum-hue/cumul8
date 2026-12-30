@@ -11,7 +11,7 @@ export const NOUVEAUTES = {
   suiviRetours: true,
   /** Lien « Laisser un avis Google » sur la carte (jamais récompensé, jamais lié à un jeu). */
   avisGoogle: true,
-  /** Prénom et date d'anniversaire facultatifs, message d'anniversaire activable par le commerçant. */
+  /** Date d'anniversaire facultative, message d'anniversaire activable par le commerçant. */
   anniversaire: true,
   /** Carte affichée sur l'écran verrouillé près du commerce (champ locations des pass Wallet). Livré et testé (PR 27) : 1 adresse par établissement, jamais garanti. */
   proximite: true,

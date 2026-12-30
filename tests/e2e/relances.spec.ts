@@ -67,7 +67,7 @@ test("le gérant règle ses relances et le client donne son anniversaire", async
   await expect(cp).toHaveURL(new RegExp(`/e/${est.slug}/carte`));
   await expect(cp.getByTestId("avis-google")).toHaveAttribute("href", "https://g.page/r/CQx-test/review");
   await cp.getByTestId("profil").getByRole("button", { name: "Ajouter" }).click();
-  await cp.getByLabel("Prénom (facultatif)").fill("Léa");
+  await cp.getByLabel("Prénom", { exact: true }).fill("Léa");
   await cp.getByLabel("Jour").selectOption("14");
   await cp.getByLabel("Mois").selectOption("3");
   await cp.getByTestId("profil").scrollIntoViewIfNeeded();
