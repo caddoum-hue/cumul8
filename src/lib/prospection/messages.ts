@@ -3,6 +3,8 @@ import { activityOf, leadActivity, type Lead } from ".";
 import { ANGLES, ANGLE_KEYS, SOLUTION, anglesFor, painOf, type Angle } from "./galeres";
 
 export const SITE = "https://getcumul8.com/";
+/** Lien d'essai des relances, compté à part dans la mesure d'acquisition. Jamais dans un premier DM. */
+export const ESSAI = `${SITE}?utm_source=instagram&utm_medium=dm&utm_campaign=prospection`;
 export const CONTACT = "contact@getcumul8.com";
 const SIGNATURE = `L'équipe Cumul8\n${SITE}\n${CONTACT}`;
 
@@ -83,16 +85,16 @@ export function buildMessages(l: Input, now = new Date()): Record<MessageKey, st
   return {
     // DM : une galère, une seule question, qui nous sommes, comment refuser. Aucun lien.
     ...perAngle("dm", (a) => `${hello} ${congrats}${pain(a).join(" ")}\n\nNous sommes Cumul8, la carte de fidélité qui reste dans le téléphone de vos clients, sans application. ${out}`),
-    ...perAngle("email", (a) => mail(`${congrats}${pain(a)[0]}\n\n${SOLUTION[a](reward)}\n\nL'essai dure 30 jours, gratuit et sans carte bancaire. Voulez-vous voir à quoi ressemblerait votre carte ?`)),
+    ...perAngle("email", (a) => mail(`${congrats}${pain(a)[0]}\n\n${SOLUTION[a](reward)}\n\nL'essai dure 30 jours, gratuit et sans carte bancaire. Est-ce que ça pourrait vous être utile ?`)),
     dm_a: `${hello} ${q}`,
     dm_b: `${hello} ${congrats}Nous sommes Cumul8, une carte de fidélité qui se range dans le téléphone de vos clients, sans application à télécharger. Est-ce que ça pourrait vous intéresser ? ${out}`,
-    dm_c: `${hello} ${congrats}Avec Cumul8, vos clients gardent leur carte de fidélité dans leur téléphone, avec la récompense de votre choix (par exemple ${reward}). L'essai dure 30 jours, gratuit et sans carte bancaire. On vous montre à quoi ressemblerait la vôtre ? ${out}`,
+    dm_c: `${hello} ${congrats}Avec Cumul8, vos clients ont une raison de revenir : ils cumulent leurs passages sur leur téléphone, avec la récompense de votre choix (par exemple ${reward}). L'essai dure 30 jours, gratuit et sans carte bancaire. Est-ce que ça pourrait vous être utile ? ${out}`,
     email_objet: canCongratulate(l, now) ? "Vos premiers clients, et leur deuxième visite" : "Une question sur vos clients réguliers",
     email_a: mail(`${congrats}${short}\n\nNous avons créé Cumul8, une carte de fidélité directement sur le téléphone de vos clients, sans application à télécharger. Si le sujet vous parle, répondez à cet email et nous vous expliquons en deux minutes.`),
     email_b: mail(`${congrats}Cumul8 remplace la carte de fidélité en papier par une carte sur le téléphone de vos clients :\n\n- elle s'ajoute à Apple Wallet ou Google Wallet, sans application à télécharger ;\n- vous choisissez la récompense, par exemple ${reward} ;\n- des relances automatiques rappellent leur carte aux clients qui l'ont ajoutée.\n\nEst-ce que ça pourrait vous être utile ?`),
-    email_c: mail(`${congrats}Vous pouvez créer vous-même la carte de fidélité de votre commerce en quelques minutes et la tester gratuitement pendant 30 jours, sans carte bancaire.\n\nVos clients la gardent dans leur téléphone, sans application, et vous choisissez la récompense (par exemple ${reward}).\n\nVoulez-vous que nous vous montrions à quoi elle ressemblerait pour vous ?`),
+    email_c: mail(`${congrats}Vous pouvez créer vous-même la carte de fidélité de votre commerce en quelques minutes et la tester gratuitement pendant 30 jours, sans carte bancaire.\n\nVos clients la gardent dans leur téléphone, sans application, et vous choisissez la récompense (par exemple ${reward}).\n\nEst-ce que ça pourrait vous aider à faire revenir vos clients plus souvent ?`),
     facebook: `${hello} ${q}\n\nL'équipe Cumul8, la carte de fidélité sur téléphone. ${out}`,
-    relance_4: `Bonjour, je me permets de revenir vers vous. Cumul8 permet à vos clients d'avoir leur carte de fidélité dans leur téléphone, sans application. Voulez-vous voir à quoi ressemblerait la vôtre ? ${out}`,
+    relance_4: `Bonjour, je me permets de revenir vers vous. Avec Cumul8, vos clients cumulent leurs passages sur leur téléphone, sans application, et vous pouvez envoyer un petit message à ceux qui ont ajouté la carte à leur Wallet pour les faire revenir. C'est gratuit 30 jours, sans carte bancaire : ${ESSAI}\n\n${out}`,
     relance_10: "Bonjour, dernier petit message de notre part. Si la fidélité de vos clients devient un sujet, l'essai de Cumul8 est gratuit pendant 30 jours, sans carte bancaire. Nous ne vous relancerons plus. Belle continuation à toute l'équipe !",
     rep_papier: `Merci pour votre retour ! La carte papier marche bien, son défaut c'est surtout qu'elle s'oublie ou se perd. Avec Cumul8, c'est le même principe de tampons, mais dans le téléphone du client, sans application. Voulez-vous essayer gratuitement pendant 30 jours, à côté de votre carte actuelle ?`,
     rep_aucun: `Merci pour votre réponse ! Cumul8 est une carte à tampons sur le téléphone de vos clients : vous choisissez la récompense (par exemple ${reward}), ils la gardent sans application. La création prend quelques minutes et l'essai est gratuit 30 jours, sans carte bancaire : ${SITE}`,
