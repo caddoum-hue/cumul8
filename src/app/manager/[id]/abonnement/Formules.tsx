@@ -4,7 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { Ico } from "@/components/espace/Ico";
 import { openPortal, startCheckout } from "../../billing-actions";
 
-export function BoutonFormule({ estId, plan, label, fort }: { estId: string; plan: "monthly" | "yearly"; label: string; fort?: boolean }) {
+export function BoutonFormule({ estId, plan, label, fort }: { estId: string; plan: "monthly" | "yearly" | "reserve"; label: string; fort?: boolean }) {
   const [state, action, pending] = useActionState(startCheckout, undefined);
   return (
     <form action={action}>

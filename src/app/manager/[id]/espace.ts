@@ -3,6 +3,7 @@ import { cache } from "react";
 import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 import type { Accueil } from "@/lib/demarrage";
+import { lireOffre } from "@/lib/billing/offre";
 import { billingConfig } from "@/lib/billing/server";
 import type { SituationEssai } from "@/lib/essai";
 
@@ -43,6 +44,9 @@ export const chargerAbonnement = cache(async (id: string): Promise<Abonnement | 
   const { data } = await sb.from("billing_subscriptions").select("plan, stripe_status, current_period_end, cancel_at_period_end").eq("establishment_id", id).maybeSingle();
   return data as Abonnement | null;
 });
+
+/** Tarif annuel réservé à cet établissement (centimes), ou null. */
+export const chargerOffre = cache(async (id: string) => lireOffre((await chargerMembre(id)).sb, id));
 
 export async function situationEssai(id: string): Promise<SituationEssai | null> {
   const [{ est }, a] = await Promise.all([chargerMembre(id), chargerAccueil(id)]);

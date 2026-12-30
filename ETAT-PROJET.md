@@ -13,6 +13,7 @@ Destiné à Kader et à la revue produit. Aucun secret ni donnée personnelle da
 ## Prénom facultatif à la création de la carte (27/12/2026)
 
 - Après « Créer ma carte », le client peut donner son prénom ou toucher « Passer » (`src/app/e/[slug]/FirstNameStep.tsx`), puis voit son code de récupération. Le gérant voit le prénom dans « Mes clients » et la fiche client, jamais l'anniversaire.
+- 30/12, PR 43, pas encore en ligne : prénom obligatoire à la création de la carte (plus de bouton « Passer »), email et téléphone facultatifs sur le même écran, vus dans la fiche client et l'export « Mes clients » ; tarif annuel réservé à un seul commerce (docs/STRIPE.md). Migrations `20261230190000_tarif_reserve.sql` et `20261230200000_contact_client.sql`, **à appliquer AVANT le déploiement**.
 - Migration `20261227200000_prenom_client.sql`, **à appliquer AVANT le déploiement** (compatible avec le site déjà en ligne). Un prénom donné avant cette date reste caché au gérant (`first_name_shared_at` vide), sauf nouvel accord du client.
 - Site, CGV, confidentialité et guide en ligne accordés. Tests : `tests/db/relances.test.ts`, `tests/e2e/prenom.spec.ts`.
 

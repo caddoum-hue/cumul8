@@ -6,7 +6,7 @@ import { billingConfig, billingReady } from "@/lib/billing/server";
 import { ABONNEMENT_FINI, dateLongue, joursRestants, premierPrelevement } from "@/lib/essai";
 import { TVA_MENTION } from "@/lib/legal";
 import { PRICES, euros, yearlySavingCents } from "@/lib/pricing";
-import { chargerAbonnement, chargerAccueil, exigerGerant } from "../espace";
+import { chargerAbonnement, chargerAccueil, chargerOffre, exigerGerant } from "../espace";
 import { AttenteConfirmation, BoutonFormule, BoutonPortail } from "./Formules";
 
 const parMois = euros(Math.floor(PRICES.yearlyCents / 12)); // 16,58 €
@@ -26,7 +26,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { id } = await params;
   const { retour } = await searchParams;
   const { est } = await exigerGerant(id);
-  const [sub, a] = await Promise.all([chargerAbonnement(id), chargerAccueil(id)]);
+  const [sub, a, reserve] = await Promise.all([chargerAbonnement(id), chargerAccueil(id), chargerOffre(id)]);
   const maintenant = new Date();
   const fin = est.trial_ends_at ? new Date(est.trial_ends_at) : null;
   const enEssai = Boolean(fin && fin > maintenant);
@@ -37,7 +37,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     const programme = vivant.stripe_status === "trialing";
     const ech = vivant.current_period_end ? dateLongue(new Date(vivant.current_period_end)) : null;
     const annuel = vivant.plan === "yearly";
-    const prix = euros(annuel ? PRICES.yearlyCents : PRICES.monthlyCents);
+    const prix = euros(annuel ? reserve ?? PRICES.yearlyCents : PRICES.monthlyCents);
     return (
       <>
         <Entete titre="Abonnement" sous={`${est.name}, formule ${annuel ? "annuelle" : "mensuelle"}.`} />
@@ -50,7 +50,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               : programme ? `Vous profitez de vos jours gratuits jusqu’au bout. Premier prélèvement de ${prix} le ${ech}.`
               : `Prochain renouvellement de ${prix} le ${ech}.`}</p>
             <BoutonPortail estId={id} label={impaye ? "Mettre à jour mon paiement" : "Gérer ou résilier mon abonnement"} />
-            <p className="small muted">Factures, moyen de paiement, changement de formule et résiliation, sur l’espace sécurisé de Stripe.</p>
+            <p className="small muted">{reserve ? "Factures, moyen de paiement et résiliation" : "Factures, moyen de paiement, changement de formule et résiliation"}, sur l’espace sécurisé de Stripe.</p>
           </div>
         </section>
       </>
@@ -104,6 +104,23 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       {!billingReady() && <p className="alert info">La souscription en ligne n’est pas encore ouverte. Aucun prélèvement n’est possible.</p>}
 
+      {reserve ? (
+        <div className="g-formules">
+          <section className="g-formule vedette" aria-labelledby="f-reserve" data-testid="tarif-reserve">
+            <span className="g-badge">Votre tarif réservé</span>
+            <h3 id="f-reserve">Tarif {est.name}</h3>
+            <p className="g-prix"><b>{euros(Math.round(reserve / 12))}</b> / mois</p>
+            <p className="g-prix-sous">Facturé {euros(reserve)} une fois par an</p>
+            <p className="g-eco">Garanti à vie pour cet établissement</p>
+            {pret && <BoutonFormule estId={id} plan="reserve" label="Choisir mon tarif réservé" fort />}
+            <dl>
+              <div><dt>Premier prélèvement</dt><dd>{euros(reserve)} {quand}</dd></div>
+              <div><dt>Ensuite</dt><dd>{euros(reserve)} chaque année, avec un rappel par email 30 jours avant</dd></div>
+              <div><dt>Engagement</dt><dd>12 mois, résiliable avant l’échéance</dd></div>
+            </dl>
+          </section>
+        </div>
+      ) : (
       <div className="g-formules">
         <section className="g-formule vedette" aria-labelledby="f-annuel">
           <span className="g-badge">Meilleur tarif</span>
@@ -131,6 +148,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           </dl>
         </section>
       </div>
+      )}
       {enEssai && pret && (premier
         ? <p className="g-note"><Ico n="calendrier" size={18} />Vous gardez vos jours gratuits : rien n’est prélevé avant le {dateLongue(premier)}. Si vous résiliez avant, vous ne payez rien.</p>
         : <p className="g-note"><Ico n="calendrier" size={18} />L’abonnement démarre dès la souscription. Pour profiter de tout votre essai, vous pouvez attendre le {dateLongue(fin!)}.</p>)}
@@ -142,7 +160,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       </ul>
 
       <section className="card">
-        <h2>Tout est inclus, dans les deux formules</h2>
+        <h2>{reserve ? "Tout est inclus" : "Tout est inclus, dans les deux formules"}</h2>
         <ul className="g-inclus">{INCLUS.map(([i, t, d]) => <li key={t}><span className="g-pic"><Ico n={i} size={18} /></span><span><b>{t}</b>{d}</span></li>)}</ul>
       </section>
 
@@ -150,7 +168,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <h2>Vos questions</h2>
         <details><summary>Que se passe-t-il si je ne m’abonne pas ?<Ico n="chevron" size={18} /></summary><div className="muted">Votre programme passe en pause, il n’est pas effacé. Les nouveaux tampons, les nouvelles inscriptions et les messages s’arrêtent. Vos clients gardent leur carte et leurs tampons, et leurs récompenses déjà gagnées restent valables.</div></details>
         <details><summary>Mes données sont-elles supprimées ?<Ico n="chevron" size={18} /></summary><div className="muted">Non, la fin de l’essai ne supprime rien. Vous pouvez encore les consulter et les exporter. Nos conditions garantissent l’export pendant 90 jours ; au-delà, Cumul8 peut supprimer un compte resté sans abonnement.</div></details>
-        <details><summary>Puis-je changer de formule plus tard ?<Ico n="chevron" size={18} /></summary><div className="muted">Oui, du mensuel à l’annuel ou l’inverse, depuis l’espace de facturation ouvert par cette page.</div></details>
+        {!reserve && <details><summary>Puis-je changer de formule plus tard ?<Ico n="chevron" size={18} /></summary><div className="muted">Oui, du mensuel à l’annuel ou l’inverse, depuis l’espace de facturation ouvert par cette page.</div></details>}
       </section>
       <p className="small muted g-legal">Prix par établissement. {TVA_MENTION}. En souscrivant, vous acceptez les <Link href="/cgv" target="_blank">conditions générales de vente</Link>.</p>
     </>

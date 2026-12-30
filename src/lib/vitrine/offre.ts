@@ -11,13 +11,13 @@ export const NOUVEAUTES = {
   suiviRetours: true,
   /** Lien « Laisser un avis Google » sur la carte (jamais récompensé, jamais lié à un jeu). */
   avisGoogle: true,
-  /** Prénom et date d'anniversaire facultatifs, message d'anniversaire activable par le commerçant. */
+  /** Date d'anniversaire facultative, message d'anniversaire activable par le commerçant. */
   anniversaire: true,
   /** Carte affichée sur l'écran verrouillé près du commerce (champ locations des pass Wallet). Livré et testé (PR 27) : 1 adresse par établissement, jamais garanti. */
   proximite: true,
   /** Tableau « Aujourd'hui » : passages du jour vs même jour des semaines précédentes + actions conseillées. */
   aujourdhui: true,
-  /** Espace Clients : liste par groupe et fiche de chaque carte, avec le prénom si le client l'a donné, sans anniversaire visible. Ne jamais écrire « fichier clients ». */
+  /** Espace Clients : liste par groupe et fiche de chaque carte, avec le prénom et les coordonnées si le client les a donnés, sans anniversaire visible. Ne jamais écrire « fichier clients ». */
   espaceClients: true,
   /** Messages programmés : un jour jusqu'à 30 jours à l'avance, envoi le matin vers 10 h, mêmes quotas. */
   messagesProgrammes: true,

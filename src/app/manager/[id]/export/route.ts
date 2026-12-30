@@ -1,6 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { supabaseServer } from "@/lib/supabase/server";
 import { toCsv } from "@/lib/csv";
+import { telExport } from "@/lib/telephone";
+
+type Contact = { first_name: string | null; email: string | null; phone: string | null; optin: boolean };
 
 const paris = (d: string | null) => (d ? new Date(d).toLocaleString("fr-FR", { timeZone: "Europe/Paris" }) : "");
 
@@ -18,11 +21,15 @@ export async function GET(request: NextRequest, ctx: { params: Promise<{ id: str
   if (kind === "cartes") {
     const { data: cards } = await sb.from("cards").select("id, created_at, stamp_balance, last_stamp_at").eq("establishment_id", id).order("created_at");
     const { data: rewards } = await sb.from("rewards").select("card_id, status").eq("establishment_id", id);
+    const { data: partage, error } = await sb.rpc("owner_export_contacts", { p_est: id });
+    if (error) return new NextResponse("Export indisponible, réessayez dans un instant.", { status: 503 });
+    const contacts = partage as Record<string, Contact>;
     const count = (cid: string, st: string) => (rewards ?? []).filter((r) => r.card_id === cid && r.status === st).length;
     csv = toCsv(
-      ["carte", "creee_le", "tampons_cycle_en_cours", "cadeaux_disponibles", "cadeaux_utilises", "dernier_tampon"],
-      (cards ?? []).map((c) => [c.id.replace(/-/g, "").slice(0, 6).toUpperCase(), paris(c.created_at), c.stamp_balance,
-        count(c.id, "available"), count(c.id, "redeemed"), paris(c.last_stamp_at)]),
+      ["carte", "creee_le", "tampons_cycle_en_cours", "cadeaux_disponibles", "cadeaux_utilises", "dernier_tampon", "prenom", "email", "telephone", "accepte_les_offres"],
+      (cards ?? []).map((c) => { const k = contacts[c.id]; return [c.id.replace(/-/g, "").slice(0, 6).toUpperCase(), paris(c.created_at), c.stamp_balance,
+        count(c.id, "available"), count(c.id, "redeemed"), paris(c.last_stamp_at),
+        k?.first_name, k?.email, k?.phone && telExport(k.phone), k?.email || k?.phone ? (k.optin ? "oui" : "non") : ""]; }),
     );
   } else {
     const { data: events } = await sb.from("loyalty_events").select("id, card_id, kind, created_at, reason, cooldown_override, reverses_event_id").eq("establishment_id", id).order("id");

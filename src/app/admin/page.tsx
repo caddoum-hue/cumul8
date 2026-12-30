@@ -6,8 +6,9 @@ import { DemoRequests, EstablishmentsTable } from "./AdminWidgets";
 export default async function Page() {
   const { sb, porte } = await exigerAdmin("/admin");
   if (porte) return porte;
-  const [ov, ests, reqs, sales] = await Promise.all([
+  const [ov, ests, reqs, sales, offres] = await Promise.all([
     sb.rpc("admin_overview"), sb.rpc("admin_list_establishments"), sb.rpc("admin_list_demo_requests"), sb.rpc("admin_list_sales"),
+    sb.from("billing_offers").select("establishment_id, yearly_cents"),
   ]);
   const o = ov.data ?? {};
   const tiles: [string, string | number][] = [
@@ -23,7 +24,7 @@ export default async function Page() {
       </div>
       <p className="small muted">Encaissements : uniquement ceux confirmés par un webhook Stripe signé.</p>
       <section className="card" id="demandes"><h2>Demandes de démo</h2><div className="table-defile"><DemoRequests rows={reqs.data ?? []} sales={sales.data ?? []} /></div></section>
-      <section className="card" id="commerces"><h2>Commerces</h2><div className="table-defile"><EstablishmentsTable rows={ests.data ?? []} /></div></section>
+      <section className="card" id="commerces"><h2>Commerces</h2><div className="table-defile"><EstablishmentsTable rows={ests.data ?? []} offres={Object.fromEntries((offres.data ?? []).map((x) => [x.establishment_id, x.yearly_cents]))} /></div></section>
     </>
   );
 }

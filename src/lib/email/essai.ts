@@ -1,4 +1,5 @@
 import "server-only";
+import { lireOffre } from "@/lib/billing/offre";
 import { walletDb } from "@/lib/wallet/config";
 import { emailReady, sendEmail } from "./send";
 import { trialReminder, type TrialKind } from "./templates";
@@ -17,10 +18,13 @@ export async function runTrialEmails(): Promise<{ sent: number; failed: number; 
   if (error) throw new Error(error.message);
   let sent = 0, failed = 0;
   for (const d of (data ?? []) as Due[]) {
+    // Tarif illisible : on n'annonce pas un prix faux, le rappel sera retenté demain.
+    let reserve: number | null;
+    try { reserve = await lireOffre(db, d.establishment_id); } catch (e) { console.error("[email] tarif", e); failed++; continue; }
     const { data: claimed } = await db.rpc("service_trial_email_claim", { p_est: d.establishment_id, p_kind: d.kind });
     if (!claimed) continue;
     const ok = await sendEmail(trialReminder({
-      kind: d.kind, to: d.owner_email, firstName: d.owner_name, business: d.name, estId: d.establishment_id, endsAt: new Date(d.trial_ends_at),
+      kind: d.kind, to: d.owner_email, firstName: d.owner_name, business: d.name, estId: d.establishment_id, endsAt: new Date(d.trial_ends_at), reservedYearlyCents: reserve,
     }));
     if (ok) sent++;
     else { failed++; await db.rpc("service_trial_email_release", { p_est: d.establishment_id, p_kind: d.kind }); }

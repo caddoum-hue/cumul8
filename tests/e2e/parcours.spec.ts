@@ -78,7 +78,8 @@ test("parcours complet : inscription gérant → carte → tampons → cadeau �
   const customer = await customerCtx.newPage();
   await customer.goto(`/e/${slug}`);
   await customer.getByRole("button", { name: "Créer ma carte" }).click();
-  await customer.getByRole("button", { name: "Passer" }).click();
+  await customer.getByLabel("Votre prénom").fill("Léa");
+  await customer.getByRole("button", { name: "Valider et créer ma carte" }).click();
   const recovery = (await customer.getByTestId("recovery-code").textContent())!.trim();
   expect(recovery).toMatch(/^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/);
   await customer.getByRole("button", { name: /voir ma carte/ }).click();

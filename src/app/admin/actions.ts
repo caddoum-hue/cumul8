@@ -45,6 +45,12 @@ export async function setEstablishmentStatus(est: string, status: "active" | "di
   return call("admin_set_establishment_status", { p_est: est, p_status: status, p_reason: reason });
 }
 
+/** Tarif annuel réservé à un seul commerce, en centimes ; null le retire. */
+export async function setBillingOffer(est: string, yearlyCents: number | null): Promise<R> {
+  if (!uuid.safeParse(est).success || !z.number().int().min(100).max(19900).nullable().safeParse(yearlyCents).success) return { ok: false, error: "Montant attendu : entre 1 et 199 € par an." };
+  return call("admin_set_billing_offer", { p_est: est, p_yearly_cents: yearlyCents });
+}
+
 export async function assignDemoRequest(request: string, sales: string): Promise<R> {
   if (!uuid.safeParse(request).success || !uuid.safeParse(sales).success) return { ok: false, error: frenchError("invalid_input") };
   return call("admin_assign_demo_request", { p_request: request, p_sales: sales });

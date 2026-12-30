@@ -134,7 +134,7 @@ export function CardScreen({ slug, initial, qr, accessSecret, wallet, profile }:
           <button className="btn secondaire" style={{ width: "100%" }} onClick={() => setShowSave(true)}>Sauvegarder mon lien privé</button>
         )}
       </section>
-      <div className="propulse"><span className="row" style={{ gap: 6 }}>Propulsé par <Logo size="sm" /></span><span>Aucun téléphone ni email demandé</span></div>
+      <div className="propulse"><span className="row" style={{ gap: 6 }}>Propulsé par <Logo size="sm" /></span><span>Téléphone et email toujours facultatifs</span></div>
     </main>
     </div>
   );

@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { currentUser } from "@/lib/supabase/server";
 import { Entete } from "@/components/espace/ui";
+import { telLisible } from "@/lib/telephone";
 import { GROUPS } from "../../groupes";
 
 export const metadata: Metadata = { title: "Fiche client", robots: { index: false, follow: false } };
 
 type Detail = {
   card_ref: string; first_name?: string | null; created_at: string; revoked_at: string | null; stamp_balance: number; threshold: number;
+  contact?: { email: string | null; phone: string | null; optin: boolean } | null;
   wallet: ("apple" | "google")[]; groups: string[];
   events: { kind: "stamp" | "stamp_reversal" | "reward_redeemed"; created_at: string; reason: string | null; by?: string | null }[];
   messages: { kind: string; body: string; created_at: string }[];
@@ -37,6 +39,16 @@ export default async function Page({ params }: { params: Promise<{ id: string; c
           {d.groups.length > 0 && <span>Groupes : <strong>{d.groups.map((g) => GROUPS.find((x) => x.key === g)?.label).join(", ")}</strong></span>}
         </div>
       </section>
+      {d.contact && (
+        <section className="card" data-testid="cl-coordonnees">
+          <h2>Coordonnées</h2>
+          <div className="stat-ligne">
+            {d.contact.email && <span>Email : <a href={`mailto:${d.contact.email}`}>{d.contact.email}</a></span>}
+            {d.contact.phone && <span>Téléphone : <a href={`tel:${d.contact.phone}`}>{telLisible(d.contact.phone)}</a></span>}
+          </div>
+          <p className="small muted" style={{ marginBottom: 0 }}>{d.contact.optin ? "Ce client accepte de recevoir vos offres par email ou téléphone." : "Ce client n’a pas accepté de recevoir vos offres : ne lui envoyez pas de promotion par email ou SMS."}</p>
+        </section>
+      )}
       <section className="card">
         <h2>Historique</h2>
         {d.events.length === 0 ? <p className="muted">Pas encore de passage.</p> : (

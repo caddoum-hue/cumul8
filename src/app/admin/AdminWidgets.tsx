@@ -1,12 +1,13 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { assignDemoRequest, setEstablishmentStatus } from "./actions";
+import { euros } from "@/lib/pricing";
+import { assignDemoRequest, setBillingOffer, setEstablishmentStatus } from "./actions";
 
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }) : "–");
 
 type Est = { id: string; name: string; city: string | null; status: string; subscription_status: string; trial_ends_at: string | null; owner_email: string | null; cards: number; stamps: number; is_demo: boolean };
-export function EstablishmentsTable({ rows }: { rows: Est[] }) {
+export function EstablishmentsTable({ rows, offres }: { rows: Est[]; offres: Record<string, number> }) {
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<string | null>(null);
   const router = useRouter();
@@ -16,6 +17,12 @@ export function EstablishmentsTable({ rows }: { rows: Est[] }) {
     if (!reason) return;
     start(async () => { const r = await setEstablishmentStatus(e.id, next, reason); setMsg(r.ok ? "Enregistré et journalisé." : r.error); router.refresh(); });
   };
+  const tarif = (e: Est) => {
+    const saisie = window.prompt(`Tarif réservé à ${e.name}, en euros PAR AN (119,88 = 9,99 € par mois). Laissez vide pour revenir au tarif public.`, offres[e.id] ? (offres[e.id] / 100).toFixed(2).replace(".", ",") : "119,88");
+    if (saisie === null) return;
+    const cents = saisie.trim() ? Math.round(Number(saisie.trim().replace(",", ".")) * 100) : null;
+    start(async () => { const r = await setBillingOffer(e.id, cents); setMsg(r.ok ? (cents ? `${e.name} : ${euros(cents)} par an, visible de ce commerce seulement.` : `${e.name} : retour au tarif public.`) : r.error); router.refresh(); });
+  };
   return (
     <>
       {msg && <p className="alert info">{msg}</p>}
@@ -23,11 +30,12 @@ export function EstablishmentsTable({ rows }: { rows: Est[] }) {
         <thead><tr><th>Commerce</th><th>Gérant</th><th>Statut</th><th>Fin d’essai</th><th>Cartes</th><th>Tampons</th><th /></tr></thead>
         <tbody>{rows.map((e) => (
           <tr key={e.id}>
-            <td>{e.name} <span className="small muted">{e.city}</span>{e.is_demo && <span className="tag">démo</span>}</td>
+            <td>{e.name} <span className="small muted">{e.city}</span>{e.is_demo && <span className="tag">démo</span>}{offres[e.id] && <span className="tag accent">{euros(offres[e.id])} / an</span>}</td>
             <td className="small">{e.owner_email}</td>
             <td>{e.status === "draft" ? "Non activé" : e.status === "disabled" ? "Désactivé" : e.subscription_status === "active" ? "Abonné" : "Essai"}</td>
             <td>{fmt(e.trial_ends_at)}</td><td>{e.cards}</td><td>{e.stamps}</td>
             <td className="row" style={{ flexWrap: "nowrap" }}><a className="btn secondaire" style={{ minHeight: 34, padding: "2px 10px" }} href={`/manager/${e.id}/carte`}>Modifier la carte</a>
+              <button className="btn secondaire" style={{ minHeight: 34, padding: "2px 10px" }} disabled={pending} onClick={() => tarif(e)}>Tarif réservé</button>
               {e.status !== "draft" && <button className="btn secondaire" style={{ minHeight: 34, padding: "2px 10px" }} disabled={pending} onClick={() => toggle(e)}>
               {e.status === "disabled" ? "Réactiver" : "Désactiver"}</button>}</td>
           </tr>))}</tbody>
