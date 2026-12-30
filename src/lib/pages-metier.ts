@@ -30,16 +30,16 @@ export type PageMetier = {
 export const PAGES_METIER: Record<string, PageMetier> = {
   "coffee-shop": {
     slug: "coffee-shop",
-    lien: "Coffee shops",
+    lien: "Cafés et coffee shops",
     exemple: "coffee",
     secteur: "coffee shop",
-    titreSeo: "Carte de fidélité pour coffee shop, sur téléphone",
-    descriptionSeo: "La carte à tampons des coffee shops indépendants : le 11e café offert, dans le téléphone de vos clients, sans appli. Aperçu de votre carte offert, essai 30 jours sans carte bancaire.",
-    kicker: "Pour les coffee shops",
-    titre: "La carte de fidélité digitale",
-    titreAccent: "des coffee shops.",
+    titreSeo: "Carte à tampons digitale pour café et coffee shop",
+    descriptionSeo: "La carte à tampons de votre café passe dans le téléphone de vos clients, sans application à télécharger : un scan, un tampon, le 11e café offert. Essai 30 jours sans carte bancaire.",
+    kicker: "Pour les cafés et coffee shops",
+    titre: "La carte de fidélité à tampons",
+    titreAccent: "des cafés et coffee shops.",
     accroche: "Ils passent tous les matins. Donnez-leur une raison de rester chez vous.",
-    chapo: "Une carte à tampons dans leur téléphone, sans appli : le café offert approche à chaque passage, votre équipe valide le tampon en un scan, et Cumul8 relance ceux qui ne passent plus.",
+    chapo: "Une carte à tampons digitale dans leur téléphone, sans application à télécharger : le café offert approche à chaque passage, votre équipe valide le tampon en un scan, et Cumul8 relance ceux qui ne passent plus.",
     carte: {
       name: "Café Moka", sector: "cafe", color: "#5B3A29", threshold: 10, reward: "Le 11e café offert", initiale: "M",
       notif: "Ça fait une semaine ! Plus que 2 tampons avant votre café offert. À demain ?",
@@ -60,6 +60,8 @@ export const PAGES_METIER: Record<string, PageMetier> = {
       { idee: "La boisson du mois offerte", tampons: 10, pourquoi: "Pour mettre en avant une nouveauté ou une boisson de saison." },
     ],
     faq: [
+      ["Faut-il une application pour la carte à tampons ?", "Non, vos clients ne téléchargent rien. Ils scannent l’affiche au comptoir, la carte à tampons du café s’ouvre dans leur téléphone, et ils peuvent l’ajouter à Apple Wallet ou Google Wallet."],
+      ["Quelle différence avec une carte à tampons en papier ?", "La règle reste la même : un café, un tampon, un cadeau au bout. Mais la carte ne s’oublie plus à la maison, plus de cartes à réimprimer, et vous voyez combien de clients reviennent."],
       ["Ça ne ralentit pas la file le matin ?", "Le vendeur scanne le QR de la carte du client avec le téléphone de la boutique et confirme : c’est le seul geste en plus. Le client n’a rien à installer ni à remplir."],
       ["Un client prend deux cafés : il a deux tampons ?", "Chaque scan ajoute un tampon. Vous décidez ce qui donne un tampon (un passage, une boisson…), c’est écrit sur la carte, et vous réglez un délai minimum entre deux tampons sur la même carte pour éviter les erreurs."],
       ["Mes clients doivent donner leur numéro ?", "Non. Aucun numéro ni email n’est demandé pour créer sa carte, et le prénom reste facultatif : le client scanne l’affiche au comptoir et sa carte s’ouvre."],
