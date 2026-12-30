@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { currentUser } from "@/lib/supabase/server";
 import { billingConfig, billingReady, stripe } from "@/lib/billing/server";
+import { ligneReservee, lireOffre, portailReserve } from "@/lib/billing/offre";
 import { SITE_URL } from "@/lib/env";
 import { ABONNEMENT_FINI, premierPrelevement } from "@/lib/essai";
 
@@ -36,9 +37,13 @@ export async function startCheckout(_: EtatPaiement, form: FormData): Promise<Et
   }
   let url: string | null = null;
   try {
+    // Un tarif réservé remplace toujours le tarif public ; s'il a été retiré entre-temps, on ne facture pas 199 € à la place.
+    const reserve = await lireOffre(sb, estId);
+    if (!reserve && form.get("plan") === "reserve") return { error: "Ce tarif n’est plus disponible. Rechargez la page, ou écrivez-nous à contact@getcumul8.com." };
     const session = await stripe().checkout.sessions.create({
       mode: "subscription",
-      line_items: [{ price: plan === "yearly" ? billingConfig.priceYearly : billingConfig.priceMonthly, quantity: 1 }],
+      line_items: [reserve ? await ligneReservee(stripe(), billingConfig.priceYearly, reserve)
+        : { price: plan === "yearly" ? billingConfig.priceYearly : billingConfig.priceMonthly, quantity: 1 }],
       client_reference_id: estId,
       customer_email: user.email,
       subscription_data: { metadata: { establishment_id: estId }, ...(debut ? { trial_end: Math.ceil(debut.getTime() / 1000) } : {}) },
@@ -63,7 +68,8 @@ export async function openPortal(_: EtatPaiement, form: FormData): Promise<EtatP
   if (!data) return { error: "Aucun abonnement à gérer pour cet établissement." };
   let url: string | null = null;
   try {
-    url = (await stripe().billingPortal.sessions.create({ customer: data.stripe_customer_id, return_url: `${SITE_URL}/manager/${estId}/abonnement` })).url;
+    const configuration = (await lireOffre(sb, estId)) ? await portailReserve(stripe()) : undefined;
+    url = (await stripe().billingPortal.sessions.create({ customer: data.stripe_customer_id, configuration, return_url: `${SITE_URL}/manager/${estId}/abonnement` })).url;
   } catch (e) {
     console.error("[stripe] portail", e);
   }

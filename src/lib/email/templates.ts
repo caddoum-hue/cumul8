@@ -162,9 +162,10 @@ export function onboardingReminder(o: { kind: OnboardingKind; to: string; firstN
 // --- Fin d'essai -----------------------------------------------------------------
 export type TrialKind = "j7" | "j1" | "j0";
 
-export function trialReminder(o: { kind: TrialKind; to: string; firstName?: string | null; business: string; estId: string; endsAt: Date }): Email {
+export function trialReminder(o: { kind: TrialKind; to: string; firstName?: string | null; business: string; estId: string; endsAt: Date; reservedYearlyCents?: number | null }): Email {
   const hello = p(`Bonjour${o.firstName ? ` ${esc(o.firstName)}` : ""},`);
-  const prix = `${euros(PRICES.monthlyCents)} par mois ou ${euros(PRICES.yearlyCents)} par an, sans engagement pour le mensuel`;
+  const prix = o.reservedYearlyCents ? `votre tarif réservé, ${euros(Math.round(o.reservedYearlyCents / 12))} par mois, facturé ${euros(o.reservedYearlyCents)} une fois par an`
+    : `${euros(PRICES.monthlyCents)} par mois ou ${euros(PRICES.yearlyCents)} par an, sans engagement pour le mensuel`;
   const url = `${SITE_URL}/manager/${o.estId}/abonnement`;
   const end = dateFr(o.endsAt);
   const c = {

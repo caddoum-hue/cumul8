@@ -2,6 +2,7 @@ const MESSAGES: Record<string, string> = {
   not_authenticated: "Votre session a expiré. Reconnectez-vous.",
   forbidden: "Vous n'avez pas les droits pour cette action.",
   not_found: "Élément introuvable.",
+  already_subscribed: "Ce commerce a déjà un abonnement en cours : son tarif ne peut plus être changé ici.",
   invalid_input: "Certaines informations sont invalides.",
   rate_limited: "Trop de tentatives. Patientez quelques minutes.",
   establishment_inactive: "Le programme de fidélité de cet établissement n'est pas actif.",

@@ -32,6 +32,8 @@ describe("emails", () => {
     expect(m.html).toContain("/manager/abc/abonnement");
     expect(m.html).toContain("19,90");
     expect(m.text).toContain("Rien n’est prélevé automatiquement");
+    const reserve = trialReminder({ kind: "j7", to: "g@x.fr", business: "Café", estId: "abc", endsAt: new Date(), reservedYearlyCents: 11988 }).html;
+    expect(reserve).toContain("9,99"); expect(reserve).toContain("119,88"); expect(reserve).not.toContain("19,90");
     expect(trialReminder({ kind: "j0", to: "g@x.fr", business: "Café", estId: "abc", endsAt: new Date() }).subject).toContain("en pause");
     expect(staffInvitation({ to: "e@x.fr", business: "Café", link: "https://getcumul8.com/invitation#t=abc" }).html).toContain("invitation#t=abc");
   });

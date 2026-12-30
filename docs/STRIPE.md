@@ -40,3 +40,10 @@ La souscription reste masquée tant que `BILLING_ENABLED` n'est pas `true`. Aucu
 
 Portail client : la mise à jour d'un abonnement en essai doit garder l'essai (`trial_update_behavior = continue_trial`), sinon changer de formule déclencherait un débit immédiat.
 Retour arrière : `BILLING_TRIAL_PRESERVED=false` dans Vercel, puis redéployer (et retirer les phrases des CGV, art. 3, 5 et 6).
+
+## Tarif réservé à un seul commerce
+Admin → Commerces → « Tarif réservé » : saisir le montant **par an** (119,88 pour 9,99 € par mois). Le commerce doit avoir créé son compte.
+- Seul ce gérant voit ce prix, à la place des deux formules publiques. Mêmes règles d'essai et même webhook que les autres.
+- Son espace de facturation Stripe n'offre pas de changement de formule, pour qu'il ne perde pas son tarif par erreur.
+- À poser **avant** qu'il s'abonne : le tarif est figé tant qu'un abonnement est en cours. Il est gardé après une résiliation.
+- Migration `20261230190000_tarif_reserve.sql` à appliquer **avant** de déployer le code.
