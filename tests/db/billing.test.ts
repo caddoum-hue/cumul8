@@ -86,19 +86,19 @@ describe("webhook Stripe (mode test, hors ligne)", () => {
   });
 
   it("tarif réservé : admin seulement, lu par le seul gérant concerné, compté au vrai prix dans le MRR", async () => {
-    const [boost, voisin] = [await newUser("billing-reserve"), await newUser("billing-voisin")];
-    const lui = await newEstablishment(boost.client);
+    const [reserve, voisin] = [await newUser("billing-reserve"), await newUser("billing-voisin")];
+    const lui = await newEstablishment(reserve.client);
     await newEstablishment(voisin.client);
     const a = await newAdmin();
     const poser = (c: typeof a.client, cents: number | null) => c.rpc("admin_set_billing_offer", { p_est: lui.id, p_yearly_cents: cents });
     const lire = async (c: typeof a.client) => (await c.from("billing_offers").select("yearly_cents").eq("establishment_id", lui.id)).data;
 
-    expect((await poser(boost.client, 100)).error).not.toBeNull();
-    expect((await boost.client.from("billing_offers").insert({ establishment_id: lui.id, yearly_cents: 100 })).error).not.toBeNull();
+    expect((await poser(reserve.client, 100)).error).not.toBeNull();
+    expect((await reserve.client.from("billing_offers").insert({ establishment_id: lui.id, yearly_cents: 100 })).error).not.toBeNull();
     expect((await poser(a.client, 50)).error!.message).toContain("invalid_input");
     expect((await poser(a.client, 11988)).error).toBeNull();
-    expect((await boost.client.from("billing_offers").update({ yearly_cents: 100 }).eq("establishment_id", lui.id)).error).not.toBeNull();
-    expect(await lire(boost.client)).toEqual([{ yearly_cents: 11988 }]);
+    expect((await reserve.client.from("billing_offers").update({ yearly_cents: 100 }).eq("establishment_id", lui.id)).error).not.toBeNull();
+    expect(await lire(reserve.client)).toEqual([{ yearly_cents: 11988 }]);
     expect(await lire(voisin.client)).toEqual([]);
     expect(await lire(admin)).toEqual([{ yearly_cents: 11988 }]);
 
@@ -112,9 +112,9 @@ describe("webhook Stripe (mode test, hors ligne)", () => {
     expect((await poser(a.client, null)).error!.message).toContain("already_subscribed");
     // Après résiliation, il retrouve son tarif s'il revient.
     await send(ev("2", 10, "canceled"));
-    expect(await lire(boost.client)).toEqual([{ yearly_cents: 11988 }]);
+    expect(await lire(reserve.client)).toEqual([{ yearly_cents: 11988 }]);
     expect((await poser(a.client, null)).error).toBeNull();
-    expect(await lire(boost.client)).toEqual([]);
+    expect(await lire(reserve.client)).toEqual([]);
   });
 
   it("enregistre paiement et remboursement une seule fois", async () => {

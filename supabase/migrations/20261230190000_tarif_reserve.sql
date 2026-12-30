@@ -1,4 +1,4 @@
--- Tarif réservé : un prix annuel accordé par l'administrateur à UN établissement (premier cas : BOOST, 119,88 € par an).
+-- Tarif réservé : un prix annuel accordé par l'administrateur à UN établissement.
 -- Le tarif public ne bouge pas. Le gérant concerné lit son tarif ; personne d'autre ne le voit et seul l'admin l'écrit.
 create table public.billing_offers (
   establishment_id uuid primary key references public.establishments(id) on delete cascade,

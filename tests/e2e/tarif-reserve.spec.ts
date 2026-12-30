@@ -10,12 +10,12 @@ async function connecter(p: Page, u: { email: string; password: string }) {
 }
 
 test("tarif réservé : visible du seul commerce concerné, avant et après l'abonnement", async ({ browser }) => {
-  const [boost, voisin, a] = [await newUser("reserve"), await newUser("voisin"), await newAdmin()];
-  const [lui, autre] = [await newEstablishment(boost.client), await newEstablishment(voisin.client)];
+  const [titulaire, voisin, a] = [await newUser("reserve"), await newUser("voisin"), await newAdmin()];
+  const [lui, autre] = [await newEstablishment(titulaire.client), await newEstablishment(voisin.client)];
   expect((await a.client.rpc("admin_set_billing_offer", { p_est: lui.id, p_yearly_cents: 11988 })).error).toBeNull();
 
   const p = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
-  await connecter(p, boost);
+  await connecter(p, titulaire);
   await p.goto(`/manager/${lui.id}/abonnement`);
   const bloc = p.getByTestId("tarif-reserve");
   await expect(bloc).toContainText("9,99");
