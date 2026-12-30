@@ -92,7 +92,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         <h2>Exporter mes données</h2>
         <p className="small muted">Fichiers CSV, à ouvrir dans Excel, Numbers ou Google Sheets.</p>
         <div className="row">
-          <a className="btn secondaire" href={`/manager/${id}/export?type=cartes`}><Ico n="telecharger" size={18} />Mes cartes</a>
+          <a className="btn secondaire" href={`/manager/${id}/export?type=cartes`}><Ico n="telecharger" size={18} />Mes clients</a>
           <a className="btn secondaire" href={`/manager/${id}/export?type=mouvements`}><Ico n="telecharger" size={18} />Mes mouvements</a>
         </div>
       </section>

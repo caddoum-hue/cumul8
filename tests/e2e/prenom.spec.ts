@@ -31,6 +31,11 @@ test("le client donne son prénom ou passe, le gérant voit le prénom", async (
   await b.getByRole("button", { name: "Continuer" }).click();
   await expect(b.getByText(/lettres uniquement/)).toBeVisible();
   await b.getByLabel("Votre prénom (facultatif)").fill("Aïcha");
+  await expect(b.getByRole("checkbox")).toHaveCount(0);
+  await b.getByLabel("Email (facultatif)").fill("aicha@mail.fr");
+  await b.getByLabel("Téléphone (facultatif)", { exact: true }).fill("06 12 34 56 78");
+  await expect(b.getByRole("checkbox")).not.toBeChecked();
+  await shot(b, "1-etape-coordonnees");
   expect(await noOverflow(b)).toBe(true);
   await expect(b.getByRole("button", { name: "Continuer" })).toBeEnabled();
   await b.getByRole("button", { name: "Continuer" }).click();
@@ -46,9 +51,10 @@ test("le client donne son prénom ou passe, le gérant voit le prénom", async (
   await expect(profil.getByLabel("Prénom (facultatif)")).toHaveValue("Aïcha");
   await profil.getByLabel("Jour").selectOption("14");
   await profil.getByLabel("Mois").selectOption("3");
-  await profil.getByRole("checkbox").check();
+  await expect(profil.getByLabel("Email (facultatif)")).toHaveValue("aicha@mail.fr");
+  await profil.getByRole("checkbox", { name: /voie mon prénom/ }).check();
   await profil.getByRole("button", { name: "Enregistrer" }).click();
-  await expect(profil).toContainText("Aïcha, anniversaire le 14 mars");
+  await expect(profil).toContainText("Aïcha, aicha@mail.fr, 06 12 34 56 78, anniversaire le 14 mars");
 
   if (out) {
     const c = await client();
@@ -70,5 +76,11 @@ test("le client donne son prénom ou passe, le gérant voit le prénom", async (
   await shot(m, "3-mes-clients");
   await m.getByRole("link", { name: /Aïcha/ }).click();
   await expect(m.getByRole("heading", { name: "Aïcha" })).toBeVisible();
+  await expect(m.getByTestId("cl-coordonnees")).toContainText("06 12 34 56 78");
+  await expect(m.getByTestId("cl-coordonnees")).toContainText("n’a pas accepté");
+  expect(await noOverflow(m)).toBe(true);
   await shot(m, "4-fiche-client");
+  const csv = await (await m.request.get(`/manager/${est.id}/export?type=cartes`)).text();
+  expect(csv).toContain("prenom;email;telephone;accepte_les_offres");
+  expect(csv).toContain("Aïcha;aicha@mail.fr;06 12 34 56 78;non");
 });

@@ -43,7 +43,7 @@ const GROUPES: { titre: string; pas: Pas[] }[] = [
       points: ["L’affiche sert seulement à créer sa carte", "Scanner l’affiche n’ajoute jamais de tampon", ...(N.modeComptoir ? ["Une tablette partagée ? Activez le « Mode comptoir » : chaque employé tamponne avec son code à 4 chiffres, sans accès à votre espace gérant"] : [])] },
   ] },
   { titre: "Avec vos clients", pas: [
-    { id: "premiere-carte", titre: "Créez la première carte client", texte: "Votre client scanne l’affiche avec l’appareil photo de son téléphone, puis touche « Créer ma carte ». Il peut donner son prénom ou passer cette étape. Sa carte s’ouvre ensuite, avec son QR code personnel.",
+    { id: "premiere-carte", titre: "Créez la première carte client", texte: "Votre client scanne l’affiche avec l’appareil photo de son téléphone, puis touche « Créer ma carte ». Il peut donner son prénom, son email et son téléphone, ou passer cette étape. Sa carte s’ouvre ensuite, avec son QR code personnel.",
       points: ["Pas d’appli, pas de compte, pas de mot de passe", "Il peut l’ajouter à Apple Wallet ou Google Wallet", "Il garde son code de récupération en cas de changement de téléphone"], img: ["/vitrine/carte-client.webp", 600, 1026, "Carte du client dans le navigateur"] },
     { id: "premier-tampon", titre: "Donnez le premier tampon", texte: "Le client montre sa carte. Touchez « Scanner », visez son QR code, vérifiez l’achat puis touchez « Achat confirmé : ajouter 1 tampon ». Le message vert confirme, touchez « Client suivant ».",
       astuce: "Le scan ne marche pas ? Le client touche « Afficher un code » sur sa carte et vous donne 6 chiffres, à saisir dans le scanner.", img: ["/vitrine/tampon.webp", 600, 677, "Scanner : tampon ajouté"] },

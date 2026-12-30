@@ -1,17 +1,20 @@
 "use client";
 import { useState } from "react";
+import { telLisible } from "@/lib/telephone";
+import { Coordonnees, type Contact } from "../Coordonnees";
 import { deleteProfile, saveProfile, type CardProfile } from "../actions";
 
 const MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
 
 /**
- * Prénom (visible par le commerce) et date d'anniversaire (jamais montrée), facultatifs.
- * Le prénom est aussi proposé juste après la création de la carte (FirstNameStep).
+ * Prénom, email, téléphone (visibles par le commerce) et date d'anniversaire (jamais montrée), facultatifs.
+ * Tout sauf l'anniversaire est aussi proposé juste après la création de la carte (FirstNameStep).
  */
 export function ProfileForm({ slug, name, initial }: { slug: string; name: string; initial: CardProfile | null }) {
   const [profile, setProfile] = useState(initial);
   const [open, setOpen] = useState(false);
   const [first, setFirst] = useState(initial?.first_name ?? "");
+  const [contact, setContact] = useState<Contact>({ email: initial?.email ?? "", phone: initial?.phone ? telLisible(initial.phone) : "", optin: initial?.optin ?? false });
   const [day, setDay] = useState(initial?.birth_day ? String(initial.birth_day) : "");
   const [month, setMonth] = useState(initial?.birth_month ? String(initial.birth_month) : "");
   const [consent, setConsent] = useState(false);
@@ -22,7 +25,7 @@ export function ProfileForm({ slug, name, initial }: { slug: string; name: strin
     ev.preventDefault();
     setPending(true); setMsg(null);
     try {
-      const r = await saveProfile(slug, { first_name: first, day, month });
+      const r = await saveProfile(slug, { first_name: first, day, month, ...contact });
       if (r.ok) { setProfile(r.data); setOpen(false); setMsg({ ok: "C’est noté, merci !" }); }
       else setMsg({ err: r.error });
     } catch { setMsg({ err: "Connexion impossible. Réessayez." }); }
@@ -32,7 +35,7 @@ export function ProfileForm({ slug, name, initial }: { slug: string; name: strin
     setPending(true); setMsg(null);
     try {
       const r = await deleteProfile(slug);
-      if (r.ok) { setProfile(null); setFirst(""); setDay(""); setMonth(""); setConsent(false); setOpen(false); setMsg({ ok: "Informations supprimées." }); }
+      if (r.ok) { setProfile(null); setFirst(""); setContact({ email: "", phone: "", optin: false }); setDay(""); setMonth(""); setConsent(false); setOpen(false); setMsg({ ok: "Informations supprimées." }); }
       else setMsg({ err: r.error });
     } catch { setMsg({ err: "Connexion impossible. Réessayez." }); }
     setPending(false);
@@ -40,12 +43,14 @@ export function ProfileForm({ slug, name, initial }: { slug: string; name: strin
 
   const summary = profile && [
     profile.first_name,
+    profile.email,
+    profile.phone && telLisible(profile.phone),
     profile.birth_day && profile.birth_month ? `anniversaire le ${profile.birth_day} ${MONTHS[profile.birth_month - 1]}` : null,
   ].filter(Boolean).join(", ");
 
   return (
     <section className="card" data-testid="profil">
-      <h2>Votre prénom et votre anniversaire</h2>
+      <h2>Vos informations</h2>
       {!open && (
         <>
           <p className="small" style={{ marginTop: 0 }}>
@@ -63,6 +68,8 @@ export function ProfileForm({ slug, name, initial }: { slug: string; name: strin
         <form onSubmit={save}>
           <label htmlFor="pf-first">Prénom (facultatif)</label>
           <input id="pf-first" autoComplete="given-name" maxLength={40} value={first} onChange={(e) => setFirst(e.target.value)} />
+          <Coordonnees prefixe="pf" name={name} value={contact} onChange={setContact} />
+          <p className="small" style={{ margin: "14px 0 0" }}><strong>Votre anniversaire (facultatif)</strong></p>
           <div className="profil-dates">
             <div>
               <label htmlFor="pf-day">Jour</label>
@@ -79,10 +86,10 @@ export function ProfileForm({ slug, name, initial }: { slug: string; name: strin
               </select>
             </div>
           </div>
-          <p className="small muted" style={{ margin: "6px 0 0" }}>{name} voit votre prénom, jamais votre date. Pas d’année, pas d’email, pas de téléphone. Le message arrive sur votre carte Wallet.</p>
+          <p className="small muted" style={{ margin: "6px 0 0" }}>{name} voit votre prénom, votre email et votre téléphone, jamais votre date d’anniversaire. Le message d’anniversaire arrive sur votre carte Wallet.</p>
           <label className="case" style={{ marginTop: 10, fontWeight: 500 }}>
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} required />
-            <span className="small">J’accepte que {name} voie mon prénom et que ces informations servent à me souhaiter mon anniversaire. Je peux les supprimer à tout moment ici.</span>
+            <span className="small">J’accepte que {name} voie mon prénom et mes coordonnées, et que ma date serve à me souhaiter mon anniversaire. Je peux les supprimer à tout moment ici.</span>
           </label>
           <div className="row" style={{ marginTop: 12 }}>
             <button className="btn" disabled={pending || !consent}>{pending ? "Patientez…" : "Enregistrer"}</button>

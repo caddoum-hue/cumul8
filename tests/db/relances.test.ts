@@ -135,7 +135,7 @@ describe("Relances, groupes, suivi, avis Google et anniversaire", () => {
     ]) expect(await rpcError(anon(), "card_profile_set", { p_access_secret: c.access_secret, ...bad })).toMatch(/invalid_input/);
     expect(await rpcError(anon(), "card_profile_set", { p_access_secret: "x".repeat(43), p_first_name: "Léa", p_day: null, p_month: null })).toMatch(/card_not_found/);
     await rpc(anon(), "card_profile_set", { p_access_secret: c.access_secret, p_first_name: " Léa  Marie ", p_day: 29, p_month: 2 });
-    expect(await rpc(anon(), "card_profile_get", { p_access_secret: c.access_secret })).toEqual({ first_name: "Léa Marie", birth_day: 29, birth_month: 2 });
+    expect(await rpc(anon(), "card_profile_get", { p_access_secret: c.access_secret })).toEqual({ first_name: "Léa Marie", birth_day: 29, birth_month: 2, email: null, phone: null, optin: false });
     for (const client of [anon(), owner.client]) {
       const { data, error } = await client.from("card_profiles").select("*").limit(1);
       expect(error !== null || (data ?? []).length === 0).toBe(true);
@@ -143,6 +143,26 @@ describe("Relances, groupes, suivi, avis Google et anniversaire", () => {
     expect((await rpc<any>(owner.client, "owner_wallet_messages", { p_est: est.id })).birthdays_known).toBe(1);
     await rpc(anon(), "card_profile_delete", { p_access_secret: c.access_secret });
     expect(await rpc(anon(), "card_profile_get", { p_access_secret: c.access_secret })).toBeNull();
+  });
+
+  it("email et téléphone : facultatifs, vérifiés, visibles et exportables par le seul gérant, accord séparé", async () => {
+    const est = await newEstablishment(owner.client, { threshold: 5, cooldown: 0 });
+    const c = await newCard(est.slug);
+    const poser = (x: Record<string, unknown>) => ({ p_access_secret: c.access_secret, p_first_name: null, p_day: null, p_month: null, p_share: true, ...x });
+    for (const x of [{ p_email: "pas-un-email" }, { p_phone: "12" }, { p_phone: "<script>" }]) expect(await rpcError(anon(), "card_profile_set", poser(x))).toMatch(/invalid_input/);
+    for (const [saisi, garde] of [["06 12.34-56 78", "0612345678"], ["+33 (0)6 12 34 56 78", "0612345678"], ["0033612345678", "0612345678"], ["+32 470 12 34 56", "+32470123456"]])
+      expect((await rpc<any>(anon(), "card_profile_set", poser({ p_phone: saisi }))).phone).toBe(garde);
+    await rpc(anon(), "card_profile_set", poser({ p_email: " Lea@Mail.FR ", p_phone: "0612345678" }));
+    const carte = (await rpc<any>(owner.client, "owner_clients", { p_est: est.id })).rows[0].card_id;
+    const vue = async () => (await rpc<any>(owner.client, "owner_client_detail", { p_est: est.id, p_card: carte })).contact;
+    expect(await vue()).toEqual({ email: "lea@mail.fr", phone: "0612345678", optin: false });
+    await rpc(anon(), "card_profile_set", poser({ p_email: "lea@mail.fr", p_optin: true }));
+    expect(await rpc(owner.client, "owner_export_contacts", { p_est: est.id })).toEqual({ [carte]: { first_name: null, email: "lea@mail.fr", phone: null, optin: true } });
+    const intrus = await newUser("contact-intrus");
+    expect(await rpcError(intrus.client, "owner_export_contacts", { p_est: est.id })).toMatch(/forbidden/);
+    expect((await owner.client.from("card_profiles").select("email")).error).not.toBeNull();
+    await rpc(anon(), "card_profile_delete", { p_access_secret: c.access_secret });
+    expect(await vue()).toBeNull();
   });
 
   it("prénom : visible du gérant seulement si le client l'a partagé, anniversaire jamais", async () => {

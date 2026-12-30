@@ -33,7 +33,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const help = GROUPS.find((x) => x.key === g)?.help.replace("ajoutées à un Wallet", "");
   return (
     <>
-      <Entete titre="Mes clients" sous="Chaque carte est un client. Vous voyez ses passages, ses tampons, ses récompenses, et son prénom s’il a choisi de le donner." />
+      <Entete titre="Mes clients" sous="Chaque carte est un client. Vous voyez ses passages, ses tampons, ses récompenses, et son prénom et ses coordonnées s’il a choisi de les donner." />
       <section className="card">
         <nav className="cl-filtres" aria-label="Groupes de clients">
           {GROUPS.map((x) => (
