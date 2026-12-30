@@ -86,7 +86,7 @@ export const CONSEILS: Conseil[] = [
         "De l’alcool en cadeau : la loi encadre strictement l’offre gratuite, préférez autre chose.",
       ] },
     ],
-    suite: [{ href: "/coffee-shop", nom: "Régler la carte d’un coffee shop" }, { href: "/coiffeur", nom: "Régler la carte d’un salon de coiffure" }, { href: "/restaurant", nom: "Régler la carte d’un restaurant" }],
+    suite: [{ href: "/coffee-shop", nom: "La carte à tampons d’un café ou coffee shop" }, { href: "/coiffeur", nom: "Régler la carte d’un salon de coiffure" }, { href: "/restaurant", nom: "Régler la carte d’un restaurant" }],
   },
   {
     slug: "prix-carte-fidelite-digitale",

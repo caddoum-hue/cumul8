@@ -117,7 +117,7 @@ test("test A/B de l'accroche : variante forcée par le lien, gardée dans l'ongl
 test("pages métier et Toulouse : titre, contenu propre, liens, sans simulateur", async ({ page, request }) => {
   const descriptions = new Set<string>();
   for (const [url, h1, recompense, secteur] of [
-    ["/coffee-shop", "des coffee shops.", "Le 11e café offert", "coffee%20shop"],
+    ["/coffee-shop", "des cafés et coffee shops.", "Le 11e café offert", "coffee%20shop"],
     ["/barbier", "des barbiers.", "Taille de barbe offerte", "barbier"],
     ["/restaurant", "des restaurants.", "Un dessert offert", "restaurant"],
     ["/boulangerie", "des boulangeries.", "Une viennoiserie offerte", "boulangerie"],
@@ -128,7 +128,7 @@ test("pages métier et Toulouse : titre, contenu propre, liens, sans simulateur"
     ["/toulouse", "des commerces toulousains.", "Un matcha latte offert", null],
   ] as const) {
     await page.goto(url);
-    await expect(page.locator("h1")).toHaveText([`La carte de fidélité digitale ${h1}`]);
+    await expect(page.locator("h1")).toHaveText([`La carte de fidélité ${url === "/coffee-shop" ? "à tampons" : "digitale"} ${h1}`]);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", new RegExp(`${url}$`));
     await expect(page.locator('meta[name="robots"][content*="noindex"]')).toHaveCount(0);
     descriptions.add((await page.locator('meta[name="description"]').getAttribute("content"))!);
@@ -136,7 +136,7 @@ test("pages métier et Toulouse : titre, contenu propre, liens, sans simulateur"
     await expect(page.getByTestId("calculator")).toHaveCount(0);
     await expect(page.getByTestId("demo-card")).toBeVisible();
     await expect(page.getByRole("link", { name: "Voir ma carte en aperçu" })).toHaveAttribute("href", secteur ? `/contact?secteur=${secteur}#apercu` : "/contact#apercu");
-    await expect(page.locator(".v-faq details")).toHaveCount(5);
+    await expect(page.locator(".v-faq details")).toHaveCount(url === "/coffee-shop" ? 7 : 5);
     await expect(page.getByRole("navigation", { name: "Pages par métier" }).getByRole("link")).toHaveCount(8);
   }
   expect(descriptions.size).toBe(9);
